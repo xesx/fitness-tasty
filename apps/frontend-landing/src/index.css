@@ -1,29 +1,67 @@
-:root {
-  font-family: Arial, Helvetica, sans-serif;
-  color: #243e50;
-  background: #f8f5ef;
-  color-scheme: light;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  --navy: #243e50;
-  --navy-deep: #1d3546;
-  --ink: #243e50;
-  --muted: #4c606d;
-  --cream: #f2e9da;
-  --paper: #f8f5ef;
-  --white-paper: #fdfbf7;
-  --warm: #eae2d5;
-  --cool: #e4eced;
-  --line: #d9d2c5;
-  --accent-dark: #80553c;
-  --serif: Georgia, 'Times New Roman', serif;
-  --gutter: clamp(20px, 5vw, 64px);
-  --container: 1200px;
-  --header-height: 74px;
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('./fonts/Cormorant-Garamond-600-latin.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
 }
 
-* {
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('./fonts/Cormorant-Garamond-600-cyrillic.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Lato';
+  src: url('./fonts/Lato-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lato';
+  src: url('./fonts/Lato-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --brand: #00132e;
+  --brand-panel: #162844;
+  --brand-tint: #d6e3ff;
+  --canvas: #faf7f2;
+  --surface-alt: #f4efe6;
+  --surface-white: #fff;
+  --ink: #1b1b1e;
+  --muted: #44474d;
+  --accent: #5c421a;
+  --line: #c5c6ce;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Lato', Arial, sans-serif;
+  --page-gutter: 32px;
+  --layout-width: 1200px;
+  --header-height: 80px;
+  --section-space: 64px;
+
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5625;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -34,12 +72,9 @@ html {
 
 body {
   margin: 0;
-  min-width: 0;
-  font-size: 1rem;
-  line-height: 1.6;
 }
 
-body:has(.booking-dialog[open]) {
+body:has(dialog[open]) {
   overflow: hidden;
 }
 
@@ -56,10 +91,13 @@ figure {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
-  font-weight: 400;
-  line-height: 1.1;
-  overflow-wrap: break-word;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 28px;
+  line-height: 34px;
 }
 
 ul,
@@ -71,7 +109,10 @@ a {
   color: inherit;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -83,17 +124,104 @@ img {
 
 :focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: #cbdce0;
-  color: var(--navy-deep);
+  color: var(--brand);
+  background: var(--brand-tint);
 }
 
-@media (max-width: 920px) {
+.container {
+  width: 100%;
+  max-width: var(--layout-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.section-heading {
+  font-size: 36px;
+  line-height: 42px;
+  letter-spacing: -0.25px;
+  text-wrap: balance;
+}
+
+.button,
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    text-decoration-color 150ms ease-out;
+}
+
+.button {
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.button--primary {
+  color: var(--surface-white);
+  background: var(--brand);
+}
+
+.button--primary:hover {
+  background: var(--brand-panel);
+}
+
+.button--secondary {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--surface-white);
+}
+
+.button--secondary:hover,
+.button--inverted:hover {
+  background: var(--surface-alt);
+}
+
+.button--inverted {
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--brand);
+  background: var(--surface-white);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.text-link {
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 767px) {
   :root {
     --header-height: 64px;
+    --page-gutter: 20px;
+    --section-space: 40px;
+  }
+
+  .section-heading {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.15px;
   }
 }
 
@@ -105,6 +233,7 @@ img {
   *,
   *::before,
   *::after {
-    transition: none !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

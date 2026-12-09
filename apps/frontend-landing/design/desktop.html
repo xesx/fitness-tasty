@@ -1,0 +1,763 @@
+<!DOCTYPE html><html lang="ru" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Анна Алехина — Врач-эндокринолог и диетолог</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#00132E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#162844',
+        'light-on-primary-container': '#D6E3FF',
+        'light-secondary': '#585E6C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DADFF0',
+        'light-on-secondary-container': '#151C27',
+        'light-tertiary': '#5C421A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEDC',
+        'light-on-tertiary-container': '#291800',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF7F2',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FAF7F2',
+        'light-surface-dim': '#E8E2D9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4EFE6',
+        'light-surface-container': '#EDE7DC',
+        'light-surface-container-high': '#E4DDD0',
+        'light-surface-container-highest': '#DBD3C4',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#E1E2EA',
+        'light-on-surface-variant': '#44474D',
+        'light-outline': '#75777E',
+        'light-outline-variant': '#C5C6CE',
+        'light-inverse-surface': '#162844',
+        'light-inverse-on-surface': '#FAF7F2',
+        'light-inverse-primary': '#B5C7EB',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B5C7EB',
+        'dark-on-primary': '#1F314D',
+        'dark-primary-container': '#162844',
+        'dark-on-primary-container': '#D6E3FF',
+        'dark-secondary': '#C1C6D6',
+        'dark-on-secondary': '#2A313D',
+        'dark-secondary-container': '#414754',
+        'dark-on-secondary-container': '#DDE2F2',
+        'dark-tertiary': '#E7C08D',
+        'dark-on-tertiary': '#432C05',
+        'dark-tertiary-container': '#392300',
+        'dark-on-tertiary-container': '#FFEEDC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131315',
+        'dark-on-background': '#E4E2E5',
+        'dark-surface': '#131315',
+        'dark-surface-dim': '#131315',
+        'dark-surface-bright': '#39393B',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#292A2C',
+        'dark-surface-container-highest': '#343537',
+        'dark-on-surface': '#E4E2E5',
+        'dark-surface-variant': '#44474D',
+        'dark-on-surface-variant': '#C5C6CE',
+        'dark-outline': '#8E9098',
+        'dark-outline-variant': '#44474D',
+        'dark-inverse-surface': '#E4E2E5',
+        'dark-inverse-on-surface': '#303033',
+        'dark-inverse-primary': '#4E5F7E',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '72px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Dark Navy Header -->
+  <header class="sticky top-0 z-40 bg-light-primary-container text-light-on-primary border-b border-light-primary">
+    <div class="max-w-[1200px] mx-auto px-8 h-20 flex items-center justify-between gap-6">
+      <a href="#top" class="font-headline text-title-lg text-light-on-primary tracking-tight whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-primary rounded-sm">
+        <span data-design-text-token="title-lg">Анна Алехина</span>
+      </a>
+
+      <nav aria-label="Основная навигация" class="flex items-center gap-8">
+        <a href="#formats" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change py-2">
+          <span data-design-text-token="label-md">Консультация</span>
+        </a>
+        <a href="#system" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change py-2">
+          <span data-design-text-token="label-md">Система веса</span>
+        </a>
+        <a href="#about" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change py-2">
+          <span data-design-text-token="label-md">Об Анне</span>
+        </a>
+        <a href="#contacts" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change py-2">
+          <span data-design-text-token="label-md">Контакты</span>
+        </a>
+      </nav>
+
+      <!-- Single prominent booking CTA in header -->
+      <button type="button" data-open-booking="consultation" data-component-id="button-header" data-component-type="button" data-component-variant="inverted" class="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-primary transition-colors duration-state-change">
+        <span data-design-text-token="label-md">Записаться</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- 1. Hero Section -->
+    <section class="py-16 border-b border-light-outline-variant scroll-mt-24">
+      <div class="max-w-[1200px] mx-auto px-8 grid grid-cols-12 gap-12 items-center">
+        <div class="col-span-7 flex flex-col gap-6">
+          <div class="flex flex-col gap-3">
+            <p class="font-label text-label-md text-light-tertiary uppercase tracking-wider">
+              <span data-design-text-token="label-md">Анна Алехина · Врач-эндокринолог и диетолог</span>
+            </p>
+            <h1 class="font-display text-display-lg text-light-on-surface text-balance">
+              <span data-design-text-token="display-lg">Онлайн-консультация по питанию и снижению веса</span>
+            </h1>
+          </div>
+
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            <span data-design-text-token="body-lg">Я Анна Алехина, врач-эндокринолог и диетолог. На первой встрече обсудим, как менялся ваш вес, разберём привычное питание и определим, с чего начать.</span>
+          </p>
+
+          <p class="font-label text-label-lg text-light-on-surface tabular-nums">
+            <span data-design-text-token="label-lg">Онлайн в МТС Линк · до 60 минут · [утверждённая цена] ₽</span>
+          </p>
+
+          <div class="flex flex-wrap items-center gap-6 pt-2">
+            <!-- COMPONENT: button-primary -->
+            <button type="button" data-open-booking="consultation" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Записаться на консультацию</span>
+            </button>
+
+            <!-- COMPONENT: button-tertiary -->
+            <a href="#system" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center gap-2 min-h-[48px] py-3 font-label text-label-lg text-light-primary underline underline-offset-4 decoration-light-outline-variant hover:decoration-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Посмотреть программу</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-span-5">
+          <div class="rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant aspect-[4/5]">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjHLyO_s1HvF0ITfLFx5UaLyW41TB8oxoZmse0VzpnYmNGjZvOBi1gOrFuw1tAQhDGE1cK8PX0YHgvcAvcXQnnYiisZ8qLTKKPE6EYvvgLvgd6tRcUFbbtMIgvVJKfQUllNe8ca9aqrbdYZmTE1XOyPhC5LmoGf0oXfipFporIt0hQCp1JvYrtgYeAsn9xIEdSDPsA8ssnr9KmpzGLow_dXJfjOFi-oOL3uN07heFc-FGm26QU" alt="Анна Алехина, врач-эндокринолог и диетолог, в белом медицинском халате" class="w-full h-full object-cover object-top">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Consultation & Program Cards -->
+    <section id="formats" class="py-16 bg-light-surface-container-low border-b border-light-outline-variant scroll-mt-24">
+      <div class="max-w-[1200px] mx-auto px-8 flex flex-col gap-10">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <h2 class="font-headline text-headline-lg text-light-on-surface text-balance">
+            <span data-design-text-token="headline-lg">Консультация и программа</span>
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            <span data-design-text-token="body-md">Начните с одной встречи, чтобы оценить ситуацию и составить план, или выберите длительную системную работу.</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 items-stretch">
+          <!-- Card 1: Individual Consultation -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col justify-between gap-6 h-full">
+            <div class="flex flex-col gap-4">
+              <header class="flex flex-col gap-2">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Онлайн в МТС Линк · до 60 минут</span>
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Индивидуальная консультация</h3>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                На онлайн-встрече разберём вашу ситуацию и наметим первые шаги по питанию.
+              </p>
+              <ul class="flex flex-col gap-2.5 text-light-on-surface font-body text-body-md pt-2">
+                <li class="flex items-start gap-2.5">
+                  <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Для тех, кто хочет разобраться в причинах колебаний веса</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Анализ привычного рациона, режима сна и нагрузки</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Персональные рекомендации и первые шаги после встречи</span>
+                </li>
+              </ul>
+            </div>
+            <footer class="pt-6 border-t border-light-outline-variant flex flex-col gap-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Стоимость одной встречи</span>
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary tabular-nums">[утверждённая цена] ₽</span>
+              </div>
+              <button type="button" data-open-booking="consultation" class="w-full inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Записаться на консультацию</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Card 2: Система веса -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col justify-between gap-6 h-full">
+            <div class="flex flex-col gap-4">
+              <header class="flex flex-col gap-2">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-tertiary">Длительное сопровождение · 3 этапа</span>
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Программа «Система веса»</h3>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Регулярные встречи, помощь с изменением привычек и работа над тем, чтобы сохранять вес после активного этапа.
+              </p>
+              <ul class="flex flex-col gap-2.5 text-light-on-surface font-body text-body-md pt-2">
+                <li class="flex items-start gap-2.5">
+                  <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Еженедельные онлайн-встречи на первом активном этапе</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">6 месяцев стабилизации с переходом к самостоятельности</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">4 контрольные встречи раз в полгода в течение 2 лет</span>
+                </li>
+              </ul>
+            </div>
+            <footer class="pt-6 border-t border-light-outline-variant flex flex-col gap-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Условия участия</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">[стоимость программы] ₽</span>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <a href="#system" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-primary underline underline-offset-4 decoration-light-outline-variant hover:decoration-light-primary">
+                  <span data-design-text-token="label-lg">Этапы программы</span>
+                </a>
+                <button type="button" data-open-booking="program" class="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded border border-light-primary text-light-primary bg-light-surface-container-lowest font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Узнать условия</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Requests & How We Work -->
+    <section id="how-we-work" class="py-16 border-b border-light-outline-variant scroll-mt-24">
+      <div class="max-w-[1200px] mx-auto px-8 grid grid-cols-12 gap-12 items-start">
+        <!-- Left: 4 concise requests (NO decorative numbers) -->
+        <div class="col-span-5 flex flex-col gap-6">
+          <h2 class="font-headline text-headline-lg text-light-on-surface text-balance">
+            <span data-design-text-token="headline-lg">С чем ко мне обращаются</span>
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            <span data-design-text-token="body-md">Без жёстких запретов и универсальных схем — подбираем решения под ваш реальный ритм жизни.</span>
+          </p>
+          <ul class="flex flex-col gap-3">
+            <li class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">autorenew</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Вес возвращается после диет</span>
+            </li>
+            <li class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">trending_flat</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Вес не снижается</span>
+            </li>
+            <li class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">dark_mode</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Вечером бывает трудно остановиться</span>
+            </li>
+            <li class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">schedule</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Сложно встроить питание в рабочий день</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right: Photo + 3 steps of how we work -->
+        <div class="col-span-7 flex flex-col gap-8">
+          <div class="rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant aspect-[3/2]">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCoXQTzNR98OhRZZLw9Cj5ROKxpU82MuLdci-TwC6Xzc_rgIn_JNA4NcUCLf1O59LUy1wr2x2gH7SGJsu2NYopgnkzkJ1JfhLtfcXmmHP6fm2xorxsB8IBXPui1qJZNsT8x3ohK7jKUltCxXoepsykl0Avj5U3nhec5knF5rtAAekRhAjyUTVHid0e6jRF7Xp56dHceRdcs6Eh3QA19pW_oO5fJ0snxIXy2ToyIaF1QSBmtvuKcpBuJ" alt="Анна Алехина за рабочим столом во время подготовки к онлайн-консультации" class="w-full h-full object-cover">
+          </div>
+
+          <div class="flex flex-col gap-4">
+            <h3 class="font-headline text-headline-md text-light-on-surface">
+              <span data-design-text-token="headline-md">Как устроена работа</span>
+            </h3>
+            <div class="flex flex-col gap-3">
+              <div class="p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1.5">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">На первой встрече</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Разбираем историю веса, текущее питание, состояние здоровья и режим дня.
+                </p>
+              </div>
+              <div class="p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1.5">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Что пробуем дальше</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Внедряем посильные шаги в еде и движении, проверяя, что приживается в жизни.
+                </p>
+              </div>
+              <div class="p-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1.5">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Обратная связь</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  В длительном формате разбираем дневник питания и сложные ситуации между встречами.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Program "Система веса" -->
+    <section id="system" class="py-16 bg-light-surface-container-low border-b border-light-outline-variant scroll-mt-24">
+      <div class="max-w-[1200px] mx-auto px-8 flex flex-col gap-10">
+        <div class="grid grid-cols-12 gap-8 items-end">
+          <div class="col-span-8 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-lg text-light-on-surface text-balance">
+              <span data-design-text-token="headline-lg">Программа «Система веса»</span>
+            </h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+              <span data-design-text-token="body-lg">Подходит тем, кому нужна регулярная поддержка врача, чтобы не только снизить вес, но и научиться уверенно удерживать результат без диет. В программу можно войти после первичной консультации.</span>
+            </p>
+          </div>
+          <div class="col-span-4 flex justify-end">
+            <button type="button" data-open-booking="program" class="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded border border-light-primary text-light-primary bg-light-surface-container-lowest font-label text-label-lg hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Узнать условия программы</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vertical 3-stage scheme (numbers kept here as sequence order) -->
+        <div class="flex flex-col gap-4">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 grid grid-cols-12 gap-6 items-center">
+            <div class="col-span-1 flex items-center justify-center">
+              <span class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary font-title text-title-lg flex items-center justify-center tabular-nums">1</span>
+            </div>
+            <div class="col-span-4 flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-tertiary">Встречи каждую неделю</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Активное снижение веса</h3>
+            </div>
+            <p data-design-text-token="body-md" class="col-span-7 font-body text-body-md text-light-on-surface-variant">
+              Еженедельные онлайн-встречи: обсуждаем, что получилось, разбираем сложности, изучаем материал и формируем новые пищевые привычки.
+            </p>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 grid grid-cols-12 gap-6 items-center">
+            <div class="col-span-1 flex items-center justify-center">
+              <span class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary font-title text-title-lg flex items-center justify-center tabular-nums">2</span>
+            </div>
+            <div class="col-span-4 flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-tertiary">6 месяцев · раз в 1–1,5 месяца</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Стабилизация веса</h3>
+            </div>
+            <p data-design-text-token="body-md" class="col-span-7 font-body text-body-md text-light-on-surface-variant">
+              Интервалы между встречами увеличиваются. Вы учитесь самостоятельно применять навыки в обычной жизни, а мы корректируем стратегию при необходимости.
+            </p>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 grid grid-cols-12 gap-6 items-center">
+            <div class="col-span-1 flex items-center justify-center">
+              <span class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary font-title text-title-lg flex items-center justify-center tabular-nums">3</span>
+            </div>
+            <div class="col-span-4 flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-tertiary">2 года · 4 контрольные встречи</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Длительное сохранение веса</h3>
+            </div>
+            <p data-design-text-token="body-md" class="col-span-7 font-body text-body-md text-light-on-surface-variant">
+              Профилактическое наблюдение раз в полгода: оцениваем динамику, учитываем перемены в жизни и вовремя предотвращаем повторный набор веса.
+            </p>
+          </article>
+        </div>
+
+        <!-- Expandable diet cycle explanation -->
+        <details data-component-id="accordion-single" data-component-type="accordion" data-component-variant="single" class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-lg max-w-3xl">
+          <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-lg">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Почему после диет вес возвращается: замкнутый круг ограничений</span>
+            <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-5 pb-5 pt-1 flex flex-col gap-3">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Типичный цикл выглядит так: жёсткая диета → временное снижение веса → возвращение к прежним привычкам → повторный набор веса → новая диета. Без работы с привычками и причинами набора веса очередные ограничения дают лишь временный эффект.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 5. About Anna & Working Materials -->
+    <section id="about" class="py-16 border-b border-light-outline-variant scroll-mt-24">
+      <div class="max-w-[1200px] mx-auto px-8 grid grid-cols-12 gap-12 items-start">
+        <div class="col-span-7 flex flex-col gap-6">
+          <div class="flex flex-col gap-2">
+            <h2 class="font-headline text-headline-lg text-light-on-surface">
+              <span data-design-text-token="headline-lg">Об Анне Алехиной</span>
+            </h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              <span data-design-text-token="body-lg">Врач-эндокринолог, диетолог, терапевт, специалист по психологии пищевого поведения. Соединяю доказательную медицину с бережным отношением к привычкам и ритму жизни.</span>
+            </p>
+          </div>
+
+          <!-- 3 core medical qualifications -->
+          <div class="flex flex-col gap-3">
+            <div class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-start gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">school</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Высшее медицинское образование — РНИМУ им. Н.И. Пирогова (Москва), специальность «Врач»</span>
+            </div>
+            <div class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-start gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">verified</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Клиническая ординатура по эндокринологии — НМИЦ Эндокринологии МЗ РФ</span>
+            </div>
+            <div class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-start gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">clinical_notes</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Профессиональная переподготовка по диетологии — НМИЦ Эндокринологии МЗ РФ</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-6 pt-2">
+            <a href="https://muir.education/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 min-h-[44px] font-label text-label-lg text-light-primary underline underline-offset-4 decoration-light-outline-variant hover:decoration-light-primary">
+              <span data-design-text-token="label-lg">Профиль преподавателя в МУИР</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+            </a>
+            <a href="#diplomas" class="inline-flex items-center gap-1.5 min-h-[44px] font-label text-label-lg text-light-on-surface-variant underline underline-offset-4 decoration-light-outline-variant hover:text-light-primary">
+              <span data-design-text-token="label-lg">Полный список дипломов и сертификатов</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Example of working material + everyday meal photo -->
+        <div class="col-span-5 flex flex-col gap-6">
+          <div class="rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant aspect-[4/3]">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6jqi7BqntR7K0lVUtkhXWGKbo4ZJzvYIhr6jsG1nKMQSP2Sea7C7q4DefB5JZqqLgBhx75WepjUqIhCYDTfqrtbajpwgrnsuXoANT9LK8jMQTS0ZPMByka5dDGhB0FKGlji_NeWL75f4QUgzO4mZiDrwEZ38FCSNf-zcRBq7OhfYshL4_lppd4F9RcuyQPqps7UVkMKnswomdT_2A3-1kJO_gBDn0P7iFAYHfkx5n8_InR_qw" alt="Обычный сбалансированный обед: рыба, овощи и крупа на керамической тарелке" class="w-full h-full object-cover">
+          </div>
+          <div class="p-6 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Пример дневника питания</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Вымышленные данные</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              08:30 — омлет с томатами, цельнозерновой хлеб, кофе. Голод 6/10, насыщение комфортное. 13:15 — запечённая рыба, киноа, салат с оливковым маслом.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FAQ, Final Booking & Contacts -->
+    <section id="contacts" class="py-16 bg-light-surface-container-low scroll-mt-24">
+      <div class="max-w-[1200px] mx-auto px-8 flex flex-col gap-12">
+        <div class="grid grid-cols-12 gap-12 items-start">
+          <!-- FAQ -->
+          <div class="col-span-7 flex flex-col gap-6">
+            <h2 class="font-headline text-headline-lg text-light-on-surface">
+              <span data-design-text-token="headline-lg">Частые вопросы</span>
+            </h2>
+            <div data-component-id="accordion-group" data-component-type="accordion" data-component-variant="group" class="flex flex-col gap-3">
+              <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-lg">
+                <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-lg">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Сколько стоит первая консультация?</span>
+                  <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="px-5 pb-5 pt-1">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Стоимость индивидуальной онлайн-консультации до 60 минут — [утверждённая цена] ₽.
+                  </p>
+                </div>
+              </details>
+
+              <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-lg">
+                <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-lg">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Как проходит первая встреча?</span>
+                  <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="px-5 pb-5 pt-1">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Встреча проходит онлайн в МТС Линк. Мы обсуждаем, как менялся вес, разбираем привычный рацион, режим сна и активности и намечаем понятные первые шаги.
+                  </p>
+                </div>
+              </details>
+
+              <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-lg">
+                <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-lg">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Что нужно подготовить к консультации?</span>
+                  <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="px-5 pb-5 pt-1">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Специальные анализы заранее сдавать не нужно. Если есть недавние обследования и список принимаемых препаратов, их можно показать на встрече.
+                  </p>
+                </div>
+              </details>
+
+              <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-lg">
+                <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-lg">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Можно ли прийти только на одну встречу?</span>
+                  <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="px-5 pb-5 pt-1">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Да, разовая консультация — самостоятельный формат. Продолжать работу в программе «Система веса» можно по вашему желанию.
+                  </p>
+                </div>
+              </details>
+
+              <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-lg">
+                <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-lg">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Как оплатить и перенести запись?</span>
+                  <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="px-5 pb-5 pt-1">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    После согласования времени в Telegram или MAX вы получите способ оплаты и условия переноса встречи.
+                  </p>
+                </div>
+              </details>
+
+              <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-lg">
+                <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-lg">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Помогаете ли вы с питанием на фоне терапии (аГПП-1)?</span>
+                  <span class="material-symbols-outlined text-title-lg text-light-primary transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="px-5 pb-5 pt-1">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Да, на встрече помогаем выстроить достаточный по белку и комфортный рацион на фоне назначенной врачом терапии, чтобы сохранить мышечную массу и самочувствие.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Final Booking & Direct Contacts -->
+          <div class="col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col gap-6">
+            <div class="flex flex-col gap-2">
+              <h2 class="font-headline text-headline-md text-light-on-surface">
+                <span data-design-text-token="headline-md">Записаться на консультацию</span>
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                <span data-design-text-token="body-md">Нажмите кнопку ниже, чтобы выбрать мессенджер, или свяжитесь напрямую по телефону и почте.</span>
+              </p>
+            </div>
+
+            <button type="button" data-open-booking="consultation" class="w-full inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Записаться на консультацию</span>
+            </button>
+
+            <div class="pt-4 border-t border-light-outline-variant flex flex-col gap-3">
+              <a href="tel:+79933440524" class="inline-flex items-center gap-3 font-body text-body-md text-light-on-surface hover:text-light-primary">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">call</span>
+                <span data-design-text-token="body-md" class="tabular-nums">+7 (993) 344-05-24</span>
+              </a>
+              <a href="mailto:met.med1k@yandex.ru" class="inline-flex items-center gap-3 font-body text-body-md text-light-on-surface hover:text-light-primary">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">mail</span>
+                <span data-design-text-token="body-md">met.med1k@yandex.ru</span>
+              </a>
+              <div class="inline-flex items-center gap-3 font-body text-body-md text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-md">Часы работы: 10:00–18:00 (мск)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiet links to Guides & Cooking Club (placed after final booking block) -->
+        <div class="pt-8 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Бесплатные материалы и рецепты</span>
+          <div class="flex flex-wrap items-center gap-6">
+            <a href="#guide-protein" class="font-label text-label-md text-light-primary underline underline-offset-4 decoration-light-outline-variant hover:decoration-light-primary">Гайд по белкам</a>
+            <a href="#guide-fats" class="font-label text-label-md text-light-primary underline underline-offset-4 decoration-light-outline-variant hover:decoration-light-primary">Гайд по жирам</a>
+            <a href="#protein-builder" class="font-label text-label-md text-light-primary underline underline-offset-4 decoration-light-outline-variant hover:decoration-light-primary">Конструктор белка</a>
+            <a href="#cooking-club" class="font-label text-label-md text-light-primary underline underline-offset-4 decoration-light-outline-variant hover:decoration-light-primary">Открыть кулинарный клуб</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dark Navy Footer -->
+  <footer class="bg-light-primary-container text-light-on-primary py-12">
+    <div class="max-w-[1200px] mx-auto px-8 grid grid-cols-12 gap-8">
+      <div class="col-span-5 flex flex-col gap-2">
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-primary">ИП Алехина Анна Исаевна</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container tabular-nums">
+          ИНН 772473498100 · ОГРНИП 321774600548918
+        </p>
+      </div>
+      <div class="col-span-7 flex flex-wrap items-center justify-end gap-6">
+        <a href="#offer" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary underline underline-offset-4">Публичная оферта</a>
+        <a href="#privacy" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary underline underline-offset-4">Политика конфиденциальности</a>
+        <a href="#consent" class="font-label text-label-md text-light-on-primary-container hover:text-light-on-primary underline underline-offset-4">Согласие на обработку данных</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Channel Selection Modal -->
+  <dialog id="booking-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-title" aria-describedby="modal-desc" class="w-full max-w-lg rounded-xl bg-light-surface-container-lowest text-light-on-surface p-8 border border-light-outline-variant backdrop:bg-light-scrim/50">
+    <header class="flex items-start justify-between gap-4 mb-4">
+      <div class="flex flex-col gap-1">
+        <h2 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Запись на консультацию</h2>
+        <p id="modal-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Выберите, где вам удобно написать. Анна предложит ближайшее время встречи.</p>
+      </div>
+      <button type="button" id="modal-close-btn" aria-label="Закрыть окно" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-3">
+        <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Написать в Telegram</span>
+        </a>
+        <a href="#max" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded border border-light-primary text-light-primary bg-light-surface-container-lowest font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Написать в MAX</span>
+        </a>
+      </div>
+
+      <div class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Текст для копирования</span>
+          <button type="button" id="copy-template-btn" class="font-label text-label-md text-light-primary underline underline-offset-4 hover:text-light-primary-container">
+            Скопировать
+          </button>
+        </div>
+        <p id="modal-template-text" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
+          Здравствуйте! Хочу записаться на первую онлайн-консультацию. Подскажите, пожалуйста, ближайшее время
+        </p>
+      </div>
+    </div>
+
+    <footer class="mt-6 pt-4 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+      <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Часы работы: 10:00–18:00 (мск)</span>
+      <a href="mailto:met.med1k@yandex.ru" class="font-label text-label-md text-light-primary underline underline-offset-4">
+        <span data-design-text-token="label-md">met.med1k@yandex.ru</span>
+      </a>
+    </footer>
+  </dialog>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('booking-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalDesc = document.getElementById('modal-desc');
+      const modalTemplate = document.getElementById('modal-template-text');
+      const closeBtn = document.getElementById('modal-close-btn');
+      const copyBtn = document.getElementById('copy-template-btn');
+      let lastTrigger = null;
+
+      const copyMap = {
+        consultation: {
+          title: 'Запись на консультацию',
+          desc: 'Выберите, где вам удобно написать. Анна предложит ближайшее время встречи.',
+          template: 'Здравствуйте! Хочу записаться на первую онлайн-консультацию. Подскажите, пожалуйста, ближайшее время'
+        },
+        program: {
+          title: 'Условия программы «Система веса»',
+          desc: 'Выберите, где вам удобно написать. Анна расскажет о формате, этапах и ближайшем старте.',
+          template: 'Здравствуйте! Хочу узнать условия участия в программе «Система веса».'
+        }
+      };
+
+      document.querySelectorAll('[data-open-booking]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          lastTrigger = btn;
+          const kind = btn.getAttribute('data-open-booking') || 'consultation';
+          const data = copyMap[kind] || copyMap.consultation;
+          modalTitle.textContent = data.title;
+          modalDesc.textContent = data.desc;
+          modalTemplate.textContent = data.template;
+          modal.showModal();
+        });
+      });
+
+      closeBtn.addEventListener('click', function () {
+        modal.close();
+      });
+
+      modal.addEventListener('close', function () {
+        if (lastTrigger) lastTrigger.focus();
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(modalTemplate.textContent.trim()).then(function () {
+            copyBtn.textContent = 'Скопировано';
+            setTimeout(function () { copyBtn.textContent = 'Скопировать'; }, 2000);
+          });
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
