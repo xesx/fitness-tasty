@@ -52,6 +52,15 @@ export function WorkSection() {
         <div className="method-work__process">
           <div className="method-work__photo">
             <img
+              className="method-work__photo--desktop"
+              src={`${import.meta.env.BASE_URL}images/table.webp`}
+              width="850"
+              height="1134"
+              alt="Помидоры и хлеб на столе"
+              loading="lazy"
+            />
+            <img
+              className="method-work__photo--mobile"
               src={`${import.meta.env.BASE_URL}images/club.webp`}
               width="660"
               height="918"
@@ -117,6 +126,20 @@ export function SystemSection({ onBook }: { onBook: (topic: 'program') => void }
         >
           Узнать условия программы
         </button>
+
+        <figure className="method-system__diary">
+          <figcaption>
+            <strong>Пример дневника питания</strong>
+            <span>Вымышленные данные</span>
+          </figcaption>
+          <p>
+            <time dateTime="08:30">08:30</time> — омлет с томатами, цельнозерновой хлеб, кофе. Голод
+            6/10, насыщение комфортное.
+          </p>
+          <p>
+            <time dateTime="13:15">13:15</time> — запечённая рыба, киноа, салат с оливковым маслом.
+          </p>
+        </figure>
 
         <details className="method-system__details">
           <summary>Почему после диет вес возвращается</summary>

@@ -48,6 +48,7 @@
 .method-work__request-list li,
 .method-work__step-list li,
 .method-stage,
+.method-system__diary,
 .method-system__details {
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -111,6 +112,14 @@
   object-position: center 38%;
 }
 
+.method-work__photo .method-work__photo--desktop {
+  object-position: center top;
+}
+
+.method-work__photo--mobile {
+  display: none;
+}
+
 .method-work__step-list li {
   display: grid;
   gap: 6px;
@@ -130,6 +139,7 @@
   grid-template-areas:
     'intro action'
     'stages stages'
+    'diary diary'
     'details details';
   grid-template-columns: minmax(0, 1fr) max-content;
   align-items: end;
@@ -202,10 +212,46 @@
   line-height: 28px;
 }
 
+.method-system__diary,
 .method-system__details {
-  grid-area: details;
   width: 100%;
   max-width: 768px;
+}
+
+.method-system__diary {
+  grid-area: diary;
+  display: grid;
+  gap: 8px;
+  padding: 24px;
+  color: var(--muted);
+}
+
+.method-system__diary figcaption {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 4px;
+}
+
+.method-system__diary strong {
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.method-system__diary figcaption span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.method-system__diary time {
+  font-weight: 700;
+}
+
+.method-system__details {
+  grid-area: details;
 }
 
 .method-system__details summary {
@@ -260,12 +306,18 @@
     gap: 24px;
   }
 
+  .method-work__photo--mobile {
+    display: block;
+  }
+
   .method-work__steps {
     gap: 12px;
   }
 
   .method-work__intro,
-  .method-work__icon {
+  .method-work__icon,
+  .method-work__photo--desktop,
+  .method-system__diary {
     display: none;
   }
 

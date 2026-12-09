@@ -81,26 +81,22 @@ export function About() {
           </div>
         </div>
 
-        <div className="profile__examples">
-          <img
-            className="profile__photo"
-            src={`${import.meta.env.BASE_URL}images/table.webp`}
-            width="850"
-            height="1134"
-            alt="Помидоры, хлеб, сыр и ветчина на столе"
-            loading="lazy"
-          />
-          <figure className="profile__diary">
-            <figcaption>
-              <strong>Пример дневника питания</strong>
-              <span>Вымышленные данные</span>
-            </figcaption>
-            <p>
-              08:30 — омлет с томатами, цельнозерновой хлеб, кофе. Голод 6/10, насыщение комфортное.
-              13:15 — запечённая рыба, киноа, салат с оливковым маслом.
-            </p>
-          </figure>
-        </div>
+        <img
+          className="profile__photo profile__photo--desktop"
+          src={`${import.meta.env.BASE_URL}images/about.webp`}
+          width="780"
+          height="780"
+          alt="Анна Алехина в медицинском халате"
+          loading="lazy"
+        />
+        <img
+          className="profile__photo profile__photo--mobile"
+          src={`${import.meta.env.BASE_URL}images/table.webp`}
+          width="850"
+          height="1134"
+          alt="Помидоры, хлеб, сыр и ветчина на столе"
+          loading="lazy"
+        />
       </div>
     </section>
   )
