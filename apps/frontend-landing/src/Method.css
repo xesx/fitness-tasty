@@ -32,8 +32,8 @@
 .method-work__intro,
 .method-work__step-list p,
 .method-system__intro p,
-.method-stage > p,
-.method-system__details p {
+.method-system__payment p,
+.method-stage > p {
   color: var(--muted);
 }
 
@@ -48,8 +48,7 @@
 .method-work__request-list li,
 .method-work__step-list li,
 .method-stage,
-.method-system__diary,
-.method-system__details {
+.method-system__diary {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: #fff;
@@ -64,8 +63,7 @@
 }
 
 .method-work__request-list li,
-.method-work__step-list h4,
-.method-system__details summary {
+.method-work__step-list h4 {
   font-size: 18px;
   font-weight: 700;
   line-height: 26px;
@@ -136,35 +134,41 @@
 
 .method-system__inner {
   display: grid;
-  grid-template-areas:
-    'intro action'
-    'stages stages'
-    'diary diary'
-    'details details';
-  grid-template-columns: minmax(0, 1fr) max-content;
-  align-items: end;
-  gap: 40px 32px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
 }
 
-.method-system__intro {
-  grid-area: intro;
+.method-system__intro,
+.method-system__payment {
   display: grid;
   gap: 12px;
 }
 
-.method-system__intro p {
+.method-system__intro p,
+.method-system__payment p {
   max-width: 65ch;
-  font-size: 18px;
-  line-height: 28px;
   text-wrap: pretty;
 }
 
-.method-system__action {
-  grid-area: action;
+.method-system__intro p {
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.method-system__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.method-system__actions .text-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .method-system__stages {
-  grid-area: stages;
   gap: 16px;
 }
 
@@ -212,15 +216,10 @@
   line-height: 28px;
 }
 
-.method-system__diary,
-.method-system__details {
+.method-system__diary {
+  display: grid;
   width: 100%;
   max-width: 768px;
-}
-
-.method-system__diary {
-  grid-area: diary;
-  display: grid;
   gap: 8px;
   padding: 24px;
   color: var(--muted);
@@ -234,7 +233,7 @@
   margin-bottom: 4px;
 }
 
-.method-system__diary strong {
+.method-system__diary figcaption strong {
   color: var(--ink);
   font-size: 18px;
   line-height: 26px;
@@ -250,44 +249,16 @@
   font-weight: 700;
 }
 
-.method-system__details {
-  grid-area: details;
+.method-system__diary-comment {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 
-.method-system__details summary {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px;
-  border-radius: inherit;
-  list-style: none;
-  cursor: pointer;
-}
-
-.method-system__details summary::-webkit-details-marker {
-  display: none;
-}
-
-.method-system__details summary::after {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 auto;
-  margin: 0 6px 4px;
-  transform: rotate(45deg);
-  border-right: 2px solid var(--brand);
-  border-bottom: 2px solid var(--brand);
-  content: '';
-  transition: transform 150ms ease-out;
-}
-
-.method-system__details[open] summary::after {
-  transform: rotate(225deg);
-}
-
-.method-system__details p {
-  padding: 0 20px 20px;
+.method-system__diary-comment strong {
+  color: var(--ink);
 }
 
 @media (max-width: 940px) {
@@ -316,8 +287,7 @@
 
   .method-work__intro,
   .method-work__icon,
-  .method-work__photo--desktop,
-  .method-system__diary {
+  .method-work__photo--desktop {
     display: none;
   }
 
@@ -327,9 +297,11 @@
   }
 
   .method-system__inner {
-    grid-template-areas: 'intro' 'stages' 'action' 'details';
-    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+  }
+
+  .method-system__actions {
+    display: grid;
   }
 
   .method-system__intro {
@@ -361,12 +333,7 @@
     margin-bottom: 0;
   }
 
-  .method-system__details summary {
-    gap: 12px;
-    padding: 16px;
-  }
-
-  .method-system__details p {
-    padding: 0 16px 16px;
+  .method-system__diary {
+    padding: 20px;
   }
 }

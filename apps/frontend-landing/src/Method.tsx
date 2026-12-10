@@ -1,4 +1,4 @@
-import { programStages } from './content'
+import { activeStageMonthlyPrice, consultationPrice, programStages } from './content'
 import './Method.css'
 
 const requests = [
@@ -85,7 +85,7 @@ export function WorkSection() {
   )
 }
 
-export function SystemSection({ onBook }: { onBook: (topic: 'program') => void }) {
+export function SystemSection({ onBook, onAsk }: { onBook: () => void; onAsk: () => void }) {
   return (
     <section className="method-system" id="system" aria-labelledby="system-heading">
       <div className="container method-system__inner">
@@ -94,22 +94,21 @@ export function SystemSection({ onBook }: { onBook: (topic: 'program') => void }
             Программа «Система веса»
           </h2>
           <p>
-            Подходит тем, кому нужна регулярная поддержка врача для снижения веса и сохранения
-            результата. В программу можно войти после первичной консультации.
+            Большая часть программы посвящена не снижению веса, а его сохранению: полгода
+            стабилизации и два года контрольных встреч. Подходит тем, кто уже снижал вес и набирал
+            его снова. В программу можно войти после первичной консультации.
           </p>
         </div>
 
         <ol className="method-system__stages" role="list">
-          {programStages.map(({ title, duration, schedule, description }, index) => (
+          {programStages.map(({ title, schedule, description }, index) => (
             <li className="method-stage" key={title}>
               <div className="method-stage__header">
                 <span aria-hidden="true" className="method-stage__number">
                   {index + 1}
                 </span>
                 <div>
-                  <p className="method-stage__timing">
-                    {index === 0 ? schedule : `${duration} · ${schedule.toLowerCase()}`}
-                  </p>
+                  <p className="method-stage__timing">{schedule}</p>
                   <h3>{title}</h3>
                 </div>
               </div>
@@ -118,36 +117,54 @@ export function SystemSection({ onBook }: { onBook: (topic: 'program') => void }
           ))}
         </ol>
 
-        <button
-          className="button button--secondary method-system__action"
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => onBook('program')}
-        >
-          Узнать условия программы
-        </button>
+        <section className="method-system__payment" aria-labelledby="program-payment-heading">
+          <h3 id="program-payment-heading">Как устроена оплата</h3>
+          <p>
+            Активный этап стоит {activeStageMonthlyPrice} в месяц. В оплату входят еженедельные
+            встречи и разбор дневника между ними.
+          </p>
+          <p>На стабилизации и контрольном этапе вы оплачиваете каждую встречу отдельно.</p>
+          <p>Продолжать или нет, вы решаете в конце каждого месяца и после каждого этапа.</p>
+          <p>
+            Если вы начнёте «Систему веса» в течение 10 дней после первичной консультации,{' '}
+            {consultationPrice} за неё засчитываются в оплату первого месяца.
+          </p>
+        </section>
+
+        <div className="method-system__actions">
+          <button
+            className="button button--primary"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={onBook}
+          >
+            Записаться на первичную консультацию
+          </button>
+          <button className="text-link" type="button" aria-haspopup="dialog" onClick={onAsk}>
+            Задать вопрос о программе
+          </button>
+        </div>
 
         <figure className="method-system__diary">
           <figcaption>
-            <strong>Пример дневника питания</strong>
+            <strong>Пример: такой дневник вы ведёте на первом этапе</strong>
             <span>Вымышленные данные</span>
           </figcaption>
           <p>
-            <time dateTime="08:30">08:30</time> — омлет с томатами, цельнозерновой хлеб, кофе. Голод
-            6/10, насыщение комфортное.
+            <time dateTime="08:30">08:30</time> — кофе. Голод 3/10.
           </p>
           <p>
-            <time dateTime="13:15">13:15</time> — запечённая рыба, киноа, салат с оливковым маслом.
+            <time dateTime="15:40">15:40</time> — шаурма у офиса. Голод 9/10.
+          </p>
+          <p>
+            <time dateTime="21:00">21:00</time> — макароны с сыром, печенье. Насыщение: «переела».
+          </p>
+          <p className="method-system__diary-comment">
+            <strong>Пример разбора на встрече</strong>
+            Что помешало поесть до 15:40? Обсудим, какой вариант первого приёма пищи впишется в ваш
+            рабочий день, и выберем одно изменение на неделю.
           </p>
         </figure>
-
-        <details className="method-system__details">
-          <summary>Почему после диет вес возвращается</summary>
-          <p>
-            При жёсткой диете вес может временно снижаться и снова расти после возвращения к прежним
-            привычкам. Работа с привычками и причинами набора веса помогает сохранить результат.
-          </p>
-        </details>
       </div>
     </section>
   )

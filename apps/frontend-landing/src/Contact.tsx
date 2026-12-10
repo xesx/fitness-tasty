@@ -2,9 +2,8 @@ import { useState, type RefObject } from 'react'
 import { clubUrl, contact, documents, guides, services } from './content'
 import './Contact.css'
 
-export type BookingTopic = 'consultation' | 'program'
-
 const hours = 'Часы работы 10:00–18:00 (мск)'
+
 const bookingDetails = {
   consultation: {
     title: 'Запись на консультацию',
@@ -13,11 +12,13 @@ const bookingDetails = {
       'Здравствуйте! Хочу записаться на первую онлайн-консультацию. Подскажите, пожалуйста, ближайшее время.',
   },
   program: {
-    title: 'Условия программы «Система веса»',
-    description: 'Выберите, где вам удобно написать. Анна расскажет о формате и ближайшем старте.',
-    message: 'Здравствуйте! Хочу узнать условия участия в программе «Система веса».',
+    title: 'Вопрос о программе «Система веса»',
+    description: 'Выберите мессенджер, чтобы задать вопрос Анне.',
+    message: 'Здравствуйте! У меня вопрос о программе «Система веса».',
   },
 }
+
+export type BookingTopic = keyof typeof bookingDetails
 
 const consultation = services.find((service) => service.kind === 'consultation')
 const faq = [
@@ -50,8 +51,6 @@ const faq = [
 ]
 
 const contactIcons = {
-  phone:
-    'M6.5 3.5H4.4c-.5 0-.9.4-.9.9 0 8.9 7.2 16.1 16.1 16.1.5 0 .9-.4.9-.9v-2.1a1 1 0 0 0-.8-1l-3.5-.7a1 1 0 0 0-.9.3l-1.6 1.6a13 13 0 0 1-7.4-7.4l1.6-1.6a1 1 0 0 0 .3-.9l-.7-3.5a1 1 0 0 0-1-.8Z',
   email: 'M3 5.5h18v13H3z M3 6l9 7 9-7',
   hours: 'M12 7v5l3 2 M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z',
 }
@@ -75,7 +74,7 @@ function ContactIcon({ name }: { name: keyof typeof contactIcons }) {
   )
 }
 
-export function ContactSection({ onBook }: { onBook: (topic: BookingTopic) => void }) {
+export function ContactSection({ onBook }: { onBook: () => void }) {
   return (
     <section className="contact-section" id="contacts" aria-labelledby="faq-title">
       <div className="container contact-section__inner">
@@ -97,21 +96,17 @@ export function ContactSection({ onBook }: { onBook: (topic: BookingTopic) => vo
           <div className="contact-card">
             <div className="contact-card__intro">
               <h2>Записаться на консультацию</h2>
-              <p>Выберите удобный мессенджер или свяжитесь напрямую по телефону и почте.</p>
+              <p>Выберите удобный мессенджер или напишите на электронную почту.</p>
             </div>
             <button
               className="button button--primary"
               type="button"
               aria-haspopup="dialog"
-              onClick={() => onBook('consultation')}
+              onClick={onBook}
             >
               Записаться на консультацию
             </button>
             <address className="contact-card__details">
-              <a href={contact.phoneHref}>
-                <ContactIcon name="phone" />
-                {contact.phone}
-              </a>
               <a href={`mailto:${contact.email}`}>
                 <ContactIcon name="email" />
                 {contact.email}
@@ -225,11 +220,7 @@ export function BookingDialog({
             <p id="booking-description">{description}</p>
           </div>
           <form method="dialog">
-            <button
-              className="booking-dialog__close"
-              type="submit"
-              aria-label="Закрыть окно записи"
-            >
+            <button className="booking-dialog__close" type="submit" aria-label="Закрыть окно">
               <span aria-hidden="true">×</span>
             </button>
           </form>

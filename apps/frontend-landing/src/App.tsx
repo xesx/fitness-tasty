@@ -1,13 +1,11 @@
 import { useRef, useState } from 'react'
 import { About } from './About'
 import { BookingDialog, ContactSection, SiteFooter, type BookingTopic } from './Contact'
-import { consultationDetails, navigation, services } from './content'
+import { navigation, services } from './content'
 import { SystemSection, WorkSection } from './Method'
 import './App.css'
 
-type BookingAction = (topic: BookingTopic) => void
-
-function Header({ onBook }: { onBook: BookingAction }) {
+function Header({ onBook }: { onBook: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const bookingButton = (
@@ -17,7 +15,7 @@ function Header({ onBook }: { onBook: BookingAction }) {
       aria-haspopup="dialog"
       onClick={() => {
         setMenuOpen(false)
-        onBook('consultation')
+        onBook()
       }}
     >
       Записаться
@@ -74,7 +72,7 @@ function Header({ onBook }: { onBook: BookingAction }) {
   )
 }
 
-function Hero({ onBook }: { onBook: BookingAction }) {
+function Hero({ onBook }: { onBook: () => void }) {
   const imageBase = `${import.meta.env.BASE_URL}images/`
   const price = services.find((service) => service.kind === 'consultation')?.price
 
@@ -83,32 +81,34 @@ function Hero({ onBook }: { onBook: BookingAction }) {
       <div className="container hero__inner">
         <div className="hero__content">
           <div className="hero__heading">
-            <p className="hero__credentials">
-              <span className="hero__name">Анна Алехина · </span>Врач-эндокринолог и диетолог
-            </p>
-            <h1 id="hero-title">Онлайн-консультация по питанию и снижению веса</h1>
+            <p className="hero__credentials">Анна Алехина · врач-эндокринолог и диетолог</p>
+            <h1 id="hero-title">Вес не снижается или возвращается после диет?</h1>
           </div>
           <p className="hero__intro">
-            <span className="hero__name">Я Анна Алехина, врач-эндокринолог и диетолог. </span>
-            На первой встрече обсудим, как менялся ваш вес, разберём привычное питание и определим,
-            с чего начать.
+            На онлайн-консультации разберём, как менялся ваш вес, как вы питаетесь и что уже
+            пробовали. Вместе определим, с чего начать и какие изменения подойдут вашему распорядку
+            дня.
           </p>
           <p className="hero__details">
-            {consultationDetails}
-            {price && ` · ${price}`}
+            До 60 минут · МТС Линк · {price ?? 'стоимость уточняется при записи'}
           </p>
-          <div className="hero__actions">
-            <button
-              className="button button--primary"
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => onBook('consultation')}
-            >
-              Записаться на консультацию
-            </button>
-            <a className="text-link" href="#system">
-              Посмотреть программу
-            </a>
+          <div className="hero__booking">
+            <div className="hero__actions">
+              <button
+                className="button button--primary"
+                type="button"
+                aria-haspopup="dialog"
+                onClick={onBook}
+              >
+                Записаться на консультацию
+              </button>
+              <a className="text-link" href="#system">
+                Как устроена «Система веса»
+              </a>
+            </div>
+            <p className="hero__booking-note">
+              Можно прийти на одну встречу. Продолжать в программе необязательно.
+            </p>
           </div>
         </div>
         <div className="hero__portrait">
@@ -127,7 +127,7 @@ function Hero({ onBook }: { onBook: BookingAction }) {
   )
 }
 
-function Formats({ onBook }: { onBook: BookingAction }) {
+function Formats({ onBook }: { onBook: () => void }) {
   return (
     <section className="formats" id="formats" aria-labelledby="formats-title">
       <div className="container formats__inner">
@@ -158,7 +158,7 @@ function Formats({ onBook }: { onBook: BookingAction }) {
               </ul>
               <footer className="format-card__footer">
                 <p className="format-card__price">
-                  <span>{service.kind === 'consultation' ? 'Стоимость' : 'Условия участия'}</span>
+                  <span>{service.kind === 'consultation' ? 'Стоимость' : 'Активный этап'}</span>
                   <strong>{service.price ?? service.priceNote}</strong>
                 </p>
                 <div className="format-card__actions">
@@ -171,9 +171,9 @@ function Formats({ onBook }: { onBook: BookingAction }) {
                     className={`button ${service.kind === 'consultation' ? 'button--primary' : 'button--secondary'}`}
                     type="button"
                     aria-haspopup="dialog"
-                    onClick={() => onBook(service.kind)}
+                    onClick={onBook}
                   >
-                    {service.action}
+                    Записаться на консультацию
                   </button>
                 </div>
               </footer>
@@ -189,9 +189,13 @@ function App() {
   const bookingDialog = useRef<HTMLDialogElement>(null)
   const [bookingTopic, setBookingTopic] = useState<BookingTopic>('consultation')
 
-  function openBooking(topic: BookingTopic) {
+  function openDialog(topic: BookingTopic) {
     setBookingTopic(topic)
     bookingDialog.current?.showModal()
+  }
+
+  function openBooking() {
+    openDialog('consultation')
   }
 
   return (
@@ -207,7 +211,7 @@ function App() {
         <div id="approach" />
         <WorkSection />
         <div id="program" />
-        <SystemSection onBook={openBooking} />
+        <SystemSection onBook={openBooking} onAsk={() => openDialog('program')} />
         <About />
         <ContactSection onBook={openBooking} />
       </main>
