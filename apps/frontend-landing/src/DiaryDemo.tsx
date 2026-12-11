@@ -28,11 +28,11 @@ const yesterdayTimes = [
 
 const mealTypes = ['Завтрак', 'Обед', 'Ужин', 'Перекус']
 const mealContexts = [
-  'Спокойно за столом',
-  'За экраном или работой',
-  'На бегу',
-  'В компании',
-  'На фоне усталости или стресса',
+  'Спокойно',
+  'В спешке',
+  'На ходу',
+  'Перед экраном (телефон, ТВ)',
+  'За разговором',
 ]
 const hungerKinds = [
   'Физический голод',
@@ -47,7 +47,6 @@ const moods = [
   'Чувство вины',
   'Поддержка и гордость',
 ]
-const ratingValues = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const emptyRatings: Record<'beforeMeal' | 'afterMeal' | 'hunger', number | null> = {
   beforeMeal: null,
   afterMeal: null,
@@ -88,12 +87,14 @@ function DiaryChoices({
   title,
   name,
   options,
+  multiple = false,
   value,
   onChange,
 }: {
   title: string
   name: string
   options: string[]
+  multiple?: boolean
   value?: string
   onChange?: (value: string) => void
 }) {
@@ -104,7 +105,7 @@ function DiaryChoices({
         {options.map((option) => (
           <label className="diary-demo__choice" key={option}>
             <input
-              type="radio"
+              type={multiple ? 'checkbox' : 'radio'}
               name={name}
               value={option}
               checked={value === undefined ? undefined : value === option}
@@ -123,33 +124,30 @@ function DiaryRating({
   name,
   value,
   onChange,
-  required = false,
 }: {
   title: string
   name: string
   value: number | null
-  onChange: (value: number) => void
-  required?: boolean
+  onChange: (value: number | null) => void
 }) {
   return (
-    <fieldset className="diary-demo__choice-group">
-      <legend>{title} (от 1 до 10)</legend>
-      <div className="diary-demo__scale">
-        {ratingValues.map((rating) => (
-          <label className="diary-demo__choice" key={rating}>
-            <input
-              type="radio"
-              name={name}
-              value={rating}
-              checked={rating === value}
-              required={required}
-              onChange={() => onChange(rating)}
-            />
-            <span>{rating}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <label className="diary-demo__rating">
+      <span className="diary-demo__rating-heading">
+        {title}
+        <span className="diary-demo__rating-value" aria-hidden="true">
+          {value ?? '—'}
+        </span>
+      </span>
+      <input
+        type="range"
+        name={name}
+        min={0}
+        max={10}
+        value={value ?? 0}
+        aria-valuetext={value === null ? 'Не выбрано, шкала от 1 до 10' : String(value)}
+        onChange={(event) => onChange(event.currentTarget.valueAsNumber || null)}
+      />
+    </label>
   )
 }
 
@@ -196,12 +194,17 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
           time,
           title: meal,
           body: text,
-          detail: [ratingSummary, data.get('context')].filter(Boolean).join(' · '),
+          detail: [ratingSummary, ...data.getAll('context')].filter(Boolean).join(' · '),
           note,
         }
         break
       }
       case 'hunger':
+        if (ratings.hunger === null) {
+          setStatus('Укажите уровень голода от 1 до 10.')
+          form.querySelector<HTMLInputElement>('input[name="hunger"]')?.focus()
+          return
+        }
         entry = {
           time,
           title: `Уровень голода · ${ratings.hunger}/10`,
@@ -330,6 +333,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     title="Как проходил приём пищи"
                     name="context"
                     options={mealContexts}
+                    multiple
                   />
                   <label className="diary-demo__field">
                     Комментарий (необязательно)
@@ -347,7 +351,6 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     name="hunger"
                     value={ratings.hunger}
                     onChange={(value) => setRatings((current) => ({ ...current, hunger: value }))}
-                    required
                   />
                   <DiaryChoices
                     title="На что это больше похоже"

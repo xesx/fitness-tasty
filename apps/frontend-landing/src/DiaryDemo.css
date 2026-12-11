@@ -100,10 +100,31 @@
   gap: 8px;
 }
 
-.diary-demo__scale {
+.diary-demo__rating {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.diary-demo__rating-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.diary-demo__rating-value {
+  min-width: 2ch;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.diary-demo__rating input {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
 }
 
 .diary-demo__choice {
@@ -330,11 +351,5 @@
   .diary-demo__workspace[data-open='true'] {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 24px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .diary-demo__scale {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
   }
 }
