@@ -226,8 +226,9 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     const selectedTime = data.get('time') ?? defaultTime
     const option = timeOptions.find(({ value }) => value === selectedTime) ?? timeOptions[0]
     const time = day === 'today' ? option.label : `Вчера · ${option.label.toLowerCase()}`
-    const note = String(data.get('note') ?? '').trim()
-    const input = String(data.get('text') ?? '').trim()
+    const note = String(data.get('diaryNote') ?? '').trim()
+    const textField = kind === 'thought' ? 'diaryObservation' : 'mealDescription'
+    const input = String(data.get(textField) ?? '').trim()
     const text = kind === 'meal' ? input.replace(/,$/, '').trimEnd() : input
 
     if (kind !== 'hunger' && !text) {
@@ -400,7 +401,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   />
                   <label className="diary-demo__field">
                     Комментарий (необязательно)
-                    <input name="note" autoComplete="off" maxLength={160} />
+                    <input name="diaryNote" autoComplete="off" maxLength={160} />
                   </label>
                 </fieldset>
 
@@ -422,7 +423,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   />
                   <label className="diary-demo__field">
                     Комментарий (необязательно)
-                    <input name="note" autoComplete="off" maxLength={160} />
+                    <input name="diaryNote" autoComplete="off" maxLength={160} />
                   </label>
                 </fieldset>
 
@@ -434,7 +435,13 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   <DiaryChoices title="Состояние и эмоции" name="mood" options={moods} />
                   <label className="diary-demo__field">
                     Мысли и наблюдения
-                    <textarea name="text" autoComplete="off" rows={4} maxLength={400} required />
+                    <textarea
+                      name="diaryObservation"
+                      autoComplete="off"
+                      rows={4}
+                      maxLength={400}
+                      required
+                    />
                   </label>
                 </fieldset>
 
