@@ -26,6 +26,7 @@ const yesterdayTimes = [
   { value: 'night', label: 'Ночь' },
 ] as const
 
+const mealTypes = ['Завтрак', 'Обед', 'Ужин', 'Перекус']
 const mealContexts = [
   'Спокойно за столом',
   'За экраном или работой',
@@ -75,14 +76,26 @@ const exampleEntries: DiaryEntry[] = [
   },
 ]
 
+function getDefaultMeal(): string {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Завтрак'
+  if (hour < 17) return 'Обед'
+  if (hour >= 18 && hour < 22) return 'Ужин'
+  return 'Перекус'
+}
+
 function DiaryChoices({
   title,
   name,
   options,
+  value,
+  onChange,
 }: {
   title: string
   name: string
   options: string[]
+  value?: string
+  onChange?: (value: string) => void
 }) {
   return (
     <fieldset className="diary-demo__choice-group">
@@ -90,7 +103,13 @@ function DiaryChoices({
       <div className="diary-demo__chips">
         {options.map((option) => (
           <label className="diary-demo__choice" key={option}>
-            <input type="radio" name={name} value={option} />
+            <input
+              type="radio"
+              name={name}
+              value={option}
+              checked={value === undefined ? undefined : value === option}
+              onChange={onChange && (() => onChange(option))}
+            />
             <span>{option}</span>
           </label>
         ))}
@@ -139,6 +158,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
   const [formOpen, setFormOpen] = useState(false)
   const [kind, setKind] = useState<EntryKind>('meal')
   const [day, setDay] = useState<'today' | 'yesterday'>('today')
+  const [meal, setMeal] = useState(getDefaultMeal)
   const [ratings, setRatings] = useState(emptyRatings)
   const [status, setStatus] = useState('')
   const timeOptions = day === 'today' ? todayTimes : yesterdayTimes
@@ -174,7 +194,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
           .join(' → ')
         entry = {
           time,
-          title: 'Приём пищи',
+          title: meal,
           body: text,
           detail: [ratingSummary, data.get('context')].filter(Boolean).join(' · '),
           note,
@@ -199,6 +219,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     setEntries((current) => [...current, entry])
     form.reset()
     setDay('today')
+    setMeal(getDefaultMeal())
     setRatings(emptyRatings)
     setStatus('Запись добавлена в ленту.')
   }
@@ -220,6 +241,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
             setFormOpen(!formOpen)
             setKind('meal')
             setDay('today')
+            setMeal(getDefaultMeal())
             setRatings(emptyRatings)
             setStatus('')
           }}
@@ -280,6 +302,13 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   disabled={kind !== 'meal'}
                   hidden={kind !== 'meal'}
                 >
+                  <DiaryChoices
+                    title="Вид приёма пищи"
+                    name="meal"
+                    options={mealTypes}
+                    value={meal}
+                    onChange={setMeal}
+                  />
                   <DiaryFoodField />
                   <DiaryRating
                     title="Голод перед едой"
