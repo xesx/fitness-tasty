@@ -1,4 +1,5 @@
 import { activeStageMonthlyPrice, consultationPrice, programStages } from './content'
+import { DiaryDemo } from './DiaryDemo'
 import './Method.css'
 
 const requests = [
@@ -145,26 +146,7 @@ export function SystemSection({ onBook, onAsk }: { onBook: () => void; onAsk: ()
           </button>
         </div>
 
-        <figure className="method-system__diary">
-          <figcaption>
-            <strong>Пример: такой дневник вы ведёте на первом этапе</strong>
-            <span>Вымышленные данные</span>
-          </figcaption>
-          <p>
-            <time dateTime="08:30">08:30</time> — кофе. Голод 3/10.
-          </p>
-          <p>
-            <time dateTime="15:40">15:40</time> — шаурма у офиса. Голод 9/10.
-          </p>
-          <p>
-            <time dateTime="21:00">21:00</time> — макароны с сыром, печенье. Насыщение: «переела».
-          </p>
-          <p className="method-system__diary-comment">
-            <strong>Пример разбора на встрече</strong>
-            Что помешало поесть до 15:40? Обсудим, какой вариант первого приёма пищи впишется в ваш
-            рабочий день, и выберем одно изменение на неделю.
-          </p>
-        </figure>
+        <DiaryDemo />
       </div>
     </section>
   )
