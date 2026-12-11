@@ -1,6 +1,6 @@
 export const navigation = [
   ['Консультация', '#formats'],
-  ['Система веса', '#system'],
+  ['Программа «Система веса»', '#system'],
   ['Об Анне', '#about'],
   ['Контакты', '#contacts'],
 ]

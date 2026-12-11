@@ -103,7 +103,7 @@ function Hero({ onBook }: { onBook: () => void }) {
                 Записаться на консультацию
               </button>
               <a className="text-link" href="#system">
-                Как устроена «Система веса»
+                Как устроена программа «Система веса»
               </a>
             </div>
             <p className="hero__booking-note">
