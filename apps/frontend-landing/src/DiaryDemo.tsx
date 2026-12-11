@@ -1,10 +1,33 @@
 import { useState, type SubmitEvent } from 'react'
 
-const exampleEntries = [
+type DiaryEntry = {
+  id: number
+  timeLabel: string
+  clockTime?: string
+  sortMinutes: number
+  meal: string
+  note: string
+}
+
+const timeOptions = [
+  { value: 'now', label: 'Только что', minutesAgo: 0 },
+  { value: 'under-hour', label: 'Меньше часа назад', minutesAgo: 30 },
+  { value: 'one-two-hours', label: '1–2 часа назад', minutesAgo: 90 },
+  { value: 'three-four-hours', label: '3–4 часа назад', minutesAgo: 210 },
+  { value: 'morning', label: 'Утром', hour: 8 },
+  { value: 'afternoon', label: 'Днём', hour: 13 },
+  { value: 'evening', label: 'Вечером', hour: 19 },
+  { value: 'night', label: 'Ночью', hour: 2 },
+] as const
+
+const exampleEntries: DiaryEntry[] = [
   { id: 1, time: '08:30', meal: 'Кофе', note: 'Голод 3/10.' },
   { id: 2, time: '15:40', meal: 'Шаурма у офиса', note: 'Голод 9/10.' },
   { id: 3, time: '21:00', meal: 'Макароны с сыром, печенье', note: 'Насыщение: «переела».' },
-]
+].map(({ time, ...entry }) => {
+  const [hours, minutes] = time.split(':').map(Number)
+  return { ...entry, timeLabel: time, clockTime: time, sortMinutes: hours * 60 + minutes }
+})
 
 export function DiaryDemo() {
   const [entries, setEntries] = useState(exampleEntries)
@@ -15,17 +38,23 @@ export function DiaryDemo() {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
-    const time = String(data.get('time') ?? '')
+    const option = timeOptions.find(({ value }) => value === data.get('when')) ?? timeOptions[0]
     const meal = String(data.get('meal') ?? '').trim()
     const note = String(data.get('note') ?? '').trim()
+    const now = new Date()
+    const sortMinutes =
+      'minutesAgo' in option
+        ? now.getHours() * 60 + now.getMinutes() - option.minutesAgo
+        : option.hour * 60
 
     setEntries((current) =>
-      [...current, { id: current.length + 1, time, meal, note }].sort((a, b) =>
-        a.time.localeCompare(b.time),
-      ),
+      [
+        ...current,
+        { id: current.length + 1, timeLabel: option.label, sortMinutes, meal, note },
+      ].sort((a, b) => a.sortMinutes - b.sortMinutes),
     )
     form.reset()
-    setStatus(`Запись на ${time} добавлена.`)
+    setStatus(`Запись «${meal}» добавлена.`)
   }
 
   return (
@@ -34,10 +63,12 @@ export function DiaryDemo() {
         <strong>Пример: такой дневник вы ведёте на первом этапе</strong>
         <span>Вымышленные данные</span>
       </figcaption>
-      <ul className="method-system__diary-entries" aria-label="Записи за один день" role="list">
-        {entries.map(({ id, time, meal, note }) => (
+      <ul className="method-system__diary-entries" aria-label="Записи дневника" role="list">
+        {entries.map(({ id, timeLabel, clockTime, meal, note }) => (
           <li key={id}>
-            <time dateTime={time}>{time}</time>
+            <div className="method-system__diary-time">
+              {clockTime ? <time dateTime={clockTime}>{timeLabel}</time> : timeLabel}
+            </div>
             <p>
               {meal}
               {note && <span>{note}</span>}
@@ -61,16 +92,32 @@ export function DiaryDemo() {
       </button>
       <div id="diary-demo-entry" hidden={!formOpen}>
         {formOpen && (
-          <form className="method-system__diary-form" onSubmit={addEntry}>
-            <label>
-              Время
-              <input type="time" name="time" required />
-            </label>
+          <form
+            className="method-system__diary-form"
+            onSubmit={addEntry}
+            onInput={() => setStatus('')}
+          >
+            <fieldset className="method-system__diary-when">
+              <legend>Когда это было?</legend>
+              <div className="method-system__diary-options">
+                {timeOptions.map(({ value, label }) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="when"
+                      value={value}
+                      defaultChecked={value === 'now'}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label>
               Что ели или пили
               <input name="meal" maxLength={120} pattern=".*\S.*" required />
             </label>
-            <label className="method-system__diary-note">
+            <label>
               Голод или насыщение (необязательно)
               <input name="note" maxLength={160} />
             </label>

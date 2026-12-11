@@ -8,8 +8,7 @@ COPY apps/frontend-landing/package.json apps/frontend-landing/
 RUN pnpm --filter @fitness-tasty/frontend-landing... install --frozen-lockfile
 
 COPY apps/frontend-landing/ apps/frontend-landing/
-ARG LANDING_ORIGIN
-RUN LANDING_ORIGIN="$LANDING_ORIGIN" pnpm --filter @fitness-tasty/frontend-landing build
+RUN pnpm --filter @fitness-tasty/frontend-landing build
 
 FROM nginx:alpine
 COPY --from=builder /repo/apps/frontend-landing/dist/ /usr/share/nginx/html/
