@@ -117,6 +117,7 @@ export function DiaryFoodField() {
         <textarea
           id="diary-demo-food"
           name="text"
+          autoComplete="off"
           ref={textarea}
           rows={3}
           maxLength={400}

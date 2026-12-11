@@ -337,7 +337,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   />
                   <label className="diary-demo__field">
                     Комментарий (необязательно)
-                    <input name="note" maxLength={160} />
+                    <input name="note" autoComplete="off" maxLength={160} />
                   </label>
                 </fieldset>
 
@@ -359,7 +359,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   />
                   <label className="diary-demo__field">
                     Комментарий (необязательно)
-                    <input name="note" maxLength={160} />
+                    <input name="note" autoComplete="off" maxLength={160} />
                   </label>
                 </fieldset>
 
@@ -371,7 +371,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   <DiaryChoices title="Состояние и эмоции" name="mood" options={moods} />
                   <label className="diary-demo__field">
                     Мысли и наблюдения
-                    <textarea name="text" rows={4} maxLength={400} required />
+                    <textarea name="text" autoComplete="off" rows={4} maxLength={400} required />
                   </label>
                 </fieldset>
 
