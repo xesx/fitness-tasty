@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { DiaryFoodField } from './DiaryFoodField'
 import './DiaryDemo.css'
 
@@ -152,6 +152,7 @@ function DiaryRating({
 }
 
 export function DiaryDemo({ onBook }: { onBook: () => void }) {
+  const formRef = useRef<HTMLFormElement>(null)
   const [entries, setEntries] = useState(exampleEntries)
   const [formOpen, setFormOpen] = useState(false)
   const [kind, setKind] = useState<EntryKind>('meal')
@@ -161,6 +162,62 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
   const [status, setStatus] = useState('')
   const timeOptions = day === 'today' ? todayTimes : yesterdayTimes
   const defaultTime = day === 'today' ? 'now' : 'evening'
+
+  useEffect(() => {
+    const form = formRef.current
+    if (!formOpen || !form) return
+
+    const mobile = window.matchMedia('(max-width: 839px), (pointer: coarse)')
+    const viewport = window.visualViewport
+    const header = document.querySelector('.site-header')
+    let field: HTMLInputElement | HTMLTextAreaElement | null = null
+    let scrollTimer: number | undefined
+    let keyboardOpeningUntil = 0
+
+    function cancelScroll() {
+      window.clearTimeout(scrollTimer)
+      field = null
+    }
+
+    function scheduleScroll(delay: number) {
+      window.clearTimeout(scrollTimer)
+      scrollTimer = window.setTimeout(() => {
+        if (!mobile.matches || !field || document.activeElement !== field) return
+
+        const viewportTop = viewport?.offsetTop ?? 0
+        const headerBottom = header?.getBoundingClientRect().bottom ?? 0
+        const top = field.getBoundingClientRect().top - Math.max(viewportTop, headerBottom) - 12
+        if (Math.abs(top) > 1) window.scrollBy({ top, behavior: 'instant' })
+      }, delay)
+    }
+
+    function handleFocus(event: FocusEvent) {
+      const target = event.target
+      const isTextField =
+        target instanceof HTMLTextAreaElement ||
+        (target instanceof HTMLInputElement && target.type === 'text')
+      if (!mobile.matches || !isTextField) return
+
+      field = target
+      keyboardOpeningUntil = performance.now() + 900
+      // Safari may report the new viewport only after the keyboard has animated in.
+      scheduleScroll(350)
+    }
+
+    function handleViewportResize() {
+      if (field && performance.now() < keyboardOpeningUntil) scheduleScroll(100)
+    }
+
+    form.addEventListener('focusin', handleFocus)
+    form.addEventListener('focusout', cancelScroll)
+    viewport?.addEventListener('resize', handleViewportResize)
+    return () => {
+      cancelScroll()
+      form.removeEventListener('focusin', handleFocus)
+      form.removeEventListener('focusout', cancelScroll)
+      viewport?.removeEventListener('resize', handleViewportResize)
+    }
+  }, [formOpen])
 
   function addEntry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -259,6 +316,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
             <section className="diary-demo__card" aria-labelledby="diary-demo-form-title">
               <h4 id="diary-demo-form-title">Новая запись</h4>
               <form
+                ref={formRef}
                 className="diary-demo__form"
                 autoComplete="off"
                 onSubmit={addEntry}
