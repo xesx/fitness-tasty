@@ -258,7 +258,12 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
           {formOpen && (
             <section className="diary-demo__card" aria-labelledby="diary-demo-form-title">
               <h4 id="diary-demo-form-title">Новая запись</h4>
-              <form className="diary-demo__form" onSubmit={addEntry} onInput={() => setStatus('')}>
+              <form
+                className="diary-demo__form"
+                autoComplete="off"
+                onSubmit={addEntry}
+                onInput={() => setStatus('')}
+              >
                 <fieldset className="diary-demo__kinds" aria-label="Тип записи">
                   {entryKinds.map(({ value, label }) => (
                     <label className="diary-demo__choice" key={value}>
