@@ -294,7 +294,14 @@
   padding-top: 8px;
 }
 
-.method-system__diary-form > label {
+.method-system__diary-time-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: 12px;
+}
+
+.method-system__diary-field:not([hidden]) {
   display: grid;
   min-width: 0;
   gap: 4px;
@@ -302,7 +309,8 @@
   font-weight: 700;
 }
 
-.method-system__diary-form > label input {
+.method-system__diary-field input,
+.method-system__diary-field select {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
@@ -313,67 +321,26 @@
   font-weight: 400;
 }
 
-.method-system__diary-when {
+.method-system__diary-field select {
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  padding-inline: 8px;
 }
 
-.method-system__diary-when legend {
-  margin-bottom: 8px;
-  padding: 0;
+.method-system__diary-checkbox {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
   color: var(--ink);
   font-weight: 700;
-}
-
-.method-system__diary-options {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.method-system__diary-options label {
-  position: relative;
-  display: grid;
   cursor: pointer;
 }
 
-.method-system__diary-options input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.method-system__diary-options span {
-  display: grid;
-  min-height: 44px;
-  place-items: center;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-white);
-  color: var(--brand);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  text-align: center;
-}
-
-.method-system__diary-options label:hover span {
-  border-color: var(--brand);
-}
-
-.method-system__diary-options input:checked + span {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: var(--surface-white);
-}
-
-.method-system__diary-options input:focus-visible + span {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+.method-system__diary-checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand);
 }
 
 .method-system__diary-help {
@@ -466,9 +433,5 @@
 
   .method-system__diary {
     padding: 20px;
-  }
-
-  .method-system__diary-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

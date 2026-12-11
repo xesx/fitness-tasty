@@ -32,6 +32,7 @@ const exampleEntries: DiaryEntry[] = [
 export function DiaryDemo() {
   const [entries, setEntries] = useState(exampleEntries)
   const [formOpen, setFormOpen] = useState(false)
+  const [ate, setAte] = useState(true)
   const [status, setStatus] = useState('')
 
   function addEntry(event: SubmitEvent<HTMLFormElement>) {
@@ -39,7 +40,7 @@ export function DiaryDemo() {
     const form = event.currentTarget
     const data = new FormData(form)
     const option = timeOptions.find(({ value }) => value === data.get('when')) ?? timeOptions[0]
-    const meal = String(data.get('meal') ?? '').trim()
+    const meal = ate ? String(data.get('meal') ?? '').trim() : 'Пропуск приёма пищи'
     const note = String(data.get('note') ?? '').trim()
     const now = new Date()
     const sortMinutes =
@@ -54,7 +55,8 @@ export function DiaryDemo() {
       ].sort((a, b) => a.sortMinutes - b.sortMinutes),
     )
     form.reset()
-    setStatus(`Запись «${meal}» добавлена.`)
+    setAte(true)
+    setStatus(ate ? `Запись «${meal}» добавлена.` : 'Пропуск приёма пищи отмечен.')
   }
 
   return (
@@ -86,7 +88,11 @@ export function DiaryDemo() {
         type="button"
         aria-expanded={formOpen}
         aria-controls="diary-demo-entry"
-        onClick={() => setFormOpen(!formOpen)}
+        onClick={() => {
+          setFormOpen(!formOpen)
+          setAte(true)
+          setStatus('')
+        }}
       >
         {formOpen ? 'Свернуть форму' : 'Попробовать дневник'}
       </button>
@@ -97,27 +103,31 @@ export function DiaryDemo() {
             onSubmit={addEntry}
             onInput={() => setStatus('')}
           >
-            <fieldset className="method-system__diary-when">
-              <legend>Когда это было?</legend>
-              <div className="method-system__diary-options">
-                {timeOptions.map(({ value, label }) => (
-                  <label key={value}>
-                    <input
-                      type="radio"
-                      name="when"
-                      value={value}
-                      defaultChecked={value === 'now'}
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <label>
+            <div className="method-system__diary-time-fields">
+              <label className="method-system__diary-field">
+                Время
+                <select name="when" defaultValue={timeOptions[0].value}>
+                  {timeOptions.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="method-system__diary-checkbox">
+                <input
+                  type="checkbox"
+                  checked={ate}
+                  onChange={(event) => setAte(event.currentTarget.checked)}
+                />
+                Поели?
+              </label>
+            </div>
+            <label className="method-system__diary-field" hidden={!ate}>
               Что ели или пили
-              <input name="meal" maxLength={120} pattern=".*\S.*" required />
+              <input name="meal" maxLength={120} pattern=".*\S.*" disabled={!ate} required={ate} />
             </label>
-            <label>
+            <label className="method-system__diary-field">
               Голод или насыщение (необязательно)
               <input name="note" maxLength={160} />
             </label>
