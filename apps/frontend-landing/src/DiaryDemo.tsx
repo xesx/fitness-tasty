@@ -227,7 +227,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     const option = timeOptions.find(({ value }) => value === selectedTime) ?? timeOptions[0]
     const time = day === 'today' ? option.label : `Вчера · ${option.label.toLowerCase()}`
     const note = String(data.get('diaryNote') ?? '').trim()
-    const textField = kind === 'thought' ? 'diaryObservation' : 'mealDescription'
+    const textField = kind === 'thought' ? 'diaryObservation' : 'search'
     const input = String(data.get(textField) ?? '').trim()
     const text = kind === 'meal' ? input.replace(/,$/, '').trimEnd() : input
 

@@ -112,14 +112,12 @@ export function DiaryFoodField() {
         if (!event.currentTarget.contains(event.relatedTarget)) setSuggestions(null)
       }}
     >
-      <label htmlFor="diaryMealDescription">Что вы съели и выпили</label>
+      <label htmlFor="diary-food-search">Что вы съели и выпили</label>
       <div className="diary-demo__food-input">
         <textarea
-          id="diaryMealDescription"
-          name="mealDescription"
+          id="diary-food-search"
+          name="search"
           autoComplete="off"
-          inputMode="search"
-          enterKeyHint="enter"
           ref={textarea}
           rows={3}
           maxLength={400}
