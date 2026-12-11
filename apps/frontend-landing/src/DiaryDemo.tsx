@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import { DiaryFoodField } from './DiaryFoodField'
 import './DiaryDemo.css'
 
 const entryKinds = [
@@ -78,12 +79,10 @@ function DiaryChoices({
   title,
   name,
   options,
-  defaultValue,
 }: {
   title: string
   name: string
   options: string[]
-  defaultValue?: string
 }) {
   return (
     <fieldset className="diary-demo__choice-group">
@@ -91,12 +90,7 @@ function DiaryChoices({
       <div className="diary-demo__chips">
         {options.map((option) => (
           <label className="diary-demo__choice" key={option}>
-            <input
-              type="radio"
-              name={name}
-              value={option}
-              defaultChecked={option === defaultValue}
-            />
+            <input type="radio" name={name} value={option} />
             <span>{option}</span>
           </label>
         ))}
@@ -158,7 +152,8 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     const option = timeOptions.find(({ value }) => value === selectedTime) ?? timeOptions[0]
     const time = day === 'today' ? option.label : `Вчера · ${option.label.toLowerCase()}`
     const note = String(data.get('note') ?? '').trim()
-    const text = String(data.get('text') ?? '').trim()
+    const input = String(data.get('text') ?? '').trim()
+    const text = kind === 'meal' ? input.replace(/,$/, '').trimEnd() : input
 
     if (kind !== 'hunger' && !text) {
       setStatus(
@@ -194,8 +189,11 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
           note,
         }
         break
-      case 'thought':
-        entry = { time, title: `Мысли · ${data.get('mood')}`, body: text }
+      case 'thought': {
+        const mood = data.get('mood')
+        entry = { time, title: mood ? `Мысли · ${mood}` : 'Мысли', body: text }
+        break
+      }
     }
 
     setEntries((current) => [...current, entry])
@@ -282,17 +280,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   disabled={kind !== 'meal'}
                   hidden={kind !== 'meal'}
                 >
-                  <label className="diary-demo__field">
-                    Что вы съели и выпили
-                    <textarea
-                      name="text"
-                      rows={3}
-                      maxLength={400}
-                      required
-                      placeholder="Например, запечённая рыба, салат и вода"
-                    />
-                    <small>Достаточно описать еду обычными словами.</small>
-                  </label>
+                  <DiaryFoodField />
                   <DiaryRating
                     title="Голод перед едой"
                     name="beforeMeal"
@@ -315,7 +303,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     options={mealContexts}
                   />
                   <label className="diary-demo__field">
-                    Заметка для себя (необязательно)
+                    Комментарий (необязательно)
                     <input name="note" maxLength={160} />
                   </label>
                 </fieldset>
@@ -336,10 +324,9 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     title="На что это больше похоже"
                     name="hungerKind"
                     options={hungerKinds}
-                    defaultValue={hungerKinds[0]}
                   />
                   <label className="diary-demo__field">
-                    Короткий комментарий (необязательно)
+                    Комментарий (необязательно)
                     <input name="note" maxLength={160} />
                   </label>
                 </fieldset>
@@ -349,12 +336,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   disabled={kind !== 'thought'}
                   hidden={kind !== 'thought'}
                 >
-                  <DiaryChoices
-                    title="Состояние и эмоции"
-                    name="mood"
-                    options={moods}
-                    defaultValue={moods[0]}
-                  />
+                  <DiaryChoices title="Состояние и эмоции" name="mood" options={moods} />
                   <label className="diary-demo__field">
                     Мысли и наблюдения
                     <textarea name="text" rows={4} maxLength={400} required />
@@ -386,7 +368,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     <strong>{title}</strong>
                     {exact ? <time dateTime={time}>{time}</time> : <span>{time}</span>}
                   </div>
-                  <p>{body}</p>
+                  {body && <p>{body}</p>}
                   {detail && <p className="diary-demo__hint">{detail}</p>}
                   {note && <p className="diary-demo__hint">{note}</p>}
                 </li>
