@@ -146,7 +146,7 @@ export function SystemSection({ onBook, onAsk }: { onBook: () => void; onAsk: ()
           </button>
         </div>
 
-        <DiaryDemo />
+        <DiaryDemo onBook={onBook} />
       </div>
     </section>
   )
