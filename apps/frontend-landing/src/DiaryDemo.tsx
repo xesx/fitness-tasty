@@ -47,6 +47,20 @@ const moods = [
   'Чувство вины',
   'Поддержка и гордость',
 ]
+const beforeMealLabels = [
+  'Очень голоден',
+  'Голоден',
+  'Нейтрально',
+  'Немного сыт',
+  'Совсем не голоден',
+]
+const afterMealLabels = [
+  'Всё ещё очень голоден',
+  'Слегка голоден',
+  'Нейтрально',
+  'Сыт, в самый раз',
+  'Очень плотно',
+]
 const emptyRatings: Record<'beforeMeal' | 'afterMeal' | 'hunger', number | null> = {
   beforeMeal: null,
   afterMeal: null,
@@ -64,14 +78,20 @@ type DiaryEntry = {
 }
 
 const exampleEntries: DiaryEntry[] = [
-  { time: '08:30', exact: true, title: 'Завтрак', body: 'Кофе', detail: 'Голод 3/10' },
-  { time: '15:40', exact: true, title: 'Обед', body: 'Шаурма у офиса', detail: 'Голод 9/10' },
+  { time: '08:30', exact: true, title: 'Завтрак', body: 'Кофе', detail: 'До еды — Голоден' },
+  {
+    time: '15:40',
+    exact: true,
+    title: 'Обед',
+    body: 'Шаурма у офиса',
+    detail: 'До еды — Очень голоден',
+  },
   {
     time: '21:00',
     exact: true,
     title: 'Ужин',
     body: 'Макароны с сыром, печенье',
-    detail: 'Насыщение: «переела»',
+    detail: 'После еды — Очень плотно',
   },
 ]
 
@@ -81,6 +101,14 @@ function getDefaultMeal(): string {
   if (hour < 17) return 'Обед'
   if (hour >= 18 && hour < 22) return 'Ужин'
   return 'Перекус'
+}
+
+function getCurrentTime(): string {
+  return new Date().toLocaleTimeString('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
 }
 
 function DiaryChoices({
@@ -115,6 +143,47 @@ function DiaryChoices({
           </label>
         ))}
       </div>
+    </fieldset>
+  )
+}
+
+function DiaryMealRating({
+  title,
+  name,
+  labels,
+  value,
+  onChange,
+}: {
+  title: string
+  name: string
+  labels: string[]
+  value: number | null
+  onChange: (value: number) => void
+}) {
+  return (
+    <fieldset className="diary-demo__choice-group">
+      <legend>{title}</legend>
+      <div className="diary-demo__rating-options">
+        {labels.map((label, index) => {
+          const rating = index + 1
+          return (
+            <label className="diary-demo__choice" key={rating}>
+              <input
+                type="radio"
+                name={name}
+                value={rating}
+                aria-label={`${rating} — ${label}`}
+                checked={value === rating}
+                onChange={() => onChange(rating)}
+              />
+              <span>{rating}</span>
+            </label>
+          )
+        })}
+      </div>
+      <p className="diary-demo__rating-description" aria-live="polite">
+        {value === null ? 'Не выбрано' : labels[value - 1]}
+      </p>
     </fieldset>
   )
 }
@@ -157,6 +226,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
   const [formOpen, setFormOpen] = useState(false)
   const [kind, setKind] = useState<EntryKind>('meal')
   const [day, setDay] = useState<'today' | 'yesterday'>('today')
+  const [nowTime, setNowTime] = useState<string | null>(null)
   const [meal, setMeal] = useState(getDefaultMeal)
   const [ratings, setRatings] = useState(emptyRatings)
   const [status, setStatus] = useState('')
@@ -225,7 +295,14 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     const data = new FormData(form)
     const selectedTime = data.get('time') ?? defaultTime
     const option = timeOptions.find(({ value }) => value === selectedTime) ?? timeOptions[0]
-    const time = day === 'today' ? option.label : `Вчера · ${option.label.toLowerCase()}`
+    const exact = option.value === 'now'
+    let time: string = option.label
+    if (exact) {
+      time = nowTime ?? getCurrentTime()
+    } else if (day === 'yesterday') {
+      time = `Вчера · ${option.label.toLowerCase()}`
+    }
+    const entryTime = { time, exact }
     const note = String(data.get('diaryNote') ?? '').trim()
     const textField = kind === 'thought' ? 'diaryObservation' : 'search'
     const input = String(data.get(textField) ?? '').trim()
@@ -243,13 +320,13 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     switch (kind) {
       case 'meal': {
         const ratingSummary = [
-          ratings.beforeMeal !== null && `Голод ${ratings.beforeMeal}/10`,
-          ratings.afterMeal !== null && `Сытость ${ratings.afterMeal}/10`,
+          ratings.beforeMeal !== null && `До еды — ${beforeMealLabels[ratings.beforeMeal - 1]}`,
+          ratings.afterMeal !== null && `После еды — ${afterMealLabels[ratings.afterMeal - 1]}`,
         ]
           .filter(Boolean)
           .join(' → ')
         entry = {
-          time,
+          ...entryTime,
           title: meal,
           body: text,
           detail: [ratingSummary, ...data.getAll('context')].filter(Boolean).join(' · '),
@@ -264,7 +341,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
           return
         }
         entry = {
-          time,
+          ...entryTime,
           title: `Уровень голода · ${ratings.hunger}/10`,
           body: String(data.get('hungerKind') ?? ''),
           note,
@@ -272,7 +349,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
         break
       case 'thought': {
         const mood = data.get('mood')
-        entry = { time, title: mood ? `Мысли · ${mood}` : 'Мысли', body: text }
+        entry = { ...entryTime, title: mood ? `Мысли · ${mood}` : 'Мысли', body: text }
         break
       }
     }
@@ -280,6 +357,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     setEntries((current) => [...current, entry])
     form.reset()
     setDay('today')
+    setNowTime(getCurrentTime())
     setMeal(getDefaultMeal())
     setRatings(emptyRatings)
     setStatus('Запись добавлена в ленту.')
@@ -302,6 +380,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
             setFormOpen(!formOpen)
             setKind('meal')
             setDay('today')
+            setNowTime(formOpen ? null : getCurrentTime())
             setMeal(getDefaultMeal())
             setRatings(emptyRatings)
             setStatus('')
@@ -344,9 +423,12 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     <select
                       name="day"
                       value={day}
-                      onChange={(event) =>
-                        setDay(event.currentTarget.value === 'yesterday' ? 'yesterday' : 'today')
-                      }
+                      onChange={(event) => {
+                        const nextDay =
+                          event.currentTarget.value === 'yesterday' ? 'yesterday' : 'today'
+                        setDay(nextDay)
+                        setNowTime(nextDay === 'today' ? getCurrentTime() : null)
+                      }}
                     >
                       <option value="today">Сегодня</option>
                       <option value="yesterday">Вчера</option>
@@ -354,10 +436,17 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   </label>
                   <label className="diary-demo__field">
                     Время
-                    <select key={day} name="time" defaultValue={defaultTime}>
+                    <select
+                      key={day}
+                      name="time"
+                      defaultValue={defaultTime}
+                      onChange={(event) =>
+                        setNowTime(event.currentTarget.value === 'now' ? getCurrentTime() : null)
+                      }
+                    >
                       {timeOptions.map(({ value, label }) => (
                         <option key={value} value={value}>
-                          {label}
+                          {value === 'now' && nowTime ? `${label} · ${nowTime}` : label}
                         </option>
                       ))}
                     </select>
@@ -377,17 +466,19 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     onChange={setMeal}
                   />
                   <DiaryFoodField />
-                  <DiaryRating
+                  <DiaryMealRating
                     title="Голод перед едой"
                     name="beforeMeal"
+                    labels={beforeMealLabels}
                     value={ratings.beforeMeal}
                     onChange={(value) =>
                       setRatings((current) => ({ ...current, beforeMeal: value }))
                     }
                   />
-                  <DiaryRating
+                  <DiaryMealRating
                     title="Сытость после еды"
                     name="afterMeal"
+                    labels={afterMealLabels}
                     value={ratings.afterMeal}
                     onChange={(value) =>
                       setRatings((current) => ({ ...current, afterMeal: value }))
