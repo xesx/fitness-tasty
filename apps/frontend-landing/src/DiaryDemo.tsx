@@ -372,7 +372,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
         </h3>
         <p>Попробуйте заполнить дневник, который участники «Системы веса» ведут на первом этапе.</p>
         <button
-          className="button button--secondary"
+          className="button diary-demo__toggle"
           type="button"
           aria-expanded={formOpen}
           aria-controls="diary-demo-entry"

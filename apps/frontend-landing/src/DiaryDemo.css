@@ -29,8 +29,42 @@
   color: var(--muted);
 }
 
-.diary-demo__heading .button {
+.diary-demo__toggle {
   margin-top: 4px;
+  border-color: var(--accent);
+  color: var(--surface-white);
+  background-color: var(--accent);
+}
+
+.diary-demo__toggle:hover {
+  background-color: #432c05;
+}
+
+.diary-demo__toggle:focus-visible {
+  outline-color: var(--accent);
+}
+
+.diary-demo__toggle::after {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  content: '';
+}
+
+.diary-demo__toggle[aria-expanded='true'] {
+  color: var(--accent);
+  background-color: var(--surface-white);
+}
+
+.diary-demo__toggle[aria-expanded='true']:hover {
+  background-color: #ffeedc;
+}
+
+.diary-demo__toggle[aria-expanded='true']::after {
+  transform: translateY(2px) rotate(225deg);
 }
 
 .diary-demo__workspace {
