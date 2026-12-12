@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { About } from './About'
 import { BookingDialog, ContactSection, SiteFooter, type BookingTopic } from './Contact'
-import { navigation, services } from './content'
+import { consultationDurationMinutes, navigation, services } from './content'
 import { SystemSection, WorkSection } from './Method'
 import './App.css'
 
@@ -90,7 +90,8 @@ function Hero({ onBook }: { onBook: () => void }) {
             дня.
           </p>
           <p className="hero__details">
-            До 60 минут · МТС Линк · {price ?? 'стоимость уточняется при записи'}
+            До {consultationDurationMinutes} минут · МТС Линк ·{' '}
+            {price ?? 'стоимость уточняется при записи'}
           </p>
           <div className="hero__booking">
             <div className="hero__actions">

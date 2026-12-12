@@ -1,4 +1,9 @@
-import { activeStageMonthlyPrice, consultationPrice, programStages } from './content'
+import {
+  activeStageMonthlyConsultations,
+  activeStageMonthlyPrice,
+  consultationPrice,
+  programStages,
+} from './content'
 import { DiaryDemo } from './DiaryDemo'
 import './Method.css'
 
@@ -121,8 +126,8 @@ export function SystemSection({ onBook, onAsk }: { onBook: () => void; onAsk: ()
         <section className="method-system__payment" aria-labelledby="program-payment-heading">
           <h3 id="program-payment-heading">Как устроена оплата</h3>
           <p>
-            Активный этап стоит {activeStageMonthlyPrice} в месяц. В оплату входят еженедельные
-            встречи и разбор дневника между ними.
+            Активный этап стоит {activeStageMonthlyPrice} в месяц. В оплату входят{' '}
+            {activeStageMonthlyConsultations} и разбор дневника между ними.
           </p>
           <p>На стабилизации и контрольном этапе вы оплачиваете каждую встречу отдельно.</p>
           <p>Продолжать или нет, вы решаете в конце каждого месяца и после каждого этапа.</p>
