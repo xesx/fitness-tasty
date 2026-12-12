@@ -1,0 +1,113 @@
+name: Deploy landing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: landing-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: landing-production
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the selected commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Build and deploy landing on the server
+        shell: bash
+        env:
+          SSH_HOST: ${{ vars.LANDING_SSH_HOST }}
+          SSH_USER: ${{ vars.LANDING_SSH_USER || 'root' }}
+          SSH_PORT: ${{ vars.LANDING_SSH_PORT || '22' }}
+          SSH_KEY: ${{ secrets.LANDING_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.LANDING_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${SSH_HOST:?Set LANDING_SSH_HOST in the landing-production environment}"
+          : "${SSH_KEY:?Set LANDING_SSH_KEY in the landing-production environment}"
+          : "${SSH_KNOWN_HOSTS:?Set LANDING_SSH_KNOWN_HOSTS in the landing-production environment}"
+
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset SSH_KEY SSH_KNOWN_HOSTS
+
+          ssh_options=(
+            -o BatchMode=yes
+            -o ConnectTimeout=15
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts"
+            -i "$ssh_dir/key"
+            -p "$SSH_PORT"
+            -l "$SSH_USER"
+          )
+          image="fitness-tasty-landing:${GITHUB_SHA}"
+          git archive "$GITHUB_SHA" | ssh "${ssh_options[@]}" -- "$SSH_HOST" \
+            "docker build -f apps/frontend-landing/Dockerfile -t '$image' -"
+
+          ssh "${ssh_options[@]}" -- "$SSH_HOST" "bash -s -- '$image' '$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT'" <<'DEPLOY'
+          set -euo pipefail
+          image=$1
+          container=landing-web
+          backup="$container-previous-$2"
+          previous_id=
+          next_id=
+
+          rollback() {
+            local status=$?
+            if (( status == 0 )); then
+              return
+            fi
+            if [[ -n "$next_id" ]]; then
+              docker rm -f "$next_id" || true
+            fi
+            if [[ -n "$previous_id" ]]; then
+              if docker rename "$previous_id" "$container" && docker start "$previous_id"; then
+                echo "Restored the previous landing container." >&2
+              else
+                echo "Could not restore the previous landing container: $previous_id" >&2
+              fi
+            fi
+            exit "$status"
+          }
+          docker image inspect "$image" > /dev/null
+          docker network inspect landing-net > /dev/null
+          trap rollback EXIT
+
+          if current_id=$(docker container inspect --format '{{.Id}}' "$container" 2>/dev/null); then
+            docker rename "$current_id" "$backup"
+            previous_id=$current_id
+            docker stop "$previous_id"
+          fi
+
+          next_id=$(docker create --name "$container" --restart unless-stopped --network landing-net "$image")
+          docker start "$next_id"
+
+          for attempt in {1..15}; do
+            if docker exec "$next_id" wget -q -O /dev/null http://127.0.0.1/; then
+              trap - EXIT
+              if [[ -n "$previous_id" ]]; then
+                docker rm "$previous_id" || echo "Previous container retained: $previous_id" >&2
+              fi
+              echo "Deployed $image to $container."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "The new landing container failed its HTTP check." >&2
+          exit 1
+          DEPLOY
