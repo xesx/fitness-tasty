@@ -1,5 +1,5 @@
 import { useState, type RefObject } from 'react'
-import { clubUrl, contact, documents, guides, services } from './content'
+import { clubUrl, consultationDurationMinutes, contact, documents, guides, services } from './content'
 import './Contact.css'
 
 const hours = 'Часы работы 10:00–18:00 (мск)'
@@ -25,8 +25,8 @@ const faq = [
   [
     'Сколько стоит первая консультация?',
     consultation?.price
-      ? `Индивидуальная онлайн-консультация длится до 60 минут и стоит ${consultation.price}.`
-      : 'Индивидуальная онлайн-консультация длится до 60 минут. Стоимость уточняется при записи.',
+      ? `Индивидуальная онлайн-консультация длится до ${consultationDurationMinutes} минут и стоит ${consultation.price}.`
+      : `Индивидуальная онлайн-консультация длится до ${consultationDurationMinutes} минут. Стоимость уточняется при записи.`,
   ],
   [
     'Как проходит первая встреча?',

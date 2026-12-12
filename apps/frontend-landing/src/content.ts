@@ -25,13 +25,15 @@ type Service = {
 }
 
 export const consultationPrice = '6 900 ₽'
+export const consultationDurationMinutes = 55
 export const activeStageMonthlyPrice = '23 900 ₽'
+export const activeStageMonthlyConsultations = '4 консультации'
 
 export const services: Service[] = [
   {
     kind: 'consultation',
     title: 'Индивидуальная консультация',
-    format: 'Онлайн в МТС Линк · до 60 минут',
+    format: `Онлайн в МТС Линк · до ${consultationDurationMinutes} минут`,
     intro: 'На онлайн-встрече разберём вашу ситуацию и наметим первые шаги по питанию.',
     points: [
       'Разберём историю веса и ваше состояние здоровья.',
@@ -48,7 +50,7 @@ export const services: Service[] = [
     intro:
       'Регулярные встречи, помощь с изменением привычек и работа над тем, чтобы сохранять вес после активного этапа.',
     points: [
-      'Еженедельные онлайн-встречи на первом активном этапе.',
+      `${activeStageMonthlyConsultations} в месяц на первом этапе.`,
       '6 месяцев стабилизации, встречи каждые 1–1,5 месяца.',
       '4 контрольные встречи раз в полгода в течение 2 лет.',
     ],
@@ -155,7 +157,7 @@ export const diplomas = [
 export const programStages = [
   {
     title: 'Активное снижение веса',
-    schedule: 'Обычно 3–6 месяцев · встречи каждую неделю',
+    schedule: `Обычно 3–6 месяцев · ${activeStageMonthlyConsultations} в месяц`,
     description:
       'На встрече разбираем прошедшую неделю по дневнику питания и выбираем одно-два изменения на следующую. Ориентир по сроку обсуждаем на первичной консультации.',
   },
