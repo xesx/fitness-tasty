@@ -75,6 +75,7 @@ type DiaryEntry = {
   body: string
   detail?: string
   note?: string
+  photo?: File
 }
 
 const exampleEntries: DiaryEntry[] = [
@@ -220,8 +221,34 @@ function DiaryRating({
   )
 }
 
+function DiaryPhoto({
+  file,
+  alt,
+  onLoad,
+  onError,
+}: {
+  file: File
+  alt: string
+  onLoad?: () => void
+  onError?: () => void
+}) {
+  const imageRef = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    const url = URL.createObjectURL(file)
+    if (imageRef.current) imageRef.current.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+
+  return (
+    <img className="diary-demo__photo" ref={imageRef} alt={alt} onLoad={onLoad} onError={onError} />
+  )
+}
+
 export function DiaryDemo({ onBook }: { onBook: () => void }) {
   const formRef = useRef<HTMLFormElement>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
+  const photoButtonRef = useRef<HTMLButtonElement>(null)
   const [entries, setEntries] = useState(exampleEntries)
   const [formOpen, setFormOpen] = useState(false)
   const [kind, setKind] = useState<EntryKind>('meal')
@@ -230,6 +257,9 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
   const [meal, setMeal] = useState(getDefaultMeal)
   const [ratings, setRatings] = useState(emptyRatings)
   const [status, setStatus] = useState('')
+  const [photo, setPhoto] = useState<File>()
+  const [photoReady, setPhotoReady] = useState(false)
+  const [photoError, setPhotoError] = useState('')
   const timeOptions = day === 'today' ? todayTimes : yesterdayTimes
   const defaultTime = day === 'today' ? 'now' : 'evening'
 
@@ -291,6 +321,8 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
 
   function addEntry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (kind === 'meal' && photo && !photoReady) return
+
     const form = event.currentTarget
     const data = new FormData(form)
     const selectedTime = data.get('time') ?? defaultTime
@@ -331,6 +363,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
           body: text,
           detail: [ratingSummary, ...data.getAll('context')].filter(Boolean).join(' · '),
           note,
+          photo,
         }
         break
       }
@@ -360,6 +393,8 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     setNowTime(getCurrentTime())
     setMeal(getDefaultMeal())
     setRatings(emptyRatings)
+    setPhoto(undefined)
+    setPhotoError('')
     setStatus('Запись добавлена в ленту.')
   }
 
@@ -383,6 +418,8 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
             setNowTime(formOpen ? null : getCurrentTime())
             setMeal(getDefaultMeal())
             setRatings(emptyRatings)
+            setPhoto(undefined)
+            setPhotoError('')
             setStatus('')
           }}
         >
@@ -466,6 +503,57 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     onChange={setMeal}
                   />
                   <DiaryFoodField />
+                  <div className="diary-demo__photo-field">
+                    <input
+                      ref={photoInputRef}
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(event) => {
+                        const file = event.currentTarget.files?.[0]
+                        event.currentTarget.value = ''
+                        if (!file) return
+
+                        setPhotoReady(false)
+                        setPhotoError('')
+                        setPhoto(file)
+                      }}
+                    />
+                    <div className="diary-demo__photo-actions">
+                      <button
+                        ref={photoButtonRef}
+                        className="button button--secondary"
+                        type="button"
+                        onClick={() => photoInputRef.current?.click()}
+                      >
+                        {photo ? 'Заменить фото' : 'Добавить фото'}
+                      </button>
+                      {photo && (
+                        <button
+                          className="text-link"
+                          type="button"
+                          onClick={() => {
+                            setPhoto(undefined)
+                            photoButtonRef.current?.focus()
+                          }}
+                        >
+                          Убрать фото
+                        </button>
+                      )}
+                    </div>
+                    {photo && (
+                      <DiaryPhoto
+                        file={photo}
+                        alt="Предпросмотр фото еды"
+                        onLoad={() => setPhotoReady(true)}
+                        onError={() => {
+                          setPhoto(undefined)
+                          setPhotoError('Не удалось открыть фото. Выберите другое изображение.')
+                        }}
+                      />
+                    )}
+                    {photoError && <p role="alert">{photoError}</p>}
+                  </div>
                   <DiaryMealRating
                     title="Голод перед едой"
                     name="beforeMeal"
@@ -538,7 +626,11 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
 
                 <p className="diary-demo__hint">Записи хранятся до обновления страницы.</p>
                 <div className="diary-demo__submit">
-                  <button className="button button--primary" type="submit">
+                  <button
+                    className="button button--primary"
+                    type="submit"
+                    disabled={kind === 'meal' && !!photo && !photoReady}
+                  >
                     Сохранить запись
                   </button>
                   <p role="status">{status}</p>
@@ -555,7 +647,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
               <span aria-label={`Всего записей — ${entries.length}`}>{entries.length}</span>
             </div>
             <ul className="diary-demo__entries" aria-labelledby="diary-demo-feed-title" role="list">
-              {entries.map(({ time, exact, title, body, detail, note }, index) => (
+              {entries.map(({ time, exact, title, body, detail, note, photo }, index) => (
                 <li key={index}>
                   <div className="diary-demo__entry-heading">
                     <strong>{title}</strong>
@@ -564,6 +656,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                   {body && <p>{body}</p>}
                   {detail && <p className="diary-demo__hint">{detail}</p>}
                   {note && <p className="diary-demo__hint">{note}</p>}
+                  {photo && <DiaryPhoto file={photo} alt={`Фото еды · ${title}`} />}
                 </li>
               ))}
             </ul>
