@@ -24,10 +24,24 @@ type Service = {
   priceNote: string
 }
 
-export const consultationPrice = '6 900 ₽'
+const consultationAmount = 6_900
+const activeStageMonthlyAmount = 23_900
+const activeStagePackageAmount = 59_000
+const activeStagePackageMonths = 3
+const formatRubles = (amount: number) => `${amount.toLocaleString('ru-RU')}\u00a0₽`
+
+export const consultationPrice = formatRubles(consultationAmount)
 export const consultationDurationMinutes = 55
-export const activeStageMonthlyPrice = '23 900 ₽'
+export const activeStageMonthlyPrice = formatRubles(activeStageMonthlyAmount)
 export const activeStageMonthlyConsultations = '4 консультации'
+export const activeStagePackagePrice = formatRubles(activeStagePackageAmount)
+export const activeStagePackageSavings = formatRubles(
+  activeStageMonthlyAmount * activeStagePackageMonths - activeStagePackageAmount,
+)
+export const activeStageFirstMonthBalance = formatRubles(
+  activeStageMonthlyAmount - consultationAmount,
+)
+export const activeStagePackageBalance = formatRubles(activeStagePackageAmount - consultationAmount)
 
 export const services: Service[] = [
   {

@@ -1,6 +1,10 @@
 import {
+  activeStageFirstMonthBalance,
   activeStageMonthlyConsultations,
   activeStageMonthlyPrice,
+  activeStagePackageBalance,
+  activeStagePackagePrice,
+  activeStagePackageSavings,
   consultationPrice,
   programStages,
 } from './content'
@@ -129,13 +133,17 @@ export function SystemSection({ onBook, onAsk }: { onBook: () => void; onAsk: ()
             Активный этап стоит {activeStageMonthlyPrice} в месяц. В оплату входят{' '}
             {activeStageMonthlyConsultations} и разбор дневника между ними.
           </p>
-          <p>Можно оплатить сразу 3 месяца активного этапа за 59&nbsp;000&nbsp;₽.</p>
-          <p>На стабилизации и контрольном этапе вы оплачиваете каждую встречу отдельно.</p>
-          <p>Продолжать или нет, вы решаете в конце каждого месяца и после каждого этапа.</p>
           <p>
-            Если вы начнёте «Систему веса» в течение 10 дней после первичной консультации,{' '}
-            {consultationPrice} за неё засчитываются в оплату первого месяца.
+            Три месяца активного этапа можно оплатить сразу за {activeStagePackagePrice}. Экономия
+            по сравнению с тремя помесячными платежами: {activeStagePackageSavings}.
           </p>
+          <p>
+            Если вы начнёте программу в течение 10 дней после первичной консультации, её стоимость (
+            {consultationPrice}) зачтём в любом варианте. Доплата составит{' '}
+            {activeStageFirstMonthBalance} за первый месяц или {activeStagePackageBalance} за три
+            месяца.
+          </p>
+          <p>На стабилизации и контрольном этапе вы оплачиваете каждую встречу отдельно.</p>
         </section>
 
         <div className="method-system__actions">
