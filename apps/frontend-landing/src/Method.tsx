@@ -8,7 +8,7 @@ import {
   consultationPrice,
   programStages,
 } from './content'
-import { DiaryDemo } from './DiaryDemo'
+import { LandingDiary } from './LandingDiary'
 import './Method.css'
 
 const requests = [
@@ -160,7 +160,7 @@ export function SystemSection({ onBook, onAsk }: { onBook: () => void; onAsk: ()
           </button>
         </div>
 
-        <DiaryDemo onBook={onBook} />
+        <LandingDiary onBook={onBook} />
       </div>
     </section>
   )

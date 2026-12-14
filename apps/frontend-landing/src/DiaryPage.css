@@ -1,0 +1,9 @@
+.diary-page {
+  display: grid;
+  gap: 16px;
+  padding-block: 16px 40px;
+}
+
+.diary-page > a {
+  justify-self: start;
+}

@@ -1,0 +1,73 @@
+.landing-diary {
+  --diary-scroll-offset: var(--header-height);
+  min-width: 0;
+}
+
+.landing-diary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.landing-diary__actions button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.landing-diary__tip {
+  background: var(--canvas);
+}
+
+.landing-diary__tip p {
+  color: var(--muted);
+}
+
+.landing-diary__tip .button {
+  justify-self: start;
+}
+
+.landing-diary__dialog {
+  width: min(1056px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--canvas);
+}
+
+.landing-diary__dialog::backdrop {
+  background: rgb(0 19 46 / 55%);
+}
+
+.landing-diary__dialog-content {
+  position: relative;
+  padding: clamp(16px, 3vw, 32px);
+}
+
+.landing-diary__dialog-content .diary-demo__title {
+  padding-inline-end: 44px;
+}
+
+.landing-diary__close {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-white);
+  color: var(--brand);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.landing-diary__close:hover {
+  background: var(--surface-alt);
+}

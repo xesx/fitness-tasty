@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { DiaryFoodField } from './DiaryFoodField'
-import './DiaryDemo.css'
+import { useDiaryEntries, type DiaryEntries, type DiaryEntry } from './useDiaryEntries'
+import './Diary.css'
 
 const entryKinds = [
   { value: 'meal', label: 'Приём пищи' },
@@ -66,35 +67,9 @@ const emptyRatings: Record<'beforeMeal' | 'afterMeal' | 'hunger', number | null>
   afterMeal: null,
   hunger: null,
 }
+const cardHeadings = { h1: 'h2', h2: 'h3', h3: 'h4' } as const
 
 type EntryKind = (typeof entryKinds)[number]['value']
-type DiaryEntry = {
-  time: string
-  exact?: boolean
-  title: string
-  body: string
-  detail?: string
-  note?: string
-  photo?: File
-}
-
-const exampleEntries: DiaryEntry[] = [
-  { time: '08:30', exact: true, title: 'Завтрак', body: 'Кофе', detail: 'До еды — Голоден' },
-  {
-    time: '15:40',
-    exact: true,
-    title: 'Обед',
-    body: 'Шаурма у офиса',
-    detail: 'До еды — Очень голоден',
-  },
-  {
-    time: '21:00',
-    exact: true,
-    title: 'Ужин',
-    body: 'Макароны с сыром, печенье',
-    detail: 'После еды — Очень плотно',
-  },
-]
 
 function getDefaultMeal(): string {
   const hour = new Date().getHours()
@@ -245,15 +220,42 @@ function DiaryPhoto({
   )
 }
 
-export function DiaryDemo({ onBook }: { onBook: () => void }) {
+type DiaryProps = {
+  id?: string
+  title?: string
+  headingAs?: 'h1' | 'h2' | 'h3'
+  description?: ReactNode
+  actions?: ReactNode
+  sidebar?: (formOpen: boolean) => ReactNode
+  collapsible?: boolean
+  journal?: DiaryEntries
+}
+
+export function Diary({
+  id,
+  title = 'Запись в дневник питания',
+  headingAs: Heading = 'h2',
+  description,
+  actions,
+  sidebar,
+  collapsible = false,
+  journal,
+}: DiaryProps) {
+  const instanceId = useId()
+  const titleId = `${instanceId}-title`
+  const formId = `${instanceId}-form`
+  const formTitleId = `${instanceId}-form-title`
+  const feedTitleId = `${instanceId}-feed-title`
+  const CardHeading = cardHeadings[Heading]
+  const ownJournal = useDiaryEntries()
+  const { entries, addEntry } = journal ?? ownJournal
   const formRef = useRef<HTMLFormElement>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const photoButtonRef = useRef<HTMLButtonElement>(null)
-  const [entries, setEntries] = useState(exampleEntries)
-  const [formOpen, setFormOpen] = useState(false)
+  const [formOpen, setFormOpen] = useState(!collapsible)
   const [kind, setKind] = useState<EntryKind>('meal')
   const [day, setDay] = useState<'today' | 'yesterday'>('today')
-  const [nowTime, setNowTime] = useState<string | null>(null)
+  const [nowTime, setNowTime] = useState<string | null>(getCurrentTime)
   const [meal, setMeal] = useState(getDefaultMeal)
   const [ratings, setRatings] = useState(emptyRatings)
   const [status, setStatus] = useState('')
@@ -269,7 +271,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
 
     const mobile = window.matchMedia('(max-width: 839px), (pointer: coarse)')
     const viewport = window.visualViewport
-    const header = document.querySelector('.site-header')
+    const dialog = form.closest('dialog')
     let field: HTMLInputElement | HTMLTextAreaElement | null = null
     let scrollTimer: number | undefined
     let keyboardOpeningUntil = 0
@@ -285,9 +287,11 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
         if (!mobile.matches || !field || document.activeElement !== field) return
 
         const viewportTop = viewport?.offsetTop ?? 0
-        const headerBottom = header?.getBoundingClientRect().bottom ?? 0
-        const top = field.getBoundingClientRect().top - Math.max(viewportTop, headerBottom) - 12
-        if (Math.abs(top) > 1) window.scrollBy({ top, behavior: 'instant' })
+        const scrollOffset =
+          Number.parseFloat(getComputedStyle(field).getPropertyValue('--diary-scroll-offset')) || 0
+        const scrollTop = dialog?.getBoundingClientRect().top ?? scrollOffset
+        const top = field.getBoundingClientRect().top - Math.max(viewportTop, scrollTop) - 12
+        if (Math.abs(top) > 1) (dialog ?? window).scrollBy({ top, behavior: 'instant' })
       }, delay)
     }
 
@@ -319,7 +323,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
     }
   }, [formOpen])
 
-  function addEntry(event: SubmitEvent<HTMLFormElement>) {
+  function submitEntry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (kind === 'meal' && photo && !photoReady) return
 
@@ -387,7 +391,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
       }
     }
 
-    setEntries((current) => [...current, entry])
+    addEntry(entry)
     form.reset()
     setDay('today')
     setNowTime(getCurrentTime())
@@ -399,44 +403,49 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
   }
 
   return (
-    <section className="diary-demo" id="diary-demo" aria-labelledby="diary-demo-title">
+    <section className="diary-demo" id={id} aria-labelledby={titleId}>
       <header className="diary-demo__heading">
         <p>Демо · вымышленные данные</p>
-        <h3 className="section-heading" id="diary-demo-title">
-          Запись в дневник питания
-        </h3>
-        <p>Попробуйте заполнить дневник, который участники «Системы веса» ведут на первом этапе.</p>
-        <button
-          className="button diary-demo__toggle"
-          type="button"
-          aria-expanded={formOpen}
-          aria-controls="diary-demo-entry"
-          onClick={() => {
-            setFormOpen(!formOpen)
-            setKind('meal')
-            setDay('today')
-            setNowTime(formOpen ? null : getCurrentTime())
-            setMeal(getDefaultMeal())
-            setRatings(emptyRatings)
-            setPhoto(undefined)
-            setPhotoError('')
-            setStatus('')
-          }}
-        >
-          {formOpen ? 'Свернуть форму' : 'Попробовать дневник'}
-        </button>
+        <Heading className="diary-demo__title" id={titleId}>
+          {title}
+        </Heading>
+        {description && <p className="diary-demo__description">{description}</p>}
+        {collapsible && (
+          <button
+            className="diary-demo__button diary-demo__toggle"
+            type="button"
+            aria-expanded={formOpen}
+            aria-controls={formId}
+            onClick={() => {
+              setFormOpen(!formOpen)
+              setKind('meal')
+              setDay('today')
+              setNowTime(getCurrentTime())
+              setMeal(getDefaultMeal())
+              setRatings(emptyRatings)
+              setPhoto(undefined)
+              setPhotoError('')
+              setStatus('')
+            }}
+          >
+            {formOpen ? 'Свернуть форму' : 'Попробовать дневник'}
+          </button>
+        )}
+        {actions}
       </header>
 
       <div className="diary-demo__workspace" data-open={formOpen}>
-        <div id="diary-demo-entry" hidden={!formOpen}>
+        <div id={formId} hidden={!formOpen}>
           {formOpen && (
-            <section className="diary-demo__card" aria-labelledby="diary-demo-form-title">
-              <h4 id="diary-demo-form-title">Новая запись</h4>
+            <section className="diary-demo__card" aria-labelledby={formTitleId}>
+              <CardHeading className="diary-demo__card-title" id={formTitleId}>
+                Новая запись
+              </CardHeading>
               <form
                 ref={formRef}
                 className="diary-demo__form"
                 autoComplete="off"
-                onSubmit={addEntry}
+                onSubmit={submitEntry}
                 onInput={() => setStatus('')}
               >
                 <fieldset className="diary-demo__kinds" aria-label="Тип записи">
@@ -522,7 +531,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                     <div className="diary-demo__photo-actions">
                       <button
                         ref={photoButtonRef}
-                        className="button button--secondary"
+                        className="diary-demo__button diary-demo__button--secondary"
                         type="button"
                         onClick={() => photoInputRef.current?.click()}
                       >
@@ -530,7 +539,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                       </button>
                       {photo && (
                         <button
-                          className="text-link"
+                          className="diary-demo__text-button"
                           type="button"
                           onClick={() => {
                             setPhoto(undefined)
@@ -627,7 +636,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
                 <p className="diary-demo__hint">Записи хранятся до обновления страницы.</p>
                 <div className="diary-demo__submit">
                   <button
-                    className="button button--primary"
+                    className="diary-demo__button diary-demo__button--primary"
                     type="submit"
                     disabled={kind === 'meal' && !!photo && !photoReady}
                   >
@@ -641,12 +650,14 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
         </div>
 
         <aside className="diary-demo__sidebar" aria-label="Лента дневника">
-          <section className="diary-demo__card" aria-labelledby="diary-demo-feed-title">
+          <section className="diary-demo__card" aria-labelledby={feedTitleId}>
             <div className="diary-demo__feed-heading">
-              <h4 id="diary-demo-feed-title">Записи дневника</h4>
+              <CardHeading className="diary-demo__card-title" id={feedTitleId}>
+                Записи дневника
+              </CardHeading>
               <span aria-label={`Всего записей — ${entries.length}`}>{entries.length}</span>
             </div>
-            <ul className="diary-demo__entries" aria-labelledby="diary-demo-feed-title" role="list">
+            <ul className="diary-demo__entries" aria-labelledby={feedTitleId} role="list">
               {entries.map(({ time, exact, title, body, detail, note, photo }, index) => (
                 <li key={index}>
                   <div className="diary-demo__entry-heading">
@@ -661,26 +672,7 @@ export function DiaryDemo({ onBook }: { onBook: () => void }) {
               ))}
             </ul>
           </section>
-          <section
-            className="diary-demo__card diary-demo__tip"
-            aria-labelledby="diary-demo-tip-title"
-          >
-            <h4 id="diary-demo-tip-title">Пример разбора на встрече</h4>
-            <p>
-              Что помешало поесть до 15:40? Обсудим, какой вариант первого приёма пищи впишется в
-              ваш рабочий день, и выберем одно изменение на неделю.
-            </p>
-            {formOpen && (
-              <button
-                className="button button--secondary"
-                type="button"
-                aria-haspopup="dialog"
-                onClick={onBook}
-              >
-                Записаться на консультацию
-              </button>
-            )}
-          </section>
+          {sidebar?.(formOpen)}
         </aside>
       </div>
     </section>

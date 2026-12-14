@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import foodDishes from './foodDishes.json'
 import foodItems from './foodItems.json'
 
@@ -56,6 +56,8 @@ function findSuggestions(text: string, caret: number, maxLength: number): Sugges
 }
 
 export function DiaryFoodField() {
+  const fieldId = useId()
+  const hintId = `${fieldId}-hint`
   const textarea = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const composing = useRef(false)
@@ -112,17 +114,17 @@ export function DiaryFoodField() {
         if (!event.currentTarget.contains(event.relatedTarget)) setSuggestions(null)
       }}
     >
-      <label htmlFor="diary-food-search">Что вы съели и выпили</label>
+      <label htmlFor={fieldId}>Что вы съели и выпили</label>
       <div className="diary-demo__food-input">
         <textarea
-          id="diary-food-search"
+          id={fieldId}
           name="search"
           autoComplete="off"
           ref={textarea}
           rows={3}
           maxLength={400}
           required
-          aria-describedby="diary-demo-food-hint"
+          aria-describedby={hintId}
           placeholder="Например, запечённая рыба, салат и вода"
           onChange={(event) => {
             if (!composing.current) updateSuggestions(event.currentTarget)
@@ -163,7 +165,7 @@ export function DiaryFoodField() {
           </ul>
         )}
       </div>
-      <small id="diary-demo-food-hint">Достаточно описать еду обычными словами.</small>
+      <small id={hintId}>Достаточно описать еду обычными словами.</small>
       <span className="diary-demo__suggestion-status" role="status">
         {suggestions && 'Подсказки доступны. Нажмите стрелку вниз для выбора.'}
       </span>
