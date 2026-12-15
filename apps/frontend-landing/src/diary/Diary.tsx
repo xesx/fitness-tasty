@@ -43,20 +43,8 @@ const moods = [
   'Чувство вины',
   'Поддержка и гордость',
 ]
-const afterMealLabels = [
-  'Всё ещё голоден',
-  'Слегка голоден',
-  'Умеренно сыт',
-  'Сыт, в самый раз',
-  'Переел',
-]
-const hungerLabels = [
-  'Не голоден',
-  'Слегка голоден',
-  'Умеренно голоден',
-  'Очень голоден',
-  'Умираю от голода',
-]
+const hungerLabels = ['Слегка голоден', 'Умеренно голоден', 'Очень голоден', 'Умираю от голода']
+const fullnessLabels = ['Слегка сыт', 'Умеренно сыт', 'Сыт с верхом', 'Объелся']
 const emptyRatings: Record<'beforeMeal' | 'afterMeal' | 'hunger', number | null> = {
   beforeMeal: null,
   afterMeal: null,
@@ -320,7 +308,7 @@ export function Diary({
       case 'meal': {
         const ratingSummary = [
           ratings.beforeMeal !== null && `До еды — ${hungerLabels[ratings.beforeMeal - 1]}`,
-          ratings.afterMeal !== null && `После еды — ${afterMealLabels[ratings.afterMeal - 1]}`,
+          ratings.afterMeal !== null && `После еды — ${fullnessLabels[ratings.afterMeal - 1]}`,
         ]
           .filter(Boolean)
           .join(' → ')
@@ -344,6 +332,7 @@ export function Diary({
           ...entryTime,
           title: `Уровень голода · ${ratings.hunger}/${hungerLabels.length}`,
           body: String(data.get('hungerKind') ?? ''),
+          detail: hungerLabels[ratings.hunger - 1],
           note,
         }
         break
@@ -541,7 +530,7 @@ export function Diary({
                   <DiaryRating
                     title="Сытость после еды"
                     name="afterMeal"
-                    labels={afterMealLabels}
+                    labels={fullnessLabels}
                     value={ratings.afterMeal}
                     onChange={(value) =>
                       setRatings((current) => ({ ...current, afterMeal: value }))

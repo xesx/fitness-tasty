@@ -30,7 +30,7 @@ const exampleEntries: DiaryEntry[] = [
     exact: true,
     title: 'Ужин',
     body: 'Макароны с сыром, печенье',
-    detail: 'После еды — Переел',
+    detail: 'После еды — Объелся',
   },
 ]
 
