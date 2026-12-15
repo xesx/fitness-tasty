@@ -11,7 +11,7 @@ export const contact = {
   telegramChannel: 'https://t.me/dietolog_alehina',
   maxChannel: 'https://max.ru/join/UUATY1vBaS9OQc7HmDCma6pR0BCyjf1EJcwJtZfhH3Y',
   youtube: 'https://www.youtube.com/@Doctor_alehina',
-  email: 'met.med1k@yandex.ru',
+  email: import.meta.env.VITE_CONTACT_EMAIL,
 }
 
 type Service = {
@@ -230,9 +230,9 @@ export const publications = [
 ]
 
 export const documents = [
-  ['Публичная оферта', 'https://annalekhina13.ru/ofertachat'],
-  ['Политика конфиденциальности', 'https://annalekhina13.ru/personalnyedannye'],
-  ['Согласие на обработку данных', 'https://annalekhina13.ru/personalnye_dannye_obrabotka'],
-  ['Согласие на рассылку', 'https://annalekhina13.ru/rassylka'],
-  ['Согласие на публикацию отзыва', 'https://annalekhina13.ru/otzyvy'],
+  ['Публичная оферта', `${import.meta.env.BASE_URL}offer/`],
+  ['Политика конфиденциальности', `${import.meta.env.BASE_URL}privacy/`],
+  ['Согласие на обработку данных', `${import.meta.env.BASE_URL}consents/personal-data/`],
+  ['Согласие на рассылку', `${import.meta.env.BASE_URL}consents/newsletter/`],
+  ['Согласие на публикацию отзыва', `${import.meta.env.BASE_URL}consents/reviews/`],
 ]

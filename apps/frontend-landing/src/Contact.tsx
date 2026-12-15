@@ -1,5 +1,12 @@
 import { useState, type RefObject } from 'react'
-import { clubUrl, consultationDurationMinutes, contact, documents, guides, services } from './content'
+import {
+  clubUrl,
+  consultationDurationMinutes,
+  contact,
+  documents,
+  guides,
+  services,
+} from './content'
 import './Contact.css'
 
 const hours = 'Часы работы 10:00–18:00 (мск)'
@@ -153,9 +160,7 @@ export function SiteFooter() {
           <ul className="contact-footer__documents" aria-label="Документы">
             {documents.map(([label, url]) => (
               <li key={url}>
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                  {label}
-                </a>
+                <a href={url}>{label}</a>
               </li>
             ))}
           </ul>
