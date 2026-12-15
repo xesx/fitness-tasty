@@ -397,7 +397,10 @@ export function Diary({
         {actions}
       </header>
 
-      <div className="diary-demo__workspace" data-open={formOpen}>
+      <div
+        className="diary-demo__workspace ym-hide-content ym-disable-clickmap"
+        data-open={formOpen}
+      >
         <div id={formId} hidden={!formOpen}>
           {formOpen && (
             <section className="diary-demo__card" aria-labelledby={formTitleId}>
@@ -406,7 +409,7 @@ export function Diary({
               </CardHeading>
               <form
                 ref={formRef}
-                className="diary-demo__form"
+                className="diary-demo__form ym-disable-submit"
                 autoComplete="off"
                 onSubmit={submitEntry}
                 onInput={() => setStatus('')}
