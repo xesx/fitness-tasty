@@ -11,7 +11,13 @@ export type DiaryEntry = {
 }
 
 const exampleEntries: DiaryEntry[] = [
-  { time: '08:30', exact: true, title: 'Завтрак', body: 'Кофе', detail: 'До еды — Голоден' },
+  {
+    time: '08:30',
+    exact: true,
+    title: 'Завтрак',
+    body: 'Кофе',
+    detail: 'До еды — Умеренно голоден',
+  },
   {
     time: '15:40',
     exact: true,
@@ -24,7 +30,7 @@ const exampleEntries: DiaryEntry[] = [
     exact: true,
     title: 'Ужин',
     body: 'Макароны с сыром, печенье',
-    detail: 'После еды — Очень плотно',
+    detail: 'После еды — Переел',
   },
 ]
 

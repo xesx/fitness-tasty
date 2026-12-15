@@ -26,7 +26,7 @@ type Service = {
 
 const consultationAmount = 6_900
 const activeStageMonthlyAmount = 23_900
-const activeStagePackageAmount = 59_000
+const activeStagePackageAmount = 59_900
 const activeStagePackageMonths = 3
 const formatRubles = (amount: number) => `${amount.toLocaleString('ru-RU')}\u00a0₽`
 

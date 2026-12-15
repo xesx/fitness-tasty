@@ -35,12 +35,7 @@ const mealContexts = [
   'Перед экраном (телефон, ТВ)',
   'За разговором',
 ]
-const hungerKinds = [
-  'Физический голод',
-  'Тяга к сладкому',
-  'Усталость или скука',
-  'Долгий перерыв без еды',
-]
+const hungerKinds = ['Тяга к сладкому', 'Усталость', 'Скука', 'Долгий перерыв без еды']
 const moods = [
   'Спокойствие',
   'Усталость',
@@ -48,19 +43,19 @@ const moods = [
   'Чувство вины',
   'Поддержка и гордость',
 ]
-const beforeMealLabels = [
-  'Очень голоден',
-  'Голоден',
-  'Нейтрально',
-  'Немного сыт',
-  'Совсем не голоден',
-]
 const afterMealLabels = [
-  'Всё ещё очень голоден',
+  'Всё ещё голоден',
   'Слегка голоден',
-  'Нейтрально',
+  'Умеренно сыт',
   'Сыт, в самый раз',
-  'Очень плотно',
+  'Переел',
+]
+const hungerLabels = [
+  'Не голоден',
+  'Слегка голоден',
+  'Умеренно голоден',
+  'Очень голоден',
+  'Умираю от голода',
 ]
 const emptyRatings: Record<'beforeMeal' | 'afterMeal' | 'hunger', number | null> = {
   beforeMeal: null,
@@ -123,7 +118,7 @@ function DiaryChoices({
   )
 }
 
-function DiaryMealRating({
+function DiaryRating({
   title,
   name,
   labels,
@@ -161,38 +156,6 @@ function DiaryMealRating({
         {value === null ? 'Не выбрано' : labels[value - 1]}
       </p>
     </fieldset>
-  )
-}
-
-function DiaryRating({
-  title,
-  name,
-  value,
-  onChange,
-}: {
-  title: string
-  name: string
-  value: number | null
-  onChange: (value: number | null) => void
-}) {
-  return (
-    <label className="diary-demo__rating">
-      <span className="diary-demo__rating-heading">
-        {title}
-        <span className="diary-demo__rating-value" aria-hidden="true">
-          {value ?? '—'}
-        </span>
-      </span>
-      <input
-        type="range"
-        name={name}
-        min={0}
-        max={10}
-        value={value ?? 0}
-        aria-valuetext={value === null ? 'Не выбрано, шкала от 1 до 10' : String(value)}
-        onChange={(event) => onChange(event.currentTarget.valueAsNumber || null)}
-      />
-    </label>
   )
 }
 
@@ -356,7 +319,7 @@ export function Diary({
     switch (kind) {
       case 'meal': {
         const ratingSummary = [
-          ratings.beforeMeal !== null && `До еды — ${beforeMealLabels[ratings.beforeMeal - 1]}`,
+          ratings.beforeMeal !== null && `До еды — ${hungerLabels[ratings.beforeMeal - 1]}`,
           ratings.afterMeal !== null && `После еды — ${afterMealLabels[ratings.afterMeal - 1]}`,
         ]
           .filter(Boolean)
@@ -373,13 +336,13 @@ export function Diary({
       }
       case 'hunger':
         if (ratings.hunger === null) {
-          setStatus('Укажите уровень голода от 1 до 10.')
+          setStatus(`Выберите уровень голода от 1 до ${hungerLabels.length}.`)
           form.querySelector<HTMLInputElement>('input[name="hunger"]')?.focus()
           return
         }
         entry = {
           ...entryTime,
-          title: `Уровень голода · ${ratings.hunger}/10`,
+          title: `Уровень голода · ${ratings.hunger}/${hungerLabels.length}`,
           body: String(data.get('hungerKind') ?? ''),
           note,
         }
@@ -563,16 +526,16 @@ export function Diary({
                     )}
                     {photoError && <p role="alert">{photoError}</p>}
                   </div>
-                  <DiaryMealRating
+                  <DiaryRating
                     title="Голод перед едой"
                     name="beforeMeal"
-                    labels={beforeMealLabels}
+                    labels={hungerLabels}
                     value={ratings.beforeMeal}
                     onChange={(value) =>
                       setRatings((current) => ({ ...current, beforeMeal: value }))
                     }
                   />
-                  <DiaryMealRating
+                  <DiaryRating
                     title="Сытость после еды"
                     name="afterMeal"
                     labels={afterMealLabels}
@@ -601,6 +564,7 @@ export function Diary({
                   <DiaryRating
                     title="Уровень голода сейчас"
                     name="hunger"
+                    labels={hungerLabels}
                     value={ratings.hunger}
                     onChange={(value) => setRatings((current) => ({ ...current, hunger: value }))}
                   />

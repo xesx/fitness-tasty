@@ -241,33 +241,6 @@
   color: var(--muted, #44474d);
 }
 
-.diary-demo__rating {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.diary-demo__rating-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-weight: 700;
-}
-
-.diary-demo__rating-value {
-  min-width: 2ch;
-  color: var(--accent, #5c421a);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-.diary-demo__rating input {
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  accent-color: var(--brand, #00132e);
-  cursor: pointer;
-}
-
 .diary-demo__choice {
   position: relative;
   display: grid;
