@@ -3,6 +3,7 @@ import { About } from './About'
 import { BookingDialog, ContactSection, SiteFooter, type BookingTopic } from './Contact'
 import { consultationDurationMinutes, navigation, services } from './content'
 import { SystemSection, WorkSection } from './Method'
+import { ReviewsSection } from './Reviews'
 import './App.css'
 
 function Header({ onBook }: { onBook: () => void }) {
@@ -215,6 +216,7 @@ function App() {
         <SystemSection onBook={openBooking} onAsk={() => openDialog('program')} />
         <About />
         <ContactSection onBook={openBooking} />
+        <ReviewsSection />
       </main>
       <SiteFooter />
       <BookingDialog dialogRef={bookingDialog} topic={bookingTopic} />
