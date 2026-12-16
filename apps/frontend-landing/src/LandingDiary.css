@@ -3,16 +3,19 @@
   min-width: 0;
 }
 
-.landing-diary__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
+.landing-diary__open {
+  margin-top: 4px;
+  border-color: var(--accent, #5c421a);
+  color: var(--surface-white, #fff);
+  background-color: var(--accent, #5c421a);
 }
 
-.landing-diary__actions button {
-  padding: 0;
-  border: 0;
-  background: transparent;
+.landing-diary__open:hover {
+  background-color: #432c05;
+}
+
+.landing-diary__open:focus-visible {
+  outline-color: var(--accent, #5c421a);
 }
 
 .landing-diary__tip {

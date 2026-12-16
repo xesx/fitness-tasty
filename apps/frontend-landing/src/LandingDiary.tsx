@@ -3,7 +3,7 @@ import { Diary } from './diary/Diary'
 import { useDiaryEntries } from './diary/useDiaryEntries'
 import './LandingDiary.css'
 
-function DiaryConsultationTip({ formOpen, onBook }: { formOpen: boolean; onBook: () => void }) {
+function DiaryConsultationTip({ onBook }: { onBook?: () => void }) {
   const titleId = useId()
 
   return (
@@ -15,7 +15,7 @@ function DiaryConsultationTip({ formOpen, onBook }: { formOpen: boolean; onBook:
         Что помешало поесть до 15:40? Обсудим, какой вариант первого приёма пищи впишется в ваш
         рабочий день, и выберем одно изменение на неделю.
       </p>
-      {formOpen && (
+      {onBook && (
         <button
           className="button button--secondary"
           type="button"
@@ -31,6 +31,7 @@ function DiaryConsultationTip({ formOpen, onBook }: { formOpen: boolean; onBook:
 
 export function LandingDiary({ onBook }: { onBook: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const dialogId = useId()
   const [dialogOpen, setDialogOpen] = useState(false)
   const journal = useDiaryEntries()
 
@@ -40,30 +41,27 @@ export function LandingDiary({ onBook }: { onBook: () => void }) {
         id="diary-demo"
         headingAs="h3"
         description="Попробуйте заполнить дневник, который участники «Системы веса» ведут на первом этапе."
-        collapsible
+        showForm={false}
         journal={journal}
         actions={
-          <div className="landing-diary__actions">
-            <a className="text-link" href={`${import.meta.env.BASE_URL}diary/`}>
-              Открыть на отдельной странице
-            </a>
-            <button
-              className="text-link"
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => {
-                dialog.current?.showModal()
-                setDialogOpen(true)
-              }}
-            >
-              Открыть в окне
-            </button>
-          </div>
+          <button
+            className="diary-demo__button landing-diary__open"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls={dialogId}
+            onClick={() => {
+              dialog.current?.showModal()
+              setDialogOpen(true)
+            }}
+          >
+            Попробовать дневник
+          </button>
         }
-        sidebar={(formOpen) => <DiaryConsultationTip formOpen={formOpen} onBook={onBook} />}
+        sidebar={<DiaryConsultationTip />}
       />
       <dialog
         className="landing-diary__dialog"
+        id={dialogId}
         ref={dialog}
         aria-label="Дневник питания"
         onClose={() => setDialogOpen(false)}
@@ -80,7 +78,19 @@ export function LandingDiary({ onBook }: { onBook: () => void }) {
           >
             <span aria-hidden="true">×</span>
           </button>
-          {dialogOpen && <Diary journal={journal} />}
+          {dialogOpen && (
+            <Diary
+              journal={journal}
+              sidebar={
+                <DiaryConsultationTip
+                  onBook={() => {
+                    dialog.current?.close()
+                    onBook()
+                  }}
+                />
+              }
+            />
+          )}
         </div>
       </dialog>
     </div>

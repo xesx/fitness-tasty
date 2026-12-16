@@ -177,8 +177,8 @@ type DiaryProps = {
   headingAs?: 'h1' | 'h2' | 'h3'
   description?: ReactNode
   actions?: ReactNode
-  sidebar?: (formOpen: boolean) => ReactNode
-  collapsible?: boolean
+  sidebar?: ReactNode
+  showForm?: boolean
   journal?: DiaryEntries
 }
 
@@ -189,12 +189,11 @@ export function Diary({
   description,
   actions,
   sidebar,
-  collapsible = false,
+  showForm = true,
   journal,
 }: DiaryProps) {
   const instanceId = useId()
   const titleId = `${instanceId}-title`
-  const formId = `${instanceId}-form`
   const formTitleId = `${instanceId}-form-title`
   const feedTitleId = `${instanceId}-feed-title`
   const CardHeading = cardHeadings[Heading]
@@ -203,7 +202,6 @@ export function Diary({
   const formRef = useRef<HTMLFormElement>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const photoButtonRef = useRef<HTMLButtonElement>(null)
-  const [formOpen, setFormOpen] = useState(!collapsible)
   const [kind, setKind] = useState<EntryKind>('meal')
   const [day, setDay] = useState<'today' | 'yesterday'>('today')
   const [nowTime, setNowTime] = useState<string | null>(getCurrentTime)
@@ -218,7 +216,7 @@ export function Diary({
 
   useEffect(() => {
     const form = formRef.current
-    if (!formOpen || !form) return
+    if (!form) return
 
     const mobile = window.matchMedia('(max-width: 839px), (pointer: coarse)')
     const viewport = window.visualViewport
@@ -272,7 +270,7 @@ export function Diary({
       form.removeEventListener('focusout', cancelScroll)
       viewport?.removeEventListener('resize', handleViewportResize)
     }
-  }, [formOpen])
+  }, [showForm])
 
   function submitEntry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -362,36 +360,15 @@ export function Diary({
           {title}
         </Heading>
         {description && <p className="diary-demo__description">{description}</p>}
-        {collapsible && (
-          <button
-            className="diary-demo__button diary-demo__toggle"
-            type="button"
-            aria-expanded={formOpen}
-            aria-controls={formId}
-            onClick={() => {
-              setFormOpen(!formOpen)
-              setKind('meal')
-              setDay('today')
-              setNowTime(getCurrentTime())
-              setMeal(getDefaultMeal())
-              setRatings(emptyRatings)
-              setPhoto(undefined)
-              setPhotoError('')
-              setStatus('')
-            }}
-          >
-            {formOpen ? 'Свернуть форму' : 'Попробовать дневник'}
-          </button>
-        )}
         {actions}
       </header>
 
       <div
         className="diary-demo__workspace ym-hide-content ym-disable-clickmap"
-        data-open={formOpen}
+        data-show-form={showForm}
       >
-        <div id={formId} hidden={!formOpen}>
-          {formOpen && (
+        <div hidden={!showForm}>
+          {showForm && (
             <section className="diary-demo__card" aria-labelledby={formTitleId}>
               <CardHeading className="diary-demo__card-title" id={formTitleId}>
                 Новая запись
@@ -628,7 +605,7 @@ export function Diary({
               ))}
             </ul>
           </section>
-          {sidebar?.(formOpen)}
+          {sidebar}
         </aside>
       </div>
     </section>
