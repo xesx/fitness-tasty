@@ -33,7 +33,8 @@ model User {
   photo      String?
   phone      String?
   telegramId String?         @map("telegram_id")
-  birthDate  DateTime?       @db.Date
+  maxId      String?         @map("max_id")
+  birthDate  DateTime?       @map("birth_date") @db.Date
   createdAt  DateTime        @default(now()) @map("created_at")
   updatedAt  DateTime        @updatedAt @map("updated_at")
   indicators UserIndicator[]
@@ -43,7 +44,7 @@ model User {
 
 model UserIndicator {
   id        Int      @id @default(autoincrement())
-  userId    Int
+  userId    Int      @map("user_id")
   type      String
   value     Json
   comment   String?
