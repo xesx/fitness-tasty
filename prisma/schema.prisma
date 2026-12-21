@@ -19,37 +19,39 @@ model Admin {
   phone      String?
   telegramId String?  @map("telegram_id")
   createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("admins")
 }
 
 model User {
-  id         Int             @id @default(autoincrement())
-  email      String          @unique
-  firstName  String          @map("first_name")
-  lastName   String?         @map("last_name")
-  middleName String?         @map("middle_name")
+  id         Int       @id @default(autoincrement())
+  email      String    @unique
+  firstName  String    @map("first_name")
+  lastName   String?   @map("last_name")
+  middleName String?   @map("middle_name")
   photo      String?
   phone      String?
-  telegramId String?         @map("telegram_id")
-  maxId      String?         @map("max_id")
-  birthDate  DateTime?       @map("birth_date") @db.Date
-  createdAt  DateTime        @default(now()) @map("created_at")
-  updatedAt  DateTime        @updatedAt @map("updated_at")
+  telegramId String?   @map("telegram_id")
+  maxId      String?   @map("max_id")
+  birthDate  DateTime? @map("birth_date") @db.Date
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at")
+
   indicators UserIndicator[]
 
   @@map("users")
 }
 
 model UserIndicator {
-  id        Int      @id @default(autoincrement())
-  userId    Int      @map("user_id")
-  type      String
-  value     Json
-  comment   String?
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  indicatedAt DateTime @map("indicated_at") @db.Date
+  type        String
+  value       Json
+  comment     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
