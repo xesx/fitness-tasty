@@ -10,7 +10,7 @@ import {
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common'
-import { minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler'
+import { RateLimit } from '../rate-limit.decorator'
 import { LoginDto, RegisterDto } from './auth.dto'
 import { AuthService } from './auth.service'
 import { SessionGuard, type AuthenticatedRequest } from './session.guard'
@@ -22,8 +22,7 @@ export class AuthController {
 
   @Post('register')
   @Header('Cache-Control', 'no-store')
-  @Throttle({ default: { ttl: minutes(1), limit: 5 } })
-  @UseGuards(ThrottlerGuard)
+  @RateLimit({ limit: 5, windowMs: 60_000 })
   register(@Body() body: RegisterDto) {
     return this.auth.register(body)
   }
@@ -31,7 +30,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  @UseGuards(ThrottlerGuard)
+  @RateLimit({ limit: 10, windowMs: 60_000 })
   login(@Body() body: LoginDto) {
     return this.auth.login(body)
   }
