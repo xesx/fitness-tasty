@@ -1,0 +1,12 @@
+enum EnumDiaryEntryType {
+  MEAL
+  HUNGER
+  THOUGHT
+}
+
+enum EnumMealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}

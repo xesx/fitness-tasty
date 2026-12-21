@@ -25,7 +25,7 @@ exist yet:
 - `packages/prisma` — the only scaffolded `packages/*` so far. Generates
   and exports the Prisma Client for the single shared PostgreSQL database
   used by **all** `apps/backend-*` services — there is no per-backend
-  schema. The schema itself lives at the repo root, `/prisma/schema.prisma`
+  schema. The schema files live at the repo root, `/prisma/`
   (not inside the package), with migrations in `/prisma/migrations`;
   `DATABASE_URL` is read from the repo-root `.env`. Currently defines one
   model, `Patient` (table `patients`). See `packages/prisma/README.md` for

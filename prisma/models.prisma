@@ -1,0 +1,102 @@
+model Admin {
+  id         Int      @id @default(autoincrement())
+  firstName  String   @map("first_name")
+  lastName   String   @map("last_name")
+  middleName String?  @map("middle_name")
+  photo      String?
+  phone      String?
+  telegramId String?  @map("telegram_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("admins")
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  email      String    @unique
+  firstName  String    @map("first_name")
+  lastName   String?   @map("last_name")
+  middleName String?   @map("middle_name")
+  photo      String?
+  phone      String?
+  telegramId String?   @map("telegram_id")
+  maxId      String?   @map("max_id")
+  birthDate  DateTime? @map("birth_date") @db.Date
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  indicators   UserIndicator[]
+  diaryEntries UserDiaryEntry[]
+
+  @@map("users")
+}
+
+model UserIndicator {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  date      DateTime @map("date") @db.Date
+  type      String
+  value     Json
+  comment   String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, createdAt])
+  @@map("user_indicators")
+}
+
+model UserDiaryEntry {
+  id        Int                @id @default(autoincrement())
+  userId    Int                @map("user_id")
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @default(now()) @updatedAt @map("updated_at")
+  type      EnumDiaryEntryType
+  datetime  DateTime           @map("datetime") @db.Timestamptz(3)
+  comment   String?            @db.Text
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  meal    UserDiaryMeal?
+  hunger  UserDiaryHunger?
+  thought UserDiaryThought?
+
+  @@index([userId, datetime])
+  @@map("user_diary_entries")
+}
+
+model UserDiaryMeal {
+  entryId            Int          @id @map("entry_id")
+  mealType           EnumMealType @map("meal_type")
+  food               String       @db.Text
+  photo              String?      @db.Text
+  hungerLevelBefore  Int?         @map("hunger_level_before") @db.SmallInt
+  fullnessLevelAfter Int?         @map("fullness_level_after") @db.SmallInt
+  context            Json?
+
+  entry UserDiaryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@map("user_diary_meals")
+}
+
+model UserDiaryHunger {
+  entryId     Int   @id @map("entry_id")
+  hungerLevel Int   @map("hunger_level") @db.SmallInt
+  reasons     Json?
+
+  entry UserDiaryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@map("user_diary_hungers")
+}
+
+model UserDiaryThought {
+  entryId Int     @id @map("entry_id")
+  mood    String? @db.Text
+  comment String  @db.Text
+
+  entry UserDiaryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@map("user_diary_thoughts")
+}

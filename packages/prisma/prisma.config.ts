@@ -11,7 +11,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 loadEnv({ path: path.join(repoRoot, '.env') })
 
 export default defineConfig({
-  schema: path.join(repoRoot, 'prisma/schema.prisma'),
+  schema: path.join(repoRoot, 'prisma'),
   migrations: {
     path: path.join(repoRoot, 'prisma/migrations'),
   },
