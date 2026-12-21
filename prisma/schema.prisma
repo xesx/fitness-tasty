@@ -44,14 +44,14 @@ model User {
 }
 
 model UserIndicator {
-  id          Int      @id @default(autoincrement())
-  userId      Int      @map("user_id")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
-  indicatedAt DateTime @map("indicated_at") @db.Date
-  type        String
-  value       Json
-  comment     String?
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  date      DateTime @map("date") @db.Date
+  type      String
+  value     Json
+  comment   String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

@@ -9,22 +9,26 @@ const entryKinds = [
   { value: 'thought', label: 'Мысли и эмоции' },
 ] as const
 
-const todayTimes = [
-  { value: 'now', label: 'Только что' },
-  { value: 'under-hour', label: 'Меньше часа назад' },
-  { value: 'one-two-hours', label: '1–2 часа назад' },
-  { value: 'three-four-hours', label: '3–4 часа назад' },
-  { value: 'morning', label: 'Утром' },
-  { value: 'afternoon', label: 'Днём' },
-  { value: 'evening', label: 'Вечером' },
-  { value: 'night', label: 'Ночью' },
+const relativeTimes = [
+  { value: 'now', label: 'Только что', minutesAgo: 0 },
+  { value: 'under-hour', label: 'Меньше часа назад', minutesAgo: 30 },
+  { value: 'hour-ago', label: 'Час назад', minutesAgo: 60 },
+  { value: 'one-two-hours', label: '1–2 часа назад', minutesAgo: 90 },
+  { value: 'three-four-hours', label: '3–4 часа назад', minutesAgo: 210 },
 ] as const
 
-const yesterdayTimes = [
-  { value: 'morning', label: 'Утро' },
-  { value: 'afternoon', label: 'День' },
-  { value: 'evening', label: 'Вечер' },
-  { value: 'night', label: 'Ночь' },
+const eveningTime = {
+  value: 'evening',
+  label: 'Вечером',
+  yesterdayLabel: 'Вечер',
+  time: '18:00',
+} as const
+
+const dayTimes = [
+  { value: 'morning', label: 'Утром', yesterdayLabel: 'Утро', time: '09:00' },
+  { value: 'afternoon', label: 'Днём', yesterdayLabel: 'День', time: '13:00' },
+  eveningTime,
+  { value: 'night', label: 'Ночью', yesterdayLabel: 'Ночь', time: '03:00' },
 ] as const
 
 const mealTypes = ['Завтрак', 'Обед', 'Ужин', 'Перекус']
@@ -53,6 +57,7 @@ const emptyRatings: Record<'beforeMeal' | 'afterMeal' | 'hunger', number | null>
 const cardHeadings = { h1: 'h2', h2: 'h3', h3: 'h4' } as const
 
 type EntryKind = (typeof entryKinds)[number]['value']
+type TimePreset = (typeof relativeTimes)[number]['value'] | (typeof dayTimes)[number]['value']
 
 function getDefaultMeal(): string {
   const hour = new Date().getHours()
@@ -62,8 +67,8 @@ function getDefaultMeal(): string {
   return 'Перекус'
 }
 
-function getCurrentTime(): string {
-  return new Date().toLocaleTimeString('ru-RU', {
+function formatTime(date = new Date()): string {
+  return date.toLocaleTimeString('ru-RU', {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
@@ -204,15 +209,20 @@ export function Diary({
   const photoButtonRef = useRef<HTMLButtonElement>(null)
   const [kind, setKind] = useState<EntryKind>('meal')
   const [day, setDay] = useState<'today' | 'yesterday'>('today')
-  const [nowTime, setNowTime] = useState<string | null>(getCurrentTime)
+  const [timePreset, setTimePreset] = useState<TimePreset>('now')
+  const [exactTime, setExactTime] = useState(formatTime)
   const [meal, setMeal] = useState(getDefaultMeal)
   const [ratings, setRatings] = useState(emptyRatings)
   const [status, setStatus] = useState('')
   const [photo, setPhoto] = useState<File>()
   const [photoReady, setPhotoReady] = useState(false)
   const [photoError, setPhotoError] = useState('')
-  const timeOptions = day === 'today' ? todayTimes : yesterdayTimes
-  const defaultTime = day === 'today' ? 'now' : 'evening'
+  const timeOptions = [
+    ...(day === 'today' || relativeTimes.some(({ value }) => value === timePreset)
+      ? relativeTimes
+      : []),
+    ...dayTimes,
+  ]
 
   useEffect(() => {
     const form = formRef.current
@@ -272,22 +282,34 @@ export function Diary({
     }
   }, [showForm])
 
+  function changeDay(nextDay: 'today' | 'yesterday') {
+    setDay(nextDay)
+    setTimePreset(nextDay === 'today' ? 'now' : eveningTime.value)
+    setExactTime(nextDay === 'today' ? formatTime() : eveningTime.time)
+  }
+
+  function changeTimePreset(value: string) {
+    const option = timeOptions.find((option) => option.value === value)
+    if (!option) return
+
+    setTimePreset(option.value)
+    if ('minutesAgo' in option) {
+      const now = new Date()
+      const time = new Date(now.getTime() - option.minutesAgo * 60_000)
+      setDay(time.toDateString() === now.toDateString() ? 'today' : 'yesterday')
+      setExactTime(formatTime(time))
+    } else {
+      setExactTime(option.time)
+    }
+  }
+
   function submitEntry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (kind === 'meal' && photo && !photoReady) return
 
     const form = event.currentTarget
     const data = new FormData(form)
-    const selectedTime = data.get('time') ?? defaultTime
-    const option = timeOptions.find(({ value }) => value === selectedTime) ?? timeOptions[0]
-    const exact = option.value === 'now'
-    let time: string = option.label
-    if (exact) {
-      time = nowTime ?? getCurrentTime()
-    } else if (day === 'yesterday') {
-      time = `Вчера · ${option.label.toLowerCase()}`
-    }
-    const entryTime = { time, exact }
+    const entryTime = { time: exactTime, exact: true, day }
     const note = String(data.get('diaryNote') ?? '').trim()
     const textField = kind === 'thought' ? 'diaryObservation' : 'search'
     const input = String(data.get(textField) ?? '').trim()
@@ -343,8 +365,7 @@ export function Diary({
 
     addEntry(entry)
     form.reset()
-    setDay('today')
-    setNowTime(getCurrentTime())
+    changeDay('today')
     setMeal(getDefaultMeal())
     setRatings(emptyRatings)
     setPhoto(undefined)
@@ -396,39 +417,50 @@ export function Diary({
                 </fieldset>
 
                 <div className="diary-demo__time-fields">
-                  <label className="diary-demo__field">
+                  <label className="diary-demo__field diary-demo__select-field">
                     День
                     <select
                       name="day"
                       value={day}
-                      onChange={(event) => {
-                        const nextDay =
-                          event.currentTarget.value === 'yesterday' ? 'yesterday' : 'today'
-                        setDay(nextDay)
-                        setNowTime(nextDay === 'today' ? getCurrentTime() : null)
-                      }}
+                      onChange={(event) =>
+                        changeDay(event.currentTarget.value === 'yesterday' ? 'yesterday' : 'today')
+                      }
                     >
                       <option value="today">Сегодня</option>
                       <option value="yesterday">Вчера</option>
                     </select>
                   </label>
-                  <label className="diary-demo__field">
-                    Время
-                    <select
-                      key={day}
-                      name="time"
-                      defaultValue={defaultTime}
-                      onChange={(event) =>
-                        setNowTime(event.currentTarget.value === 'now' ? getCurrentTime() : null)
-                      }
-                    >
-                      {timeOptions.map(({ value, label }) => (
-                        <option key={value} value={value}>
-                          {value === 'now' && nowTime ? `${label} · ${nowTime}` : label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <fieldset className="diary-demo__time-group">
+                    <legend>Время</legend>
+                    <div className="diary-demo__time-inputs">
+                      <div className="diary-demo__field diary-demo__select-field">
+                        <select
+                          name="time"
+                          aria-label="Относительное время"
+                          value={timePreset}
+                          onChange={(event) => changeTimePreset(event.currentTarget.value)}
+                        >
+                          {timeOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {day === 'yesterday' && 'yesterdayLabel' in option
+                                ? option.yesterdayLabel
+                                : option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="diary-demo__field diary-demo__exact-time">
+                        <input
+                          type="time"
+                          name="exactTime"
+                          aria-label="Точное время"
+                          required
+                          value={exactTime}
+                          onChange={(event) => setExactTime(event.currentTarget.value)}
+                        />
+                      </div>
+                    </div>
+                  </fieldset>
                 </div>
 
                 <fieldset
@@ -591,11 +623,18 @@ export function Diary({
               <span aria-label={`Всего записей — ${entries.length}`}>{entries.length}</span>
             </div>
             <ul className="diary-demo__entries" aria-labelledby={feedTitleId} role="list">
-              {entries.map(({ time, exact, title, body, detail, note, photo }, index) => (
+              {entries.map(({ time, exact, day, title, body, detail, note, photo }, index) => (
                 <li key={index}>
                   <div className="diary-demo__entry-heading">
                     <strong>{title}</strong>
-                    {exact ? <time dateTime={time}>{time}</time> : <span>{time}</span>}
+                    {exact ? (
+                      <time dateTime={time}>
+                        {day === 'yesterday' && 'Вчера · '}
+                        {time}
+                      </time>
+                    ) : (
+                      <span>{time}</span>
+                    )}
                   </div>
                   {body && <p>{body}</p>}
                   {detail && <p className="diary-demo__hint">{detail}</p>}

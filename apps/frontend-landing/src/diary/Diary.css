@@ -257,11 +257,39 @@
 }
 
 .diary-demo__time-fields {
-  display: grid;
-  max-width: 360px;
-  grid-template-columns: clamp(98px, 34%, 128px) minmax(0, 1fr);
-  align-items: end;
+  display: flex;
+  max-width: 480px;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 12px;
+}
+
+.diary-demo__time-fields > .diary-demo__field {
+  flex: 0 0 116px;
+}
+
+.diary-demo__time-group {
+  flex: 1 1 314px;
+}
+
+.diary-demo__time-group legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.diary-demo__time-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diary-demo__time-inputs .diary-demo__select-field {
+  flex: 1 1 176px;
+}
+
+.diary-demo__exact-time {
+  flex: 0 1 116px;
 }
 
 .diary-demo__field {
@@ -282,7 +310,7 @@
   font-weight: 400;
 }
 
-.diary-demo__time-fields .diary-demo__field {
+.diary-demo__select-field {
   position: relative;
 }
 
@@ -291,7 +319,7 @@
   padding-inline-end: 28px;
 }
 
-.diary-demo__time-fields .diary-demo__field::after {
+.diary-demo__select-field::after {
   position: absolute;
   inset-inline-end: 14px;
   bottom: 20px;

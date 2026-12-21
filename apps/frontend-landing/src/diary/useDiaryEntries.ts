@@ -3,6 +3,7 @@ import { useState } from 'react'
 export type DiaryEntry = {
   time: string
   exact?: boolean
+  day?: 'today' | 'yesterday'
   title: string
   body: string
   detail?: string
