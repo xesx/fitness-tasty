@@ -11,7 +11,8 @@ fitness-tasty/
 │   ├── frontend-landing/   React + Vite + TypeScript — публичный лендинг
 │   ├── frontend-admin/     React + Vite + TypeScript — приложение администратора (заготовка)
 │   ├── frontend-patient/   React + Vite + TypeScript — приложение клиента (заготовка)
-│   ├── backend-api/        NestJS — основной API (заготовка)
+│   ├── backend-user-api/   NestJS — API пользовательского приложения
+│   ├── backend-admin-api/  NestJS — API администратора (заготовка)
 │   ├── backend-bot/        Telegram-бот(ы) (заготовка)
 │   ├── backend-cli/        внутренние CLI-утилиты (заготовка)
 │   └── backend-cron/       плановые/фоновые задачи (заготовка)
@@ -60,6 +61,7 @@ pnpm-пакет со своим `package.json`, зависимостями и с
 ```bash
 pnpm install        # установить зависимости всех пакетов
 pnpm dev:landing    # запустить apps/frontend-landing в dev-режиме
+pnpm dev:user-api   # запустить apps/backend-user-api в dev-режиме
 pnpm build          # собрать все пакеты
 pnpm lint           # проверить весь монорепозиторий ESLint'ом
 pnpm format         # отформатировать код Prettier'ом

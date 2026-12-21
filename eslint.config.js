@@ -9,8 +9,6 @@ export default tseslint.config(
   { ignores: ['**/dist', '**/node_modules'] },
   {
     // Covers every React frontend (apps/frontend-*) plus the shared UI kit.
-    // apps/backend-* will need their own block (Node globals, no react-hooks/
-    // react-refresh) once a backend package is actually scaffolded.
     files: ['apps/frontend-*/**/*.{ts,tsx}', 'packages/ui/**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
@@ -21,6 +19,14 @@ export default tseslint.config(
     languageOptions: {
       ecmaVersion: 2023,
       globals: globals.browser,
+    },
+  },
+  {
+    files: ['apps/backend-*/**/*.ts'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2023,
+      globals: globals.node,
     },
   },
   eslintConfigPrettier,
