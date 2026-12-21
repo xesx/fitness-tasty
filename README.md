@@ -19,9 +19,11 @@ fitness-tasty/
 ├── packages/
 │   ├── ui/                 общая React UI-библиотека для frontend-* (заготовка)
 │   ├── api-client/         типизированный клиент backend-api для всех потребителей (заготовка)
+│   ├── prisma/             общий клиент PostgreSQL
 │   └── types/               общие типы/DTO между backend-api и его клиентами (заготовка)
+├── repo/                  общие репозитории для backend-приложений
 ├── pnpm-workspace.yaml
-├── eslint.config.js  общий конфиг ESLint для apps/* и packages/*
+├── eslint.config.js  общий конфиг ESLint для приложений и пакетов
 ├── .prettierrc.json  общий конфиг Prettier
 └── package.json      корневой манифест workspace
 ```
@@ -32,12 +34,12 @@ fitness-tasty/
 у них есть только `package.json`/`README.md`, резервирующие место в workspace;
 инструкция по наполнению — в README.md соответствующего пакета.
 
-Каждое приложение в `apps/*` и каждый пакет в `packages/*` — самостоятельный
+Каждое приложение в `apps/*`, каждый пакет в `packages/*` и пакет `repo` — самостоятельный
 pnpm-пакет со своим `package.json`, зависимостями и скриптами сборки. Общие
 инструменты разработки (ESLint, Prettier, TypeScript) настраиваются в корне и
 переиспользуются во всех пакетах. Код, общий для нескольких `apps/frontend-*`
-или для `backend-api` и его клиентов, должен переезжать в `packages/*`, а не
-дублироваться.
+или для `backend-api` и его клиентов, должен переезжать в `packages/*`.
+Общие репозитории для работы с БД находятся в `repo/`.
 
 ## Пакетный менеджер
 
@@ -74,11 +76,19 @@ pnpm format         # отформатировать код Prettier'ом
 pnpm --filter @fitness-tasty/frontend-admin dev
 ```
 
+## Prisma
+
+```bash
+pnpm prisma:build                     # сгенерировать и собрать Prisma Client
+pnpm prisma:migrate:dev --name change  # создать и применить миграцию локально
+pnpm prisma:migrate:deploy            # применить существующие миграции
+```
+
 ## Добавление нового приложения или пакета
 
-`pnpm-workspace.yaml` включает и `apps/*`, и `packages/*` — новый пакет
-автоматически станет частью монорепы без дополнительной настройки workspace,
-достаточно создать директорию с `package.json` внутри одной из них.
+`pnpm-workspace.yaml` включает `apps/*`, `packages/*` и `repo`. Новые приложения и пакеты
+автоматически станут частью монорепы при создании директории с `package.json`
+внутри `apps/` или `packages/`.
 
 - Новый фронтенд: `apps/frontend-<роль>` (например, `frontend-admin`), см.
   README.md внутри существующей заготовки для команды скаффолда через

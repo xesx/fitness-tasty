@@ -10,9 +10,6 @@
 привязанной к конкретному пакету. Этот пакет только генерирует из неё
 Prisma Client и переиспользуется бэкендами как зависимость.
 
-Пока в схеме только одна модель — `Patient` (таблица `patients`).
-Остальные модели добавляются сюда по мере необходимости.
-
 ## Структура
 
 - `/prisma/schema.prisma` — generator и datasource.
@@ -32,7 +29,7 @@ Prisma Client и переиспользуется бэкендами как за
 `--filter @fitness-tasty/prisma` из корня:
 
 ```bash
-pnpm generate        # сгенерировать Prisma Client в generated/prisma
+pnpm generate        # сгенерировать Prisma Client в generated/prisma и собрать пакет
 pnpm migrate:dev      # создать и применить миграцию локально
 pnpm migrate:deploy   # применить существующие миграции (CI/прод)
 pnpm studio           # открыть Prisma Studio
@@ -50,8 +47,14 @@ pnpm studio           # открыть Prisma Studio
 pnpm --filter <backend-package> add @fitness-tasty/prisma
 ```
 
-и импортируйте сгенерированный клиент:
+Создайте общий клиент Prisma с PostgreSQL-адаптером и передайте его
+в репозитории из `@fitness-tasty/repositories`:
 
 ```ts
-import { PrismaClient } from '@fitness-tasty/prisma'
+import { createPrismaClient } from '@fitness-tasty/prisma'
+
+const databaseUrl = process.env.DATABASE_URL
+if (!databaseUrl) throw new Error('DATABASE_URL is required')
+
+const prisma = createPrismaClient(databaseUrl)
 ```

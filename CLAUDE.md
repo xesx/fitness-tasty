@@ -75,8 +75,8 @@ There is no test runner configured yet anywhere in the repo.
 
 ## Architecture
 
-- **Monorepo layout**: `pnpm-workspace.yaml` includes `apps/*` **and**
-  `packages/*`. Every package under either directory is an independent pnpm
+- **Monorepo layout**: `pnpm-workspace.yaml` includes `apps/*`,
+  `packages/*`, and `repo`. Every workspace member is an independent pnpm
   package with its own `package.json`, dependencies, and build scripts —
   dropping a new directory with a `package.json` under `apps/` or
   `packages/` is enough for pnpm to pick it up, no workspace config changes
@@ -85,11 +85,11 @@ There is no test runner configured yet anywhere in the repo.
   users load, a backend process that runs). `packages/*` are libraries with
   no independent deployment, consumed via workspace dependencies by one or
   more `apps/*`. When code is needed by more than one app (a component, an
-  API client, a shared type), it belongs in `packages/*`, not copied between
-  apps.
+  API client, a shared type), it belongs in `packages/*`. Shared database
+  repositories live in the root-level `repo/` workspace package.
 - **Shared tooling lives at the root**: ESLint (`eslint.config.js`) and
   Prettier (`.prettierrc.json`) are configured once at the repo root and
-  apply across all `apps/*` and `packages/*` packages — do not create
+  apply across all workspace packages — do not create
   per-app lint/format configs.
   - `eslint.config.js`'s React/TypeScript block currently matches
     `apps/frontend-*/**/*.{ts,tsx}` and `packages/ui/**/*.{ts,tsx}` (via

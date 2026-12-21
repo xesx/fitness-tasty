@@ -22,7 +22,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/backend-*/**/*.ts'],
+    files: ['apps/backend-*/**/*.ts', 'packages/prisma/src/**/*.ts', 'repo/src/**/*.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2023,

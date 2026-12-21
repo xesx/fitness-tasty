@@ -8,6 +8,9 @@
     "dev:admin": "pnpm --filter @fitness-tasty/frontend-admin dev",
     "dev:user-api": "pnpm --filter @fitness-tasty/backend-user-api dev",
     "build": "pnpm -r build",
+    "prisma:build": "pnpm --filter @fitness-tasty/prisma build",
+    "prisma:migrate:dev": "pnpm --filter @fitness-tasty/prisma migrate:dev",
+    "prisma:migrate:deploy": "pnpm --filter @fitness-tasty/prisma migrate:deploy",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
