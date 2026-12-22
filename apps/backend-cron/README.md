@@ -1,4 +1,4 @@
-# @fitness-tasty/backend-cron
+# @ft/backend-cron
 
 Плановые/фоновые задачи (напоминания, рассылки, периодическая
 синхронизация данных и т.п.). Пока не создано — это заготовка пакета,
@@ -15,8 +15,8 @@ pnpm init
 
 После этого:
 
-- задать `"name": "@fitness-tasty/backend-cron"` в `package.json`;
+- задать `"name": "@ft/backend-cron"` в `package.json`;
 - добавить в корневой `eslint.config.js` отдельный блок `files` для
   `apps/backend-*/**/*.ts`;
-- переиспользовать `@fitness-tasty/types` вместо дублирования типов,
+- переиспользовать `@ft/types` вместо дублирования типов,
   общих с `backend-api`.

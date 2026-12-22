@@ -1,4 +1,4 @@
-# @fitness-tasty/frontend-admin
+# @ft/frontend-admin
 
 Веб-приложение для администратора. React + TypeScript + Vite, стилизовано
 Tailwind CSS v4 с дизайн-токенами из [`DESIGN.md`](./DESIGN.md).
@@ -31,7 +31,7 @@ pnpm preview
 ## Дальнейшие шаги
 
 - Разделы бокового меню — по мере появления макетов.
-- Переезд на реальные данные через `@fitness-tasty/api-client`
+- Переезд на реальные данные через `@ft/api-client`
   вместо `src/data/dashboardMock.ts`, когда появится `backend-api`.
 - Компоненты, которые понадобятся и `frontend-patient`, переносить
-  в `@fitness-tasty/ui` вместо дублирования.
+  в `@ft/ui` вместо дублирования.

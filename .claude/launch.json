@@ -4,7 +4,7 @@
     {
       "name": "frontend-admin",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@fitness-tasty/frontend-admin", "dev"],
+      "runtimeArgs": ["--filter", "@ft/frontend-admin", "dev"],
       "port": 5173
     }
   ]

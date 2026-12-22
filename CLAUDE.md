@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repo.
 
 ## Project status
 
@@ -61,10 +61,10 @@ Target a single package with `--filter` (works for stub packages too, though
 they have no scripts yet):
 
 ```bash
-pnpm --filter @fitness-tasty/frontend-landing dev
-pnpm --filter @fitness-tasty/frontend-landing build   # tsc -b && vite build
-pnpm --filter @fitness-tasty/frontend-landing lint
-pnpm --filter @fitness-tasty/frontend-landing preview
+pnpm --filter @ft/frontend-landing dev
+pnpm --filter @ft/frontend-landing build   # tsc -b && vite build
+pnpm --filter @ft/frontend-landing lint
+pnpm --filter @ft/frontend-landing preview
 ```
 
 Once a new `apps/*` package is scaffolded, add a matching root-level
@@ -86,7 +86,10 @@ There is no test runner configured yet anywhere in the repo.
   no independent deployment, consumed via workspace dependencies by one or
   more `apps/*`. When code is needed by more than one app (a component, an
   API client, a shared type), it belongs in `packages/*`. Shared database
-  repositories live in the root-level `repo/` workspace package.
+  repos live in the root-level `repo/` workspace package. Each repo
+  has its own directory, NestJS module, and barrel export. Repo modules
+  import the shared `PrismaLibModule` and repos inject `PrismaLibService`.
+  Backend controllers and services depend on repos for database access.
 - **Shared tooling lives at the root**: ESLint (`eslint.config.js`) and
   Prettier (`.prettierrc.json`) are configured once at the repo root and
   apply across all workspace packages — do not create
@@ -109,7 +112,7 @@ There is no test runner configured yet anywhere in the repo.
 - **Backends**: not yet created. `backend-api` is planned as NestJS per the
   README; `backend-bot`/`backend-cli`/`backend-cron` have no framework
   decided yet. All four are expected to depend on `packages/types` for
-  shared DTOs and on `packages/prisma` for database access (one shared
+  shared DTOs and on `@ft/repo` for database access (one shared
   Postgres database, one Prisma schema — do not add a second
   `schema.prisma` per backend), and `backend-bot`/`backend-cli`/
   `backend-cron` are expected to talk to `backend-api` through
@@ -117,10 +120,10 @@ There is no test runner configured yet anywhere in the repo.
 
 ## Conventions
 
-- Repository documentation (README.md) is written in Russian; code and
+- Repo documentation (README.md) is written in Russian; code and
   identifiers are in English.
-- Package names are scoped under `@fitness-tasty/*`, mirroring the
-  directory name (e.g. `apps/frontend-admin` → `@fitness-tasty/frontend-admin`).
+- Package names are scoped under `@ft/*`, mirroring the
+  directory name (e.g. `apps/frontend-admin` → `@ft/frontend-admin`).
 - Naming pattern for new apps: `apps/frontend-<role>` for a frontend,
   `apps/backend-<role>` for a backend service; append `-<variant>` if a
   second app of the same role is needed (e.g. `frontend-landing-b2b`).

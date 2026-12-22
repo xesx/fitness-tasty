@@ -1,5 +1,5 @@
 {
-  "name": "@fitness-tasty/repositories",
+  "name": "@ft/repo",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -14,7 +14,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@fitness-tasty/prisma": "workspace:*"
+    "@ft/prisma": "workspace:*",
+    "@nestjs/common": "^11.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
