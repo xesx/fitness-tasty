@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
+
 import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 
 const metrikaCounterId = 115107316
 const metrikaScript = `

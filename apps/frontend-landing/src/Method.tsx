@@ -1,3 +1,5 @@
+import './Method.css'
+
 import {
   activeStageFirstMonthBalance,
   activeStageMonthlyConsultations,
@@ -9,7 +11,6 @@ import {
   programStages,
 } from './content'
 import { LandingDiary } from './LandingDiary'
-import './Method.css'
 
 const requests = [
   { title: 'Вес возвращается после диет', icon: '↻' },

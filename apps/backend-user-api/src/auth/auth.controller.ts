@@ -11,9 +11,10 @@ import {
   ValidationPipe,
 } from '@nestjs/common'
 import { minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler'
+
 import { LoginDto, RegisterDto } from './auth.dto'
 import { AuthService } from './auth.service'
-import { SessionGuard, type AuthenticatedRequest } from './session.guard'
+import { type AuthenticatedRequest, SessionGuard } from './session.guard'
 
 @Controller('auth')
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))

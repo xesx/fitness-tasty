@@ -1,8 +1,8 @@
 import {
-  Injectable,
-  UnauthorizedException,
   type CanActivate,
   type ExecutionContext,
+  Injectable,
+  UnauthorizedException,
 } from '@nestjs/common'
 import type { Request, Response } from 'express'
 

@@ -1,6 +1,6 @@
+import { PrismaLibService } from '@ft/prisma'
 import { Injectable } from '@nestjs/common'
 
-import { PrismaLibService } from '@ft/prisma'
 import type { RepoTrx } from '../../transaction/src/repo-transaction.js'
 
 type SessionData = {

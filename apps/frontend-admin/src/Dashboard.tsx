@@ -1,6 +1,6 @@
+import { AppointmentsPanel } from './components/dashboard/AppointmentsPanel'
 import { MetricsGrid } from './components/dashboard/MetricsGrid'
 import { PriorityPatientsTable } from './components/dashboard/PriorityPatientsTable'
-import { AppointmentsPanel } from './components/dashboard/AppointmentsPanel'
 
 export function Dashboard() {
   return (

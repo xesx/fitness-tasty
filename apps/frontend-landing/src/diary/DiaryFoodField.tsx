@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { type KeyboardEvent, useId, useRef, useState } from 'react'
+
 import foodDishes from './foodDishes.json'
 import foodItems from './foodItems.json'
 
@@ -17,7 +18,10 @@ const seenFoods = new Set<string>()
 const foodDictionary = [...foodItems, ...foodDishes]
   .map((name) => ({ name, normalized: normalizeFood(name) }))
   .filter(({ normalized }) => {
-    if (seenFoods.has(normalized)) return false
+    if (seenFoods.has(normalized)) {
+      return false
+    }
+
     seenFoods.add(normalized)
     return true
   })
@@ -30,12 +34,17 @@ function findSuggestions(text: string, caret: number, maxLength: number): Sugges
       .pop()
       ?.trimStart() ?? ''
   const word = fragment.match(/[\p{L}\p{M}-]+$/u)?.[0]
-  if (!word) return null
+
+  if (!word) {
+    return null
+  }
 
   const end = caret + (text.slice(caret).match(/^[\p{L}\p{M}-]*/u)?.[0].length ?? 0)
 
   for (const prefix of new Set([fragment, word])) {
-    if ((prefix.match(/\p{L}/gu)?.length ?? 0) < 2) continue
+    if ((prefix.match(/\p{L}/gu)?.length ?? 0) < 2) {
+      continue
+    }
 
     const start = caret - prefix.length
     const query = normalizeFood(prefix)
@@ -49,7 +58,9 @@ function findSuggestions(text: string, caret: number, maxLength: number): Sugges
       .slice(0, 4)
       .map(({ name }) => name)
 
-    if (items.length) return { caret, start, end, items }
+    if (items.length) {
+      return { caret, start, end, items }
+    }
   }
 
   return null
@@ -72,7 +83,10 @@ export function DiaryFoodField() {
 
   function chooseSuggestion(item: string) {
     const field = textarea.current
-    if (!field || !suggestions) return
+
+    if (!field || !suggestions) {
+      return
+    }
 
     const { start, end } = suggestions
     const hasRoomForSeparator = start + item.length + 2 <= field.maxLength
@@ -84,7 +98,9 @@ export function DiaryFoodField() {
   }
 
   function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
-    if (!suggestions || composing.current) return
+    if (!suggestions || composing.current) {
+      return
+    }
 
     if (event.key === 'Escape') {
       event.preventDefault()
@@ -99,6 +115,7 @@ export function DiaryFoodField() {
         event.key === 'ArrowDown'
           ? buttons[index + 1]
           : (buttons[index - 1] ?? (index === 0 ? textarea.current : null))
+
       if (next) {
         event.preventDefault()
         next.focus()
@@ -111,7 +128,9 @@ export function DiaryFoodField() {
       className="diary-demo__field"
       onKeyDown={handleKeys}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setSuggestions(null)
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setSuggestions(null)
+        }
       }}
     >
       <label htmlFor={fieldId}>Что вы съели и выпили</label>
@@ -127,7 +146,9 @@ export function DiaryFoodField() {
           aria-describedby={hintId}
           placeholder="Например, запечённая рыба, салат и вода"
           onChange={(event) => {
-            if (!composing.current) updateSuggestions(event.currentTarget)
+            if (!composing.current) {
+              updateSuggestions(event.currentTarget)
+            }
           }}
           onSelect={(event) => {
             const { selectionStart, selectionEnd } = event.currentTarget

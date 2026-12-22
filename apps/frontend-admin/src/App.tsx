@@ -1,8 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router'
-import { Sidebar } from './components/layout/Sidebar'
-import { Header } from './components/layout/Header'
-import { Dashboard } from './Dashboard'
+
 import { Clients } from './Clients'
+import { Header } from './components/layout/Header'
+import { Sidebar } from './components/layout/Sidebar'
+import { Dashboard } from './Dashboard'
 
 function App() {
   return (

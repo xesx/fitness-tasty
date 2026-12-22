@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { config as loadEnv } from 'dotenv'
 import { defineConfig } from 'prisma/config'
 

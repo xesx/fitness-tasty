@@ -1,14 +1,13 @@
 import { createHash, randomBytes } from 'node:crypto'
 
+import { AuthRepo, RepoTransaction, type UserProfile, UserRepo } from '@ft/repo'
 import {
   ConflictException,
   Injectable,
-  UnauthorizedException,
   type OnModuleInit,
+  UnauthorizedException,
 } from '@nestjs/common'
 import { Algorithm, hash, verify } from '@node-rs/argon2'
-
-import { AuthRepo, RepoTransaction, UserRepo, type UserProfile } from '@ft/repo'
 
 import type { LoginDto, RegisterDto } from './auth.dto'
 
@@ -59,6 +58,7 @@ export class AuthService implements OnModuleInit {
     const { token, session } = generateSession()
     const user = await this.transaction.run(async (trx) => {
       const created = await this.userRepo.createIfEmailAvailable({ email, firstName }, trx)
+
       if (!created) {
         return null
       }
@@ -67,9 +67,11 @@ export class AuthService implements OnModuleInit {
       await this.authRepo.createSession(created.id, session, trx)
       return created
     })
+
     if (!user) {
       throw new ConflictException('Email is already registered')
     }
+
     return { user: toUserProfile(user), token, expiresAt: session.expiresAt }
   }
 
@@ -77,6 +79,7 @@ export class AuthService implements OnModuleInit {
     const user = await this.userRepo.findByEmail(email)
     const passwordHash = user ? await this.authRepo.findPasswordHash(user.id) : null
     const valid = await verify(passwordHash ?? this.dummyPasswordHash, password)
+
     if (!user || !passwordHash || !valid) {
       throw new UnauthorizedException('Invalid email or password')
     }
@@ -95,6 +98,7 @@ export class AuthService implements OnModuleInit {
 
   async authenticate(token: string): Promise<AuthSession | null> {
     const session = await this.authRepo.findActiveSession(hashToken(token))
+
     if (!session) {
       return null
     }

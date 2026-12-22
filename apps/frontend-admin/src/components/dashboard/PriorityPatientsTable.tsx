@@ -1,4 +1,4 @@
-import { priorityPatients, type PatientStatusTone } from '../../data/dashboardMock'
+import { type PatientStatusTone, priorityPatients } from '../../data/dashboardMock'
 import { Sparkline } from './Sparkline'
 
 const STATUS_STYLES: Record<PatientStatusTone, { pill: string; dot: string }> = {

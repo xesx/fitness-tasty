@@ -1,7 +1,6 @@
+import { AuthRepoModule, RepoTransactionModule, UserRepoModule } from '@ft/repo'
 import { Module } from '@nestjs/common'
 import { minutes, ThrottlerModule } from '@nestjs/throttler'
-
-import { AuthRepoModule, RepoTransactionModule, UserRepoModule } from '@ft/repo'
 
 import { AppController } from './app.controller'
 import { AuthController } from './auth/auth.controller'

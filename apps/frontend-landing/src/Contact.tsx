@@ -1,4 +1,7 @@
-import { useState, type RefObject } from 'react'
+import './Contact.css'
+
+import { type RefObject, useState } from 'react'
+
 import {
   clubUrl,
   consultationDurationMinutes,
@@ -7,7 +10,6 @@ import {
   guides,
   services,
 } from './content'
-import './Contact.css'
 
 const hours = 'Часы работы 10:00–18:00 (мск)'
 
@@ -215,7 +217,9 @@ export function BookingDialog({
       aria-describedby="booking-description"
       onClose={() => setCopyStatus('')}
       onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close()
+        if (event.target === event.currentTarget) {
+          event.currentTarget.close()
+        }
       }}
     >
       <div className="booking-dialog__content">

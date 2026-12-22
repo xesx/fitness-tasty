@@ -1,5 +1,6 @@
+import { type Prisma, PrismaLibService, type User } from '@ft/prisma'
 import { Injectable } from '@nestjs/common'
-import { PrismaLibService, type Prisma, type User } from '@ft/prisma'
+
 import type { RepoTrx } from '../../transaction/src/repo-transaction.js'
 
 export type UserProfile = Pick<User, 'id' | 'email' | 'firstName'>

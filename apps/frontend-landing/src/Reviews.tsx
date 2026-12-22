@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { reviewExamples } from './content'
 import './Reviews.css'
+
+import { useEffect, useRef, useState } from 'react'
+
+import { reviewExamples } from './content'
 
 export function ReviewsSection() {
   const trackRef = useRef<HTMLUListElement>(null)
@@ -9,7 +11,10 @@ export function ReviewsSection() {
 
   useEffect(() => {
     const track = trackRef.current
-    if (!track) return
+
+    if (!track) {
+      return
+    }
 
     const updateControls = () => {
       setAtStart(track.scrollLeft <= 1)
@@ -28,10 +33,15 @@ export function ReviewsSection() {
   }, [])
 
   function moveByOneCard(direction: -1 | 1) {
-    if (direction === -1 ? atStart : atEnd) return
+    if (direction === -1 ? atStart : atEnd) {
+      return
+    }
 
     const track = trackRef.current
-    if (!track || track.children.length < 2) return
+
+    if (!track || track.children.length < 2) {
+      return
+    }
 
     const firstLeft = track.children[0].getBoundingClientRect().left
     const secondLeft = track.children[1].getBoundingClientRect().left

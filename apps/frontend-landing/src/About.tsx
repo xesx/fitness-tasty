@@ -1,5 +1,6 @@
-import { diplomas, publications, qualifications } from './content'
 import './About.css'
+
+import { diplomas, publications, qualifications } from './content'
 
 const [teacherProfile, ...interviews] = publications
 const primaryQualifications = qualifications.slice(0, 3)

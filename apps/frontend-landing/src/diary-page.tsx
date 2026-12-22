@@ -1,8 +1,10 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { Diary } from './diary/Diary'
 import './index.css'
 import './DiaryPage.css'
+
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+
+import { Diary } from './diary/Diary'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

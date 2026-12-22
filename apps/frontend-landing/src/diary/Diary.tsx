@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
-import { DiaryFoodField } from './DiaryFoodField'
-import { useDiaryEntries, type DiaryEntries, type DiaryEntry } from './useDiaryEntries'
 import './Diary.css'
+
+import { type ReactNode, type SubmitEvent, useEffect, useId, useRef, useState } from 'react'
+
+import { DiaryFoodField } from './DiaryFoodField'
+import { type DiaryEntries, type DiaryEntry, useDiaryEntries } from './useDiaryEntries'
 
 const entryKinds = [
   { value: 'meal', label: 'Приём пищи' },
@@ -61,9 +63,19 @@ type TimePreset = (typeof relativeTimes)[number]['value'] | (typeof dayTimes)[nu
 
 function getDefaultMeal(): string {
   const hour = new Date().getHours()
-  if (hour < 12) return 'Завтрак'
-  if (hour < 17) return 'Обед'
-  if (hour >= 18 && hour < 22) return 'Ужин'
+
+  if (hour < 12) {
+    return 'Завтрак'
+  }
+
+  if (hour < 17) {
+    return 'Обед'
+  }
+
+  if (hour >= 18 && hour < 22) {
+    return 'Ужин'
+  }
+
   return 'Перекус'
 }
 
@@ -167,7 +179,11 @@ function DiaryPhoto({
 
   useEffect(() => {
     const url = URL.createObjectURL(file)
-    if (imageRef.current) imageRef.current.src = url
+
+    if (imageRef.current) {
+      imageRef.current.src = url
+    }
+
     return () => URL.revokeObjectURL(url)
   }, [file])
 
@@ -226,7 +242,10 @@ export function Diary({
 
   useEffect(() => {
     const form = formRef.current
-    if (!form) return
+
+    if (!form) {
+      return
+    }
 
     const mobile = window.matchMedia('(max-width: 839px), (pointer: coarse)')
     const viewport = window.visualViewport
@@ -243,14 +262,19 @@ export function Diary({
     function scheduleScroll(delay: number) {
       window.clearTimeout(scrollTimer)
       scrollTimer = window.setTimeout(() => {
-        if (!mobile.matches || !field || document.activeElement !== field) return
+        if (!mobile.matches || !field || document.activeElement !== field) {
+          return
+        }
 
         const viewportTop = viewport?.offsetTop ?? 0
         const scrollOffset =
           Number.parseFloat(getComputedStyle(field).getPropertyValue('--diary-scroll-offset')) || 0
         const scrollTop = dialog?.getBoundingClientRect().top ?? scrollOffset
         const top = field.getBoundingClientRect().top - Math.max(viewportTop, scrollTop) - 12
-        if (Math.abs(top) > 1) (dialog ?? window).scrollBy({ top, behavior: 'instant' })
+
+        if (Math.abs(top) > 1) {
+          ;(dialog ?? window).scrollBy({ top, behavior: 'instant' })
+        }
       }, delay)
     }
 
@@ -259,7 +283,10 @@ export function Diary({
       const isTextField =
         target instanceof HTMLTextAreaElement ||
         (target instanceof HTMLInputElement && target.type === 'text')
-      if (!mobile.matches || !isTextField) return
+
+      if (!mobile.matches || !isTextField) {
+        return
+      }
 
       field = target
       keyboardOpeningUntil = performance.now() + 900
@@ -268,12 +295,15 @@ export function Diary({
     }
 
     function handleViewportResize() {
-      if (field && performance.now() < keyboardOpeningUntil) scheduleScroll(100)
+      if (field && performance.now() < keyboardOpeningUntil) {
+        scheduleScroll(100)
+      }
     }
 
     form.addEventListener('focusin', handleFocus)
     form.addEventListener('focusout', cancelScroll)
     viewport?.addEventListener('resize', handleViewportResize)
+
     return () => {
       cancelScroll()
       form.removeEventListener('focusin', handleFocus)
@@ -290,9 +320,13 @@ export function Diary({
 
   function changeTimePreset(value: string) {
     const option = timeOptions.find((option) => option.value === value)
-    if (!option) return
+
+    if (!option) {
+      return
+    }
 
     setTimePreset(option.value)
+
     if ('minutesAgo' in option) {
       const now = new Date()
       const time = new Date(now.getTime() - option.minutesAgo * 60_000)
@@ -305,7 +339,10 @@ export function Diary({
 
   function submitEntry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (kind === 'meal' && photo && !photoReady) return
+
+    if (kind === 'meal' && photo && !photoReady) {
+      return
+    }
 
     const form = event.currentTarget
     const data = new FormData(form)
@@ -324,6 +361,7 @@ export function Diary({
     }
 
     let entry: DiaryEntry
+
     switch (kind) {
       case 'meal': {
         const ratingSummary = [
@@ -342,12 +380,14 @@ export function Diary({
         }
         break
       }
+
       case 'hunger':
         if (ratings.hunger === null) {
           setStatus(`Выберите уровень голода от 1 до ${hungerLabels.length}.`)
           form.querySelector<HTMLInputElement>('input[name="hunger"]')?.focus()
           return
         }
+
         entry = {
           ...entryTime,
           title: `Уровень голода · ${ratings.hunger}/${hungerLabels.length}`,
@@ -356,6 +396,7 @@ export function Diary({
           note,
         }
         break
+
       case 'thought': {
         const mood = data.get('mood')
         entry = { ...entryTime, title: mood ? `Мысли · ${mood}` : 'Мысли', body: text }
@@ -485,7 +526,10 @@ export function Diary({
                       onChange={(event) => {
                         const file = event.currentTarget.files?.[0]
                         event.currentTarget.value = ''
-                        if (!file) return
+
+                        if (!file) {
+                          return
+                        }
 
                         setPhotoReady(false)
                         setPhotoError('')

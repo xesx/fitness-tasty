@@ -1,16 +1,18 @@
 import js from '@eslint/js'
-import globals from 'globals'
+import stylistic from '@stylistic/eslint-plugin'
+import eslintConfigPrettier from 'eslint-config-prettier'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import globals from 'globals'
 import tseslint from 'typescript-eslint'
-import eslintConfigPrettier from 'eslint-config-prettier'
 
 const prismaImportPattern =
   /(^|\/)(@ft\/prisma|@prisma\/.+|packages\/prisma|generated\/prisma|\.prisma\/client)(\/|$)|^prisma(\/|$)/
 const prismaImportMessage = 'Use @ft/repo for database access.'
 
 export default tseslint.config(
-  { ignores: ['**/dist', '**/node_modules'] },
+  { ignores: ['**/dist', '**/node_modules', 'packages/prisma/generated'] },
   {
     // Covers every React frontend (apps/frontend-*) plus the shared UI kit.
     files: ['apps/frontend-*/**/*.{ts,tsx}', 'packages/ui/**/*.{ts,tsx}'],
@@ -31,6 +33,11 @@ export default tseslint.config(
     languageOptions: {
       ecmaVersion: 2023,
       globals: globals.node,
+      // Preserve runtime imports referenced by NestJS decorator metadata.
+      parserOptions: {
+        experimentalDecorators: true,
+        emitDecoratorMetadata: true,
+      },
     },
   },
   {
@@ -63,4 +70,29 @@ export default tseslint.config(
     },
   },
   eslintConfigPrettier,
+  {
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    extends: [tseslint.configs.base],
+    plugins: {
+      '@stylistic': stylistic,
+      'simple-import-sort': simpleImportSort,
+    },
+    rules: {
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+      '@typescript-eslint/consistent-type-imports': 'error',
+      'no-console': 'off',
+      curly: ['error', 'all'],
+      'simple-import-sort/imports': 'error',
+      'simple-import-sort/exports': 'error',
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: 'block-like', next: '*' },
+        { blankLine: 'always', prev: '*', next: 'block-like' },
+      ],
+    },
+  },
 )

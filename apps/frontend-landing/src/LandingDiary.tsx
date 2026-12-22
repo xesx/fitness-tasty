@@ -1,7 +1,9 @@
+import './LandingDiary.css'
+
 import { useId, useRef, useState } from 'react'
+
 import { Diary } from './diary/Diary'
 import { useDiaryEntries } from './diary/useDiaryEntries'
-import './LandingDiary.css'
 
 function DiaryConsultationTip({ onBook }: { onBook?: () => void }) {
   const titleId = useId()
@@ -66,7 +68,9 @@ export function LandingDiary({ onBook }: { onBook: () => void }) {
         aria-label="Дневник питания"
         onClose={() => setDialogOpen(false)}
         onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close()
+          if (event.target === event.currentTarget) {
+            event.currentTarget.close()
+          }
         }}
       >
         <div className="landing-diary__dialog-content">
