@@ -1,38 +1,70 @@
-# @fitness-tasty/repositories
+# @ft/repo
 
-Общие репозитории для backend-приложений. Репозитории работают через Prisma Client,
-который передаётся при создании экземпляра.
+Общие репозитории для backend-приложений. Каждый репозиторий расположен в
+собственной директории и экспортируется через NestJS-модуль. Все репозитории
+получают общий `PrismaLibService` через DI.
 
 ## Сборка
 
 Из корня монорепозитория:
 
 ```bash
-pnpm --filter @fitness-tasty/repositories... build
+pnpm --filter @ft/repo... build
 ```
 
-## UserRepository
+## UserRepo
 
 - `create(data)` — создание пользователя.
+- `isEmailRegistered(email)` — проверка занятости email.
+- `createIfEmailAvailable(data)` — создание пользователя, возвращает `null` при конфликте уникальности.
 - `findById(id)` и `findByEmail(email)` — поиск пользователя, возвращают `null`, если запись не найдена.
 - `findMany(options)` — список пользователей с фильтрацией, сортировкой и пагинацией.
 - `update(id, data)` — изменение пользователя.
 - `delete(id)` — удаление пользователя.
 
-Пример использования:
+Пример подключения в NestJS-приложении:
 
 ```ts
-import { createPrismaClient } from '@fitness-tasty/prisma'
-import { UserRepository } from '@fitness-tasty/repositories'
+import { Injectable, Module } from '@nestjs/common'
+import { UserRepo, UserRepoModule } from '@ft/repo'
 
-const databaseUrl = process.env.DATABASE_URL
-if (!databaseUrl) throw new Error('DATABASE_URL is required')
+@Injectable()
+class UserService {
+  constructor(private readonly users: UserRepo) {}
 
-const prisma = createPrismaClient(databaseUrl)
-const users = new UserRepository(prisma)
+  findByEmail(email: string) {
+    return this.users.findByEmail(email)
+  }
+}
 
-const user = await users.findByEmail('user@example.com')
+@Module({
+  imports: [UserRepoModule],
+  providers: [UserService],
+})
+export class AppModule {}
 ```
 
-Для операций внутри транзакции можно передать транзакционный клиент Prisma
-в конструктор `UserRepository`.
+## AuthRepo
+
+Подключается через `AuthRepoModule`. Отвечает за хранение учётных данных
+пользователя и его сессий.
+
+- `createPassword(userId, passwordHash)` — сохранение хеша пароля.
+- `findPasswordHash(userId)` — поиск хеша пароля.
+- `createSession(userId, session)` — создание сессии.
+- `deleteExpiredSessions(userId)` — удаление истёкших сессий пользователя.
+- `findActiveSession(tokenHash)` — поиск действующей сессии.
+- `deleteSession(tokenHash)` — удаление сессии.
+
+## RepoTransaction
+
+Подключается через `RepoTransactionModule`. Метод `run(operation)` передаёт
+транзакционный клиент в callback. Методы репозиториев принимают необязательный
+последний аргумент `trx`.
+
+```ts
+await transaction.run(async (trx) => {
+  const user = await userRepo.create({ email, firstName }, trx)
+  await authRepo.createPassword(user.id, passwordHash, trx)
+})
+```

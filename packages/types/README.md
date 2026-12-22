@@ -1,4 +1,4 @@
-# @fitness-tasty/types
+# @ft/types
 
 Общие TypeScript-типы и DTO, которыми обмениваются `backend-api` и его
 клиенты (фронтенды, `backend-bot`, `backend-cli`, `backend-cron`). Пока

@@ -1,4 +1,4 @@
-# @fitness-tasty/prisma
+# @ft/prisma
 
 Пакет с Prisma Client для единой PostgreSQL-базы, которую используют
 все бэкенды (`backend-api`/`backend-admin-api`, `backend-bot`,
@@ -8,7 +8,8 @@
 Файлы схемы лежат в корне репозитория, в `/prisma` —
 не внутри этого пакета, — чтобы она была общей точкой входа, не
 привязанной к конкретному пакету. Этот пакет только генерирует из неё
-Prisma Client и переиспользуется бэкендами как зависимость.
+Prisma Client для пакета репозиториев `@ft/repo` и предоставляет
+его через NestJS-модуль `PrismaLibModule`.
 
 ## Структура
 
@@ -22,11 +23,14 @@ Prisma Client и переиспользуется бэкендами как за
   `.env` (не из `.env` внутри этого пакета — такого файла нет).
 - `generated/prisma/` — сгенерированный Prisma Client, не коммитится
   (см. `.gitignore` в корне репозитория).
+- `src/prisma.lib.module.ts` — глобальный NestJS-модуль.
+- `src/prisma.lib.service.ts` — общий Prisma Client с подключением к БД при
+  запуске приложения и отключением при завершении его работы.
 
 ## Команды
 
 Из этого пакета (`packages/prisma`) или через
-`--filter @fitness-tasty/prisma` из корня:
+`--filter @ft/prisma` из корня:
 
 ```bash
 pnpm generate        # сгенерировать Prisma Client в generated/prisma и собрать пакет
@@ -41,20 +45,21 @@ pnpm studio           # открыть Prisma Studio
 
 ## Использование в бэкендах
 
-Добавьте зависимость на пакет:
+Для доступа к базе в бэкендах добавьте зависимость на пакет репозиториев:
 
 ```bash
-pnpm --filter <backend-package> add @fitness-tasty/prisma
+pnpm --filter <backend-package> add @ft/repo --workspace
 ```
 
-Создайте общий клиент Prisma с PostgreSQL-адаптером и передайте его
-в репозитории из `@fitness-tasty/repositories`:
+Бэкенды подключают нужные модули репозиториев через NestJS.
+Подробности описаны в [repo/README.md](../../repo/README.md).
 
 ```ts
-import { createPrismaClient } from '@fitness-tasty/prisma'
+import { Module } from '@nestjs/common'
+import { UserRepoModule } from '@ft/repo'
 
-const databaseUrl = process.env.DATABASE_URL
-if (!databaseUrl) throw new Error('DATABASE_URL is required')
-
-const prisma = createPrismaClient(databaseUrl)
+@Module({
+  imports: [UserRepoModule],
+})
+export class AppModule {}
 ```

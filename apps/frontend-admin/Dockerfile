@@ -9,7 +9,7 @@ WORKDIR /repo
 # needs all of them present -- copy the whole repo (see .dockerignore for exclusions).
 COPY . .
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @fitness-tasty/frontend-admin build
+RUN pnpm --filter @ft/frontend-admin build
 
 FROM nginx:alpine
 COPY --from=builder /repo/apps/frontend-admin/dist /usr/share/nginx/html

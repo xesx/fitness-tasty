@@ -1,4 +1,4 @@
-# @fitness-tasty/frontend-patient
+# @ft/frontend-patient
 
 Веб-приложение для клиента. Пока не создано — это заготовка пакета,
 которая резервирует место в workspace и место в общих
@@ -14,10 +14,10 @@ pnpm create vite frontend-patient -- --template react-ts
 
 После этого:
 
-- задать `"name": "@fitness-tasty/frontend-patient"` в `package.json`;
+- задать `"name": "@ft/frontend-patient"` в `package.json`;
 - проверить, что `eslint.config.js` в корне репозитория подхватывает
   `apps/frontend-patient/**/*.{ts,tsx}` (сейчас это покрывается общим
   паттерном `apps/frontend-*/**/*.{ts,tsx}`);
-- переиспользовать общие пакеты из `packages/*` (`@fitness-tasty/ui`,
-  `@fitness-tasty/api-client`, `@fitness-tasty/types`) вместо
+- переиспользовать общие пакеты из `packages/*` (`@ft/ui`,
+  `@ft/api-client`, `@ft/types`) вместо
   дублирования компонентов и типов.

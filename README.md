@@ -39,7 +39,9 @@ pnpm-пакет со своим `package.json`, зависимостями и с
 инструменты разработки (ESLint, Prettier, TypeScript) настраиваются в корне и
 переиспользуются во всех пакетах. Код, общий для нескольких `apps/frontend-*`
 или для `backend-api` и его клиентов, должен переезжать в `packages/*`.
-Общие репозитории для работы с БД находятся в `repo/`.
+Общие репозитории для работы с БД находятся в `repo/`. Бэкенды подключают
+модули репозиториев и получают сами репозитории через NestJS DI. Общий
+`PrismaLibService` из `packages/prisma` управляет подключением к PostgreSQL.
 
 ## Пакетный менеджер
 
@@ -73,7 +75,7 @@ pnpm format         # отформатировать код Prettier'ом
 используйте `--filter`:
 
 ```bash
-pnpm --filter @fitness-tasty/frontend-admin dev
+pnpm --filter @ft/frontend-admin dev
 ```
 
 ## Prisma

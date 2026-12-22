@@ -1,4 +1,4 @@
-# @fitness-tasty/ui
+# @ft/ui
 
 Общая библиотека React-компонентов (дизайн-система), переиспользуемая
 `apps/frontend-admin`, `apps/frontend-patient` и

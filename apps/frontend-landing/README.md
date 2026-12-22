@@ -9,7 +9,7 @@ pnpm dev:landing
 Сборка.
 
 ```sh
-pnpm --filter @fitness-tasty/frontend-landing build
+pnpm --filter @ft/frontend-landing build
 ```
 
 Сборка создаёт статические файлы в `dist/`. Лендинг и демо дневника работают в браузере.

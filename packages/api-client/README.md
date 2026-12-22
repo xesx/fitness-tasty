@@ -1,4 +1,4 @@
-# @fitness-tasty/api-client
+# @ft/api-client
 
 Типизированный клиент для `apps/backend-api`, переиспользуемый всеми
 фронтендами (`frontend-admin`, `frontend-patient`, `frontend-landing`)

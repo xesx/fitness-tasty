@@ -1,4 +1,4 @@
-# @fitness-tasty/backend-bot
+# @ft/backend-bot
 
 Telegram-бот(ы). Пока не создано — это заготовка пакета, которая
 резервирует место в workspace. Если ботов для разных ролей
@@ -17,9 +17,9 @@ pnpm add grammy   # или telegraf
 
 После этого:
 
-- задать `"name": "@fitness-tasty/backend-bot"` в `package.json`;
+- задать `"name": "@ft/backend-bot"` в `package.json`;
 - добавить в корневой `eslint.config.js` отдельный блок `files` для
   `apps/backend-*/**/*.ts`;
-- переиспользовать `@fitness-tasty/api-client` для вызовов
-  `backend-api` и `@fitness-tasty/types` для общих типов вместо
+- переиспользовать `@ft/api-client` для вызовов
+  `backend-api` и `@ft/types` для общих типов вместо
   дублирования.

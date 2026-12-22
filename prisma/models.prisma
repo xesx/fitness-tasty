@@ -28,8 +28,28 @@ model User {
 
   indicators   UserIndicator[]
   diaryEntries UserDiaryEntry[]
+  password     UserPassword?
+  authSessions UserAuthSession[]
 
   @@map("users")
+}
+
+model UserPassword {
+  userId       Int    @id @map("user_id")
+  passwordHash String @map("password_hash")
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_passwords")
+}
+
+model UserAuthSession {
+  tokenHash String   @id @map("token_hash")
+  userId    Int      @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("user_auth_sessions")
 }
 
 model UserIndicator {
