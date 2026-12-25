@@ -16,6 +16,12 @@ async function bootstrap() {
   }
 
   const app = await NestFactory.create(AppModule)
+  const allowedOrigins = (process.env.USER_API_CORS_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+
+  app.enableCors({ origin: allowedOrigins, methods: ['POST'] })
 
   app.enableShutdownHooks()
 
