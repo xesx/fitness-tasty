@@ -86,7 +86,12 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
       'no-console': 'off',
       curly: ['error', 'all'],
-      'simple-import-sort/imports': 'error',
+      'simple-import-sort/imports': [
+        'error',
+        {
+          groups: [['^\\u0000'], ['^node:'], ['^@?\\w'], ['^@ft/'], ['^'], ['^\\.']],
+        },
+      ],
       'simple-import-sort/exports': 'error',
       '@stylistic/padding-line-between-statements': [
         'error',

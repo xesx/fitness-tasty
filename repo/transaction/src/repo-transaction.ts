@@ -1,5 +1,6 @@
-import { type Prisma, PrismaLibService } from '@ft/prisma'
 import { Injectable } from '@nestjs/common'
+
+import { type Prisma, PrismaLibService } from '@ft/prisma'
 
 export type RepoTrx = Prisma.TransactionClient
 

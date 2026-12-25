@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common'
 import type { Request, Response } from 'express'
 
-import { AuthService, type AuthSession } from './auth.service'
+import { AuthService, type AuthSession } from '../services'
 
 export type AuthenticatedRequest = Request & { auth: AuthSession }
 

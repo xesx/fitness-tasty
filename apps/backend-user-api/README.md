@@ -16,12 +16,12 @@ pnpm dev:user-api
 
 ## Аутентификация
 
-| Метод и путь          | Запрос                                  | Ответ                          |
-| --------------------- | --------------------------------------- | ------------------------------ |
-| `POST /auth/register` | JSON с `email`, `firstName`, `password` | `201`, профиль и токен         |
-| `POST /auth/login`    | JSON с `email`, `password`              | `200`, профиль и новый токен   |
-| `GET /auth/me`        | Bearer-токен                            | `200`, профиль                 |
-| `POST /auth/logout`   | Bearer-токен                            | `204`, текущая сессия отозвана |
+| Метод и путь         | Запрос                                  | Ответ                          |
+| -------------------- | --------------------------------------- | ------------------------------ |
+| `POST /registration` | JSON с `email`, `firstName`, `password` | `200`, профиль и токен         |
+| `POST /auth/login`   | JSON с `email`, `password`              | `200`, профиль и новый токен   |
+| `POST /user/me`      | Bearer-токен                            | `200`, профиль                 |
+| `POST /auth/logout`  | Bearer-токен                            | `200`, текущая сессия отозвана |
 
 Регистрация и вход возвращают `{ user: { id, email, firstName }, token, expiresAt }`.
 Передавайте токен в заголовке `Authorization: Bearer <token>`. Сессия действует 7 дней.

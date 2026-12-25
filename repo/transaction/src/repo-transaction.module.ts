@@ -1,5 +1,6 @@
-import { PrismaLibModule } from '@ft/prisma'
 import { Module } from '@nestjs/common'
+
+import { PrismaLibModule } from '@ft/prisma'
 
 import { RepoTransaction } from './repo-transaction.js'
 
