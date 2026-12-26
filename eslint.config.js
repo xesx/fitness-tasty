@@ -7,8 +7,7 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-const prismaImportPattern =
-  /(^|\/)(@ft\/prisma|@prisma\/.+|packages\/prisma|generated\/prisma|\.prisma\/client)(\/|$)|^prisma(\/|$)/
+const prismaImportPattern = /(^|\/)(@ft\/prisma|@prisma|prisma|\.prisma\/client)(\/|$)/
 const prismaImportMessage = 'Use @ft/repo for database access.'
 
 const awaitResult = {
@@ -94,7 +93,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    ignores: ['repo/**', 'prisma/src/**', 'prisma/prisma.config.ts'],
     extends: [tseslint.configs.base],
     rules: {
       'no-restricted-imports': 'off',

@@ -105,7 +105,8 @@ pnpm cli send-test-email recipient@example.com
 
 Серверные приложения получают репозитории из `@ft/repo` через механизм внедрения
 зависимостей NestJS. Репозитории используют общий `PrismaLibService` из `@ft/prisma`.
-ESLint запрещает прямой импорт Prisma в приложениях.
+ESLint разрешает прямой импорт Prisma только в `repo/`, исходниках самого пакета
+`@ft/prisma` и его конфигурации.
 
 Схема PostgreSQL разделена на [настройки клиента](prisma/schema.prisma),
 [модели](prisma/models.prisma) и [перечисления](prisma/enums.prisma).
