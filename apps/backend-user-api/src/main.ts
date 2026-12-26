@@ -1,9 +1,11 @@
 import 'reflect-metadata'
 
 import { existsSync } from 'node:fs'
+import type { Server } from 'node:http'
 import { resolve } from 'node:path'
 import { loadEnvFile } from 'node:process'
 
+import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 
 import { AppModule } from './app.module'
@@ -25,7 +27,13 @@ async function bootstrap() {
 
   app.enableShutdownHooks()
 
-  const _awaitedServer = await app.listen(Number(process.env.USER_API_PORT ?? 3000))
+  const server: Server = await app.listen(Number(process.env.USER_API_PORT ?? 3000))
+  const address = server.address()
+
+  if (address && typeof address !== 'string') {
+    const host = address.family === 'IPv6' ? `[${address.address}]` : address.address
+    Logger.log(`Listening on http://${host}:${address.port}`, 'UserAPI')
+  }
 }
 
 void bootstrap()
