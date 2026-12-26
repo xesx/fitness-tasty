@@ -26,12 +26,25 @@ model User {
   createdAt  DateTime  @default(now()) @map("created_at")
   updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at")
 
+  attributes   UserAttribute[]
   indicators   UserIndicator[]
   diaryEntries UserDiaryEntry[]
   password     UserPassword?
   authSessions UserAuthSession[]
 
   @@map("users")
+}
+
+model UserAttribute {
+  userId    Int                  @map("user_id")
+  key       EnumUserAttributeKey
+  value     Json
+  updatedAt DateTime             @default(now()) @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+  @@map("user_attributes")
 }
 
 model UserPassword {

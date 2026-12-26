@@ -1,12 +1,20 @@
 import { Injectable } from '@nestjs/common'
 
-import { UserRepo } from '@ft/repo'
+import { UserAttributeRepo, UserRepo } from '@ft/repo'
 
-import { userProfileSchema } from '../schemas'
+import { userAttributeSchema, userProfileSchema } from '../schemas'
 
 @Injectable()
 export class UserService {
-  constructor(private readonly userRepo: UserRepo) {}
+  constructor(
+    private readonly userRepo: UserRepo,
+    private readonly userAttributeRepo: UserAttributeRepo,
+  ) {}
+
+  async findAttributes(userId: number) {
+    const attributes = await this.userAttributeRepo.findAllByUserId(userId)
+    return userAttributeSchema.array().parse(attributes)
+  }
 
   async findById(id: number) {
     const user = await this.userRepo.findById(id)

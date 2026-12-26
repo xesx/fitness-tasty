@@ -1,3 +1,9 @@
+enum EnumUserAttributeKey {
+  is_email_confirmed
+  agree_to_proc_personal_data
+  agree_to_receive_promo
+}
+
 enum EnumDiaryEntryType {
   MEAL
   HUNGER

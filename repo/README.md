@@ -44,6 +44,22 @@ class UserService {
 export class AppModule {}
 ```
 
+## UserAttributeRepo
+
+Подключается через `UserAttributeRepoModule`. Ключ атрибута уникален для каждого пользователя.
+
+Допустимые ключи перечислены в `UserAttributeKey`. Для `is_email_confirmed`,
+`agree_to_proc_personal_data` и `agree_to_receive_promo` в `USER_ATTRIBUTE_DEFAULTS`
+задано значение `false`.
+
+- `findByKey(userId, key)` — возвращает атрибут с сохранённым или стандартным значением.
+- `findAllByUserId(userId)` — возвращает все допустимые атрибуты за один запрос.
+- `upsert(userId, key, value)` — при первой записи создаёт атрибут, затем обновляет его.
+  Принимает логическое значение и возвращает сохранённую запись.
+
+При создании пользователя и чтении атрибутов строки в `user_attributes` не создаются.
+До первой записи оба метода чтения возвращают `updatedAt: null`.
+
 ## AuthRepo
 
 Подключается через `AuthRepoModule`. Отвечает за хранение учётных данных
