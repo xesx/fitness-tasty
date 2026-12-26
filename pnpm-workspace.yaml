@@ -4,6 +4,7 @@ packages:
   - 'prisma'
   - 'repo'
 allowBuilds:
+  '@scarf/scarf': false
   '@prisma/engines': true
   prisma: true
 onlyBuiltDependencies:

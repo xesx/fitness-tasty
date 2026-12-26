@@ -1,12 +1,12 @@
 import 'reflect-metadata'
 
 import { existsSync } from 'node:fs'
-import type { Server } from 'node:http'
 import { resolve } from 'node:path'
 import { loadEnvFile } from 'node:process'
 
 import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 
 import { AppModule } from './app.module'
 
@@ -25,14 +25,30 @@ async function bootstrap() {
 
   app.enableCors({ origin: allowedOrigins, methods: ['POST'] })
 
+  const swaggerEnabled = process.env.USER_API_SWAGGER_ENABLED === 'true'
+  const swaggerPath = '/swagger'
+
+  if (swaggerEnabled) {
+    const config = new DocumentBuilder()
+      .setTitle('Fitness Tasty User API')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build()
+
+    SwaggerModule.setup(swaggerPath, app, () => SwaggerModule.createDocument(app, config), {
+      swaggerOptions: { validatorUrl: null },
+    })
+  }
+
   app.enableShutdownHooks()
 
-  const server: Server = await app.listen(Number(process.env.USER_API_PORT ?? 3000))
-  const address = server.address()
+  const _awaitedServer = await app.listen(Number(process.env.USER_API_PORT ?? 3000))
+  const serverUrl = await app.getUrl()
+  const url = serverUrl.replace('://[::1]', '://localhost')
+  Logger.log(`Listening on ${url}`, 'UserAPI')
 
-  if (address && typeof address !== 'string') {
-    const host = address.family === 'IPv6' ? `[${address.address}]` : address.address
-    Logger.log(`Listening on http://${host}:${address.port}`, 'UserAPI')
+  if (swaggerEnabled) {
+    Logger.log(`Swagger UI: ${url}${swaggerPath}`, 'UserAPI')
   }
 }
 

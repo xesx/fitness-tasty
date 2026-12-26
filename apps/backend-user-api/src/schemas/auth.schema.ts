@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const email = z.string().trim().toLowerCase().max(254).pipe(z.email())
+const email = z.string().trim().toLowerCase().max(254).pipe(z.email()).meta({ format: 'email' })
 
 export const loginSchema = z.strictObject({
   email,
