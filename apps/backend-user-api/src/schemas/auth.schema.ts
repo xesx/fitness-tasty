@@ -2,10 +2,7 @@ import { z } from 'zod'
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email())
 
-export const loginSchema = z.strictObject({
-  email,
-  password: z.string().min(1).max(128),
-})
+export const loginSchema = z.strictObject({ email, password: z.string().min(1).max(128) })
 
 export const registrationSchema = z.strictObject({
   email,

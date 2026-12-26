@@ -3,12 +3,7 @@ import { type KeyboardEvent, useId, useRef, useState } from 'react'
 import foodDishes from './foodDishes.json'
 import foodItems from './foodItems.json'
 
-type Suggestions = {
-  caret: number
-  start: number
-  end: number
-  items: string[]
-}
+type Suggestions = { caret: number; start: number; end: number; items: string[] }
 
 function normalizeFood(value: string) {
   return value.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ')
@@ -26,15 +21,9 @@ const foodDictionary = [...foodItems, ...foodDishes]
     return true
   })
 
-function findSuggestions({
-  text,
-  caret,
-  maxLength,
-}: {
-  text: string
-  caret: number
-  maxLength: number
-}): Suggestions | null {
+type SuggestionParams = { text: string; caret: number; maxLength: number }
+
+function findSuggestions({ text, caret, maxLength }: SuggestionParams): Suggestions | null {
   const fragment =
     text
       .slice(0, caret)

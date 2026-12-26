@@ -8,6 +8,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 import awaitResult from './eslint-rules/await-result.js'
+import compactObjects from './eslint-rules/compact-objects.js'
 import namedArguments from './eslint-rules/named-arguments.js'
 
 const prismaImportPattern = /(^|\/)(@ft\/prisma|@prisma|prisma|\.prisma\/client)(\/|$)/
@@ -39,10 +40,7 @@ export default tseslint.config(
       reactHooks.configs['recommended-latest'],
       reactRefresh.configs.vite,
     ],
-    languageOptions: {
-      ecmaVersion: 2023,
-      globals: globals.browser,
-    },
+    languageOptions: { ecmaVersion: 2023, globals: globals.browser },
   },
   {
     files: ['apps/backend-*/**/*.ts', 'prisma/src/**/*.ts', 'repo/**/*.ts', 'lib/**/*.ts'],
@@ -51,10 +49,7 @@ export default tseslint.config(
       ecmaVersion: 2023,
       globals: globals.node,
       // Preserve runtime imports referenced by NestJS decorator metadata.
-      parserOptions: {
-        experimentalDecorators: true,
-        emitDecoratorMetadata: true,
-      },
+      parserOptions: { experimentalDecorators: true, emitDecoratorMetadata: true },
     },
   },
   {
@@ -65,14 +60,7 @@ export default tseslint.config(
       'no-restricted-imports': 'off',
       '@typescript-eslint/no-restricted-imports': [
         'error',
-        {
-          patterns: [
-            {
-              regex: prismaImportPattern.source,
-              message: prismaImportMessage,
-            },
-          ],
-        },
+        { patterns: [{ regex: prismaImportPattern.source, message: prismaImportMessage }] },
       ],
       'no-restricted-syntax': [
         'error',
@@ -93,10 +81,17 @@ export default tseslint.config(
     extends: [tseslint.configs.base],
     plugins: {
       '@stylistic': stylistic,
-      local: { rules: { 'await-result': awaitResult, 'named-arguments': namedArguments } },
+      local: {
+        rules: {
+          'await-result': awaitResult,
+          'compact-objects': compactObjects,
+          'named-arguments': namedArguments,
+        },
+      },
       'simple-import-sort': simpleImportSort,
     },
     rules: {
+      'local/compact-objects': 'error',
       'local/named-arguments': 'error',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': [
@@ -108,9 +103,7 @@ export default tseslint.config(
       curly: ['error', 'all'],
       'simple-import-sort/imports': [
         'error',
-        {
-          groups: [['^\\u0000'], ['^node:'], ['^@?\\w'], ['^@ft/'], ['^'], ['^\\.']],
-        },
+        { groups: [['^\\u0000'], ['^node:'], ['^@?\\w'], ['^@ft/'], ['^'], ['^\\.']] },
       ],
       'simple-import-sort/exports': 'error',
       '@stylistic/padding-line-between-statements': [

@@ -47,8 +47,6 @@ pnpm --filter <backend-package> add @ft/repo --workspace
 import { Module } from '@nestjs/common'
 import { UserRepoModule } from '@ft/repo'
 
-@Module({
-  imports: [UserRepoModule],
-})
+@Module({ imports: [UserRepoModule] })
 export class AppModule {}
 ```

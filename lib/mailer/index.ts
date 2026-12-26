@@ -1,10 +1,8 @@
 import { createTransport } from 'nodemailer'
 
-export type Mail = {
-  from?: string
-  to: string | string[]
-  subject: string
-} & ({ text: string; html?: string } | { text?: string; html: string })
+export type Mail = { from?: string; to: string | string[]; subject: string } & (
+  { text: string; html?: string } | { text?: string; html: string }
+)
 
 export type MailerConfig = {
   host: string

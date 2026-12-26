@@ -68,11 +68,7 @@ export class AuthService implements OnModuleInit {
       await this.authRepo.createSession({ userId: user.id, session, trx })
     })
 
-    return {
-      user,
-      token,
-      expiresAt: session.expiresAt,
-    }
+    return { user, token, expiresAt: session.expiresAt }
   }
 
   async authenticate(token: string): Promise<AuthSession | null> {

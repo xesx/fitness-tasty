@@ -192,16 +192,8 @@ export const programStages = [
 ]
 
 export const guides = [
-  {
-    title: 'Гайд по белкам',
-    image: 'guide-protein.webp',
-    url: 'https://t.me/dietolog_alehina/81',
-  },
-  {
-    title: 'Гайд по жирам',
-    image: 'guide-fats.webp',
-    url: 'https://t.me/dietolog_alehina/60',
-  },
+  { title: 'Гайд по белкам', image: 'guide-protein.webp', url: 'https://t.me/dietolog_alehina/81' },
+  { title: 'Гайд по жирам', image: 'guide-fats.webp', url: 'https://t.me/dietolog_alehina/60' },
   {
     title: 'Сборник готовых обедов',
     image: 'guide-lunch.webp',

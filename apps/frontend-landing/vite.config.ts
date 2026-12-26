@@ -35,11 +35,7 @@ export default defineConfig({
       apply: 'build',
       transformIndexHtml() {
         return [
-          {
-            tag: 'script',
-            injectTo: 'head-prepend',
-            children: metrikaScript,
-          },
+          { tag: 'script', injectTo: 'head-prepend', children: metrikaScript },
           {
             tag: 'noscript',
             injectTo: 'body-prepend',

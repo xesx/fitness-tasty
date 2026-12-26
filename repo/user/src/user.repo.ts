@@ -11,27 +11,21 @@ export type UserListOptions = Pick<
   'where' | 'orderBy' | 'cursor' | 'skip' | 'take'
 >
 
+type CreateParams = { data: Prisma.UserCreateInput; trx?: RepoTrx }
+type EmailParams = { email: string; trx?: RepoTrx }
+type NewUserParams = { data: Pick<User, 'email' | 'firstName'>; trx?: RepoTrx }
+type ListParams = { options?: UserListOptions; trx?: RepoTrx }
+type UpdateParams = { id: number; data: Prisma.UserUpdateInput; trx?: RepoTrx }
+
 @Injectable()
 export class UserRepo {
   constructor(private readonly prisma: PrismaLibService) {}
 
-  async create({
-    data,
-    trx = this.prisma,
-  }: {
-    data: Prisma.UserCreateInput
-    trx?: RepoTrx
-  }): Promise<User> {
+  async create({ data, trx = this.prisma }: CreateParams): Promise<User> {
     return await trx.user.create({ data })
   }
 
-  async isEmailRegistered({
-    email,
-    trx = this.prisma,
-  }: {
-    email: string
-    trx?: RepoTrx
-  }): Promise<boolean> {
+  async isEmailRegistered({ email, trx = this.prisma }: EmailParams): Promise<boolean> {
     // Existing profiles may have mixed-case email addresses and no password.
     const user = await trx.user.findFirst({
       where: { email: { equals: email.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' } },
@@ -40,13 +34,7 @@ export class UserRepo {
     return user !== null
   }
 
-  async createIfEmailAvailable({
-    data,
-    trx = this.prisma,
-  }: {
-    data: Pick<User, 'email' | 'firstName'>
-    trx?: RepoTrx
-  }): Promise<User | null> {
+  async createIfEmailAvailable({ data, trx = this.prisma }: NewUserParams): Promise<User | null> {
     const [user] = await trx.user.createManyAndReturn({ data, skipDuplicates: true })
     return user ?? null
   }
@@ -55,32 +43,15 @@ export class UserRepo {
     return await trx.user.findUnique({ where: { id } })
   }
 
-  async findByEmail({
-    email,
-    trx = this.prisma,
-  }: {
-    email: string
-    trx?: RepoTrx
-  }): Promise<User | null> {
+  async findByEmail({ email, trx = this.prisma }: EmailParams): Promise<User | null> {
     return await trx.user.findUnique({ where: { email } })
   }
 
-  async findMany({
-    options = {},
-    trx = this.prisma,
-  }: { options?: UserListOptions; trx?: RepoTrx } = {}): Promise<User[]> {
+  async findMany({ options = {}, trx = this.prisma }: ListParams = {}): Promise<User[]> {
     return await trx.user.findMany(options)
   }
 
-  async update({
-    id,
-    data,
-    trx = this.prisma,
-  }: {
-    id: number
-    data: Prisma.UserUpdateInput
-    trx?: RepoTrx
-  }): Promise<User> {
+  async update({ id, data, trx = this.prisma }: UpdateParams): Promise<User> {
     return await trx.user.update({ where: { id }, data })
   }
 

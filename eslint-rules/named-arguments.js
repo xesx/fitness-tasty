@@ -2,9 +2,7 @@ const namedArguments = {
   meta: {
     type: 'suggestion',
     schema: [],
-    messages: {
-      positional: 'Передавай аргументы одним объектом, например foo({ bar, some }).',
-    },
+    messages: { positional: 'Передавай аргументы одним объектом, например foo({ bar, some }).' },
   },
   create(context) {
     const services = context.sourceCode.parserServices

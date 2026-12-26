@@ -37,10 +37,7 @@ class UserService {
   }
 }
 
-@Module({
-  imports: [UserRepoModule],
-  providers: [UserService],
-})
+@Module({ imports: [UserRepoModule], providers: [UserService] })
 export class AppModule {}
 ```
 

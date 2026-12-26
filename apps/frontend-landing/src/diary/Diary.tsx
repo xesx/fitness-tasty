@@ -80,28 +80,19 @@ function getDefaultMeal(): string {
 }
 
 function formatTime(date = new Date()): string {
-  return date.toLocaleTimeString('ru-RU', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  })
+  return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 }
 
-function DiaryChoices({
-  title,
-  name,
-  options,
-  multiple = false,
-  value,
-  onChange,
-}: {
+type ChoicesProps = {
   title: string
   name: string
   options: string[]
   multiple?: boolean
   value?: string
   onChange?: (value: string) => void
-}) {
+}
+
+function DiaryChoices({ title, name, options, multiple = false, value, onChange }: ChoicesProps) {
   return (
     <fieldset className="diary-demo__choice-group">
       <legend>{title}</legend>
@@ -123,19 +114,15 @@ function DiaryChoices({
   )
 }
 
-function DiaryRating({
-  title,
-  name,
-  labels,
-  value,
-  onChange,
-}: {
+type DiaryRatingProps = {
   title: string
   name: string
   labels: string[]
   value: number | null
   onChange: (value: number) => void
-}) {
+}
+
+function DiaryRating({ title, name, labels, value, onChange }: DiaryRatingProps) {
   return (
     <fieldset className="diary-demo__choice-group">
       <legend>{title}</legend>
@@ -164,17 +151,9 @@ function DiaryRating({
   )
 }
 
-function DiaryPhoto({
-  file,
-  alt,
-  onLoad,
-  onError,
-}: {
-  file: File
-  alt: string
-  onLoad?: () => void
-  onError?: () => void
-}) {
+type DiaryPhotoProps = { file: File; alt: string; onLoad?: () => void; onError?: () => void }
+
+function DiaryPhoto({ file, alt, onLoad, onError }: DiaryPhotoProps) {
   const imageRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {

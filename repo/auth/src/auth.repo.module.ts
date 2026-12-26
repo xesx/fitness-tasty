@@ -4,9 +4,5 @@ import { PrismaLibModule } from '@ft/prisma'
 
 import { AuthRepo } from './auth.repo.js'
 
-@Module({
-  imports: [PrismaLibModule],
-  providers: [AuthRepo],
-  exports: [AuthRepo],
-})
+@Module({ imports: [PrismaLibModule], providers: [AuthRepo], exports: [AuthRepo] })
 export class AuthRepoModule {}

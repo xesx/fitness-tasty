@@ -189,13 +189,9 @@ export function SiteFooter() {
   )
 }
 
-export function BookingDialog({
-  dialogRef,
-  topic,
-}: {
-  dialogRef: RefObject<HTMLDialogElement | null>
-  topic: BookingTopic
-}) {
+type BookingDialogProps = { dialogRef: RefObject<HTMLDialogElement | null>; topic: BookingTopic }
+
+export function BookingDialog({ dialogRef, topic }: BookingDialogProps) {
   const { title, description, message } = bookingDetails[topic]
   const [copyStatus, setCopyStatus] = useState('')
 

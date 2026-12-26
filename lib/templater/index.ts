@@ -17,13 +17,9 @@ const options = {
 const plain = new Liquid(options)
 const html = new Liquid({ ...options, outputEscape: 'escape' })
 
-export async function renderTemplate({
-  name,
-  data = {},
-}: {
-  name: string
-  data?: Record<string, unknown>
-}): Promise<string> {
+type TemplateParams = { name: string; data?: Record<string, unknown> }
+
+export async function renderTemplate({ name, data = {} }: TemplateParams): Promise<string> {
   const engine = name.endsWith('.html') ? html : plain
 
   return await engine.renderFile(`${name}.liquid`, data)
