@@ -199,9 +199,7 @@ importers:
         specifier: ~6.0.2
         version: 6.0.3
 
-  packages/api-client: {}
-
-  packages/prisma:
+  prisma:
     dependencies:
       '@nestjs/common':
         specifier: ^11.0.0
@@ -226,15 +224,11 @@ importers:
         specifier: ~6.0.2
         version: 6.0.3
 
-  packages/types: {}
-
-  packages/ui: {}
-
   repo:
     dependencies:
       '@ft/prisma':
         specifier: workspace:*
-        version: link:../packages/prisma
+        version: link:../prisma
       '@nestjs/common':
         specifier: ^11.0.0
         version: 11.2.14(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)

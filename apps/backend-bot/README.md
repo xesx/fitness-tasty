@@ -19,7 +19,4 @@ pnpm add grammy   # или telegraf
 
 - задать `"name": "@ft/backend-bot"` в `package.json`;
 - добавить в корневой `eslint.config.js` отдельный блок `files` для
-  `apps/backend-*/**/*.ts`;
-- переиспользовать `@ft/api-client` для вызовов
-  `backend-api` и `@ft/types` для общих типов вместо
-  дублирования.
+  `apps/backend-*/**/*.ts`.

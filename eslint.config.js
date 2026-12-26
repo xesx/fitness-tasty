@@ -49,14 +49,14 @@ const awaitResult = {
 }
 
 export default tseslint.config(
-  { ignores: ['**/dist', '**/node_modules', 'packages/prisma/generated'] },
+  { ignores: ['**/dist', '**/node_modules', 'prisma/generated'] },
   {
     files: ['**/*.{ts,tsx,mts,cts}'],
     extends: [tseslint.configs.base],
     plugins: { local: { rules: { 'await-result': awaitResult } } },
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['packages/prisma/prisma.config.ts'] },
+        projectService: { allowDefaultProject: ['prisma/prisma.config.ts'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -68,7 +68,7 @@ export default tseslint.config(
   },
   {
     // Covers every React frontend (apps/frontend-*) plus the shared UI kit.
-    files: ['apps/frontend-*/**/*.{ts,tsx}', 'packages/ui/**/*.{ts,tsx}'],
+    files: ['apps/frontend-*/**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
       ...tseslint.configs.recommended,
@@ -81,7 +81,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/backend-*/**/*.ts', 'packages/prisma/src/**/*.ts', 'repo/**/*.ts', 'lib/**/*.ts'],
+    files: ['apps/backend-*/**/*.ts', 'prisma/src/**/*.ts', 'repo/**/*.ts', 'lib/**/*.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2023,

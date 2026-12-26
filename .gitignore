@@ -6,8 +6,8 @@ dist/
 dist-ssr/
 build/
 
-# generated Prisma client (packages/prisma)
-packages/prisma/generated/
+# generated Prisma client (prisma)
+prisma/generated/
 
 # env
 .env

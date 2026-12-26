@@ -17,6 +17,4 @@ pnpm dlx @nestjs/cli new backend-admin-api --package-manager pnpm
 - задать `"name": "@ft/backend-admin-api"` в `package.json`;
 - добавить в корневой `eslint.config.js` отдельный блок `files` для
   `apps/backend-*/**/*.ts` (backend-пакеты используют Node-глобалы, а не
-  browser, и правила `react-hooks`/`react-refresh` им не нужны);
-- переиспользовать общие пакеты из `packages/*` (`@ft/types`)
-  вместо дублирования DTO/типов, общих с фронтендами.
+  browser, и правила `react-hooks`/`react-refresh` им не нужны).

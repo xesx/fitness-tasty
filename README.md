@@ -82,7 +82,7 @@ pnpm cli send-test-email recipient@example.com
 
 ## Структура проекта
 
-Рабочая область pnpm включает `apps/*`, `packages/*`, `lib` и `repo`. У каждого пакета
+Рабочая область pnpm включает `apps/*`, `lib`, `prisma` и `repo`. У каждого пакета
 свой `package.json`. Оба фронтенда используют React 19, TypeScript и Vite 8.
 Пользовательский API и CLI построены на NestJS 11.
 
@@ -95,14 +95,11 @@ pnpm cli send-test-email recipient@example.com
 | [lib](lib/)                                     | `@ft/lib` — чтение переменных окружения, отправка почты и обработка шаблонов  |
 | [template](template/)                           | Liquid-шаблоны писем в HTML и обычном тексте                                  |
 | [repo](repo/)                                   | `@ft/repo` — репозитории пользователей и аутентификации, поддержка транзакций |
-| [packages/prisma](packages/prisma/)             | `@ft/prisma` — генерация клиента и подключение к PostgreSQL                   |
-| [prisma](prisma/)                               | Общая схема базы данных и история миграций                                    |
+| [prisma](prisma/)                               | `@ft/prisma` — схема, миграции, генерация клиента и подключение к PostgreSQL  |
 
 Для клиентского приложения, API администратора, Telegram-бота и фоновых задач
 подготовлены заготовки в `apps/frontend-patient`, `apps/backend-admin-api`, `apps/backend-bot`
-и `apps/backend-cron`. В `packages/ui`, `packages/api-client` и `packages/types` предусмотрено
-место для общих компонентов, HTTP-клиента и типов. Инструкции по созданию каждого
-пакета находятся в его `README.md`.
+и `apps/backend-cron`. Инструкции по созданию приложений находятся в их `README.md`.
 
 ## Работа с базой данных
 
@@ -142,11 +139,12 @@ pnpm --filter @ft/backend-user-api... build
 
 ## Добавление приложения или пакета
 
-1. Создайте каталог `apps/frontend-<роль>`, `apps/backend-<роль>` или `packages/<имя>`.
+1. Для приложения создайте каталог `apps/frontend-<роль>` или `apps/backend-<роль>`.
    Для второго приложения той же роли добавьте суффикс, например `frontend-landing-b2b`.
-2. Добавьте `package.json` с именем вида `@ft/<имя-каталога>`. Новую директорию подхватит
-   [pnpm-workspace.yaml](pnpm-workspace.yaml). Внутренние зависимости указывайте через
-   `workspace:*`.
+   Для общей библиотеки создайте каталог в корне и добавьте его в
+   [pnpm-workspace.yaml](pnpm-workspace.yaml).
+2. Добавьте `package.json` с именем вида `@ft/<имя-каталога>`. Внутренние зависимости
+   указывайте через `workspace:*`.
 3. Для приложения с режимом разработки добавьте корневую команду `dev:<роль>` по образцу
    `dev:landing`. Общие правила [ESLint](eslint.config.js) уже охватывают
    `apps/frontend-*` и `apps/backend-*`.

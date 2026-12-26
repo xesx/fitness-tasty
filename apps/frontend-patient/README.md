@@ -17,7 +17,4 @@ pnpm create vite frontend-patient -- --template react-ts
 - задать `"name": "@ft/frontend-patient"` в `package.json`;
 - проверить, что `eslint.config.js` в корне репозитория подхватывает
   `apps/frontend-patient/**/*.{ts,tsx}` (сейчас это покрывается общим
-  паттерном `apps/frontend-*/**/*.{ts,tsx}`);
-- переиспользовать общие пакеты из `packages/*` (`@ft/ui`,
-  `@ft/api-client`, `@ft/types`) вместо
-  дублирования компонентов и типов.
+  паттерном `apps/frontend-*/**/*.{ts,tsx}`).
