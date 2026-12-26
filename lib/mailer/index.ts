@@ -43,12 +43,12 @@ export function createMailer({
   })
 
   return {
-    sendMail({ from = defaultFrom, to, subject, text, html }: Mail) {
+    async sendMail({ from = defaultFrom, to, subject, text, html }: Mail) {
       if (!/^[^\s@,;<>":()\\[\]]+$/.test(from)) {
         throw new Error('Expected an email username without @ in from')
       }
 
-      return transport.sendMail({ from: `${from}@${domain}`, to, subject, text, html })
+      return await transport.sendMail({ from: `${from}@${domain}`, to, subject, text, html })
     },
   }
 }

@@ -1,107 +1,153 @@
 # fitness-tasty
 
-Монорепозиторий проекта: несколько фронтендов на React и несколько бэкенд-сервисов
-(в перспективе на NestJS и др.).
+В этом монорепозитории находятся сайт Анны Алехиной с дневником питания, панель
+администратора, пользовательский API и утилиты командной строки. Сайт и панель
+администратора можно запустить независимо от API. Панель пока использует тестовые данные.
 
-## Структура
+## Быстрый старт
 
-```
-fitness-tasty/
-├── apps/
-│   ├── frontend-landing/   React + Vite + TypeScript — публичный лендинг
-│   ├── frontend-admin/     React + Vite + TypeScript — приложение администратора (заготовка)
-│   ├── frontend-patient/   React + Vite + TypeScript — приложение клиента (заготовка)
-│   ├── backend-user-api/   NestJS — API пользовательского приложения
-│   ├── backend-admin-api/  NestJS — API администратора (заготовка)
-│   ├── backend-bot/        Telegram-бот(ы) (заготовка)
-│   ├── backend-cli/        внутренние CLI-утилиты
-│   └── backend-cron/       плановые/фоновые задачи (заготовка)
-├── packages/
-│   ├── ui/                 общая React UI-библиотека для frontend-* (заготовка)
-│   ├── api-client/         типизированный клиент backend-api для всех потребителей (заготовка)
-│   ├── prisma/             общий клиент PostgreSQL
-│   └── types/               общие типы/DTO между backend-api и его клиентами (заготовка)
-├── lib/                   @ft/lib — отправка писем и рендеринг шаблонов
-├── repo/                  общие репозитории для backend-приложений
-├── template/              Liquid-шаблоны писем
-├── pnpm-workspace.yaml
-├── eslint.config.js  общий конфиг ESLint для приложений и пакетов
-├── .prettierrc.json  общий конфиг Prettier
-└── package.json      корневой манифест workspace
-```
-
-Приложений одной роли может быть несколько (например, ещё один лендинг под другой
-бренд) — в этом случае используйте суффикс, например `frontend-landing-b2b`,
-`backend-bot-admin`. Пакеты, помеченные «заготовка», ещё не заскаффолжены —
-у них есть только `package.json`/`README.md`, резервирующие место в workspace;
-инструкция по наполнению — в README.md соответствующего пакета.
-
-Каждое приложение в `apps/*`, каждый пакет в `packages/*` и пакет `repo` — самостоятельный
-pnpm-пакет со своим `package.json`, зависимостями и скриптами сборки. Общие
-инструменты разработки (ESLint, Prettier, TypeScript) настраиваются в корне и
-переиспользуются во всех пакетах. Код, общий для нескольких `apps/frontend-*`
-или для `backend-api` и его клиентов, должен переезжать в `packages/*`.
-Общие репозитории для работы с БД находятся в `repo/`. Бэкенды подключают
-модули репозиториев и получают сами репозитории через NestJS DI. Общий
-`PrismaLibService` из `packages/prisma` управляет подключением к PostgreSQL.
-
-## Пакетный менеджер
-
-Используется **pnpm workspaces**. Причины:
-
-- content-addressable store экономит место на диске и ускоряет установку
-  зависимостей по сравнению с npm/yarn classic;
-- строгий (non-hoisted) `node_modules` не даёт пакетам случайно использовать
-  чужие транзитивные зависимости — важно, когда во фронтенд- и бэкенд-пакетах
-  будут разные (и местами конфликтующие) зависимости;
-- нативная поддержка workspace-фильтров (`pnpm --filter <pkg> ...`) удобна для
-  монорепы с несколькими приложениями.
-
-## Требования
-
-- Node.js 22+
-- pnpm 10+ (`corepack enable` или `npm i -g pnpm`)
-
-## Установка и запуск
+Для локальной разработки рекомендуем Node.js 24 и pnpm 10 или новее. Если используете
+Corepack, включите его командой `corepack enable`. Все команды ниже выполняются из корня
+репозитория.
 
 ```bash
-pnpm install        # установить зависимости всех пакетов
-pnpm dev:landing    # запустить apps/frontend-landing в dev-режиме
-pnpm dev:user-api   # запустить apps/backend-user-api в dev-режиме
-pnpm cli --help     # список команд backend-cli
-pnpm build          # собрать все пакеты
-pnpm lint           # проверить весь монорепозиторий ESLint'ом
-pnpm format         # отформатировать код Prettier'ом
+pnpm install
+pnpm dev:landing
 ```
 
-Для работы с конкретным приложением (в т.ч. с ещё не заскаффолженным)
-используйте `--filter`:
+Откройте адрес, который выведет Vite. На главной странице доступен лендинг, по пути
+`/diary/` — отдельный дневник питания. Публичные настройки сайта хранятся в
+[apps/frontend-landing/.env](apps/frontend-landing/.env). Этот файл отслеживается Git.
+
+Чтобы запустить панель администратора, выполните в отдельном терминале:
 
 ```bash
-pnpm --filter @ft/frontend-admin dev
+pnpm dev:admin
 ```
 
-## Prisma
+По адресу, который выведет второй процесс Vite, откройте сводку (`/`) или список
+клиентов (`/clients`).
+
+## Пользовательский API
+
+Для API нужен запущенный PostgreSQL. Если в корне ещё нет `.env`, создайте его
+из [примера](.env.example):
 
 ```bash
-pnpm prisma:build                     # сгенерировать и собрать Prisma Client
-pnpm prisma:migrate:dev --name change  # создать и применить миграцию локально
-pnpm prisma:migrate:deploy            # применить существующие миграции
+cp .env.example .env
 ```
 
-## Добавление нового приложения или пакета
+Укажите в `DATABASE_URL` адрес локальной базы и учётные данные PostgreSQL. В примере
+используется база `fitness_tasty`. Для запросов из браузера добавьте адрес фронтенда
+в `USER_API_CORS_ORIGINS`. Если Vite выбрал другой порт, укажите фактический порт.
+Несколько адресов разделяйте запятыми, например
+`USER_API_CORS_ORIGINS='http://localhost:5173,http://localhost:5174'`.
 
-`pnpm-workspace.yaml` включает `apps/*`, `packages/*`, `lib` и `repo`. Новые приложения и пакеты
-автоматически станут частью монорепы при создании директории с `package.json`
-внутри `apps/` или `packages/`.
+```bash
+pnpm prisma:migrate:deploy
+pnpm dev:user-api
+```
 
-- Новый фронтенд: `apps/frontend-<роль>` (например, `frontend-admin`), см.
-  README.md внутри существующей заготовки для команды скаффолда через
-  `pnpm create vite`.
-- Новый бэкенд-сервис (API/бот/CLI/крон): `apps/backend-<роль>`, см. README.md
-  внутри существующей заготовки.
-- Общий код для нескольких приложений: `packages/<имя>`.
+Первая команда применяет существующие миграции к базе из `DATABASE_URL`. Вторая
+генерирует Prisma Client, собирает `@ft/prisma` и `@ft/repo`, затем запускает NestJS
+с автоматическим перезапуском при изменении кода.
 
-При добавлении нового `apps/backend-*` не забудьте расширить
-`eslint.config.js` в корне отдельным блоком `files` для `apps/backend-*/**/*.ts`
-(Node-глобалы вместо browser, без `react-hooks`/`react-refresh`).
+По умолчанию API слушает порт `3000`. Чтобы изменить его, задайте `PORT` в корневом
+`.env`. Проверьте запущенный сервер из другого терминала:
+
+```bash
+curl -X POST http://localhost:3000/health
+```
+
+Ожидаемый ответ — `{"status":"ok"}`. Регистрация, вход, получение профиля и завершение
+сессии описаны в [README пользовательского API](apps/backend-user-api/README.md).
+
+## Командная строка и почта
+
+Команда `pnpm cli` собирает CLI и его зависимости перед запуском. Для проверки
+доступных команд и запуска без отправки почты выполните:
+
+```bash
+pnpm cli --help
+pnpm cli test
+```
+
+Для отправки тестового письма заполните в корневом `.env` параметры подключения
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` и параметры отправителя
+`SMTP_FROM`, `SMTP_DOMAIN`. Подставьте адрес получателя в команду:
+
+```bash
+pnpm cli send-test-email recipient@example.com
+```
+
+## Структура проекта
+
+Рабочая область pnpm включает `apps/*`, `packages/*`, `lib` и `repo`. У каждого пакета
+свой `package.json`. Оба фронтенда используют React 19, TypeScript и Vite 8.
+Пользовательский API и CLI построены на NestJS 11.
+
+| Каталог                                         | Назначение                                                                    |
+| ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| [apps/frontend-landing](apps/frontend-landing/) | Публичный сайт, дневник питания и юридические документы                       |
+| [apps/frontend-admin](apps/frontend-admin/)     | Панель администратора на React Router и Tailwind CSS                          |
+| [apps/backend-user-api](apps/backend-user-api/) | API пользователей и сессий с валидацией через Zod                             |
+| [apps/backend-cli](apps/backend-cli/)           | Внутренние команды на Commander                                               |
+| [lib](lib/)                                     | `@ft/lib` — чтение переменных окружения, отправка почты и обработка шаблонов  |
+| [template](template/)                           | Liquid-шаблоны писем в HTML и обычном тексте                                  |
+| [repo](repo/)                                   | `@ft/repo` — репозитории пользователей и аутентификации, поддержка транзакций |
+| [packages/prisma](packages/prisma/)             | `@ft/prisma` — генерация клиента и подключение к PostgreSQL                   |
+| [prisma](prisma/)                               | Общая схема базы данных и история миграций                                    |
+
+Для клиентского приложения, API администратора, Telegram-бота и фоновых задач
+подготовлены заготовки в `apps/frontend-patient`, `apps/backend-admin-api`, `apps/backend-bot`
+и `apps/backend-cron`. В `packages/ui`, `packages/api-client` и `packages/types` предусмотрено
+место для общих компонентов, HTTP-клиента и типов. Инструкции по созданию каждого
+пакета находятся в его `README.md`.
+
+## Работа с базой данных
+
+Серверные приложения получают репозитории из `@ft/repo` через механизм внедрения
+зависимостей NestJS. Репозитории используют общий `PrismaLibService` из `@ft/prisma`.
+ESLint запрещает прямой импорт Prisma в приложениях.
+
+Схема PostgreSQL разделена на [настройки клиента](prisma/schema.prisma),
+[модели](prisma/models.prisma) и [перечисления](prisma/enums.prisma).
+После изменения схемы укажите имя миграции вместо `change` и выполните на базе разработки:
+
+```bash
+pnpm prisma:migrate:dev --name change
+pnpm prisma:build
+```
+
+Миграции из `prisma/migrations/` добавляйте в Git вместе с изменениями схемы.
+Для просмотра данных запустите `pnpm --filter @ft/prisma studio`.
+
+## Сборка и проверки
+
+```bash
+pnpm build          # собрать все пакеты, у которых есть скрипт build
+pnpm lint           # проверить код с помощью ESLint
+pnpm format:check   # проверить форматирование с помощью Prettier
+pnpm format         # переформатировать файлы во всём репозитории
+```
+
+Чтобы выполнить команду для одного пакета, используйте `--filter`. Многоточие после
+имени включает в сборку зависимости пакета из рабочей области.
+
+```bash
+pnpm --filter @ft/frontend-admin build
+pnpm --filter @ft/frontend-admin preview
+pnpm --filter @ft/backend-user-api... build
+```
+
+## Добавление приложения или пакета
+
+1. Создайте каталог `apps/frontend-<роль>`, `apps/backend-<роль>` или `packages/<имя>`.
+   Для второго приложения той же роли добавьте суффикс, например `frontend-landing-b2b`.
+2. Добавьте `package.json` с именем вида `@ft/<имя-каталога>`. Новую директорию подхватит
+   [pnpm-workspace.yaml](pnpm-workspace.yaml). Внутренние зависимости указывайте через
+   `workspace:*`.
+3. Для приложения с режимом разработки добавьте корневую команду `dev:<роль>` по образцу
+   `dev:landing`. Общие правила [ESLint](eslint.config.js) уже охватывают
+   `apps/frontend-*` и `apps/backend-*`.
+4. Выполните `pnpm install`, затем проверьте сборку нового пакета и запустите `pnpm lint`.

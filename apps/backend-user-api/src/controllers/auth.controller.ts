@@ -23,14 +23,14 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   @UseGuards(ThrottlerGuard)
-  login(@Body(new ZodValidationPipe(loginSchema)) body: LoginDto) {
-    return this.auth.login(body)
+  async login(@Body(new ZodValidationPipe(loginSchema)) body: LoginDto) {
+    return await this.auth.login(body)
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @UseGuards(SessionGuard)
-  logout(@Req() request: AuthenticatedRequest) {
-    return this.auth.logout(request.auth.tokenHash)
+  async logout(@Req() request: AuthenticatedRequest) {
+    return await this.auth.logout(request.auth.tokenHash)
   }
 }

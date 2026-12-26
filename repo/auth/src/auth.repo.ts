@@ -18,7 +18,7 @@ export class AuthRepo {
     passwordHash: string,
     trx: RepoTrx = this.prisma,
   ): Promise<void> {
-    await trx.userPassword.create({ data: { userId, passwordHash } })
+    const _awaitedPassword = await trx.userPassword.create({ data: { userId, passwordHash } })
   }
 
   async findPasswordHash(userId: number, trx: RepoTrx = this.prisma): Promise<string | null> {
@@ -34,11 +34,11 @@ export class AuthRepo {
     session: SessionData,
     trx: RepoTrx = this.prisma,
   ): Promise<void> {
-    await trx.userAuthSession.create({ data: { ...session, userId } })
+    const _awaitedSession = await trx.userAuthSession.create({ data: { ...session, userId } })
   }
 
   async deleteExpiredSessions(userId: number, trx: RepoTrx = this.prisma): Promise<void> {
-    await trx.userAuthSession.deleteMany({
+    const _awaitedDeletion = await trx.userAuthSession.deleteMany({
       where: { userId, expiresAt: { lte: new Date() } },
     })
   }
@@ -47,13 +47,13 @@ export class AuthRepo {
     tokenHash: string,
     trx: RepoTrx = this.prisma,
   ): Promise<{ tokenHash: string; userId: number } | null> {
-    return trx.userAuthSession.findUnique({
+    return await trx.userAuthSession.findUnique({
       where: { tokenHash, expiresAt: { gt: new Date() } },
       select: { tokenHash: true, userId: true },
     })
   }
 
   async deleteSession(tokenHash: string, trx: RepoTrx = this.prisma): Promise<void> {
-    await trx.userAuthSession.deleteMany({ where: { tokenHash } })
+    const _awaitedDeletion = await trx.userAuthSession.deleteMany({ where: { tokenHash } })
   }
 }

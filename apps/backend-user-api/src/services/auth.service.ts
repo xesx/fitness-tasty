@@ -1,10 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import {
-  Injectable,
-  type OnModuleInit,
-  UnauthorizedException,
-} from '@nestjs/common'
+import { Injectable, type OnModuleInit, UnauthorizedException } from '@nestjs/common'
 import { Algorithm, hash, verify } from '@node-rs/argon2'
 
 import { AuthRepo, RepoTransaction, type UserProfile } from '@ft/repo'
@@ -37,11 +33,12 @@ export class AuthService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    this.dummyPasswordHash = await hash(randomBytes(32), passwordOptions)
+    const dummyPasswordHash = await hash(randomBytes(32), passwordOptions)
+    this.dummyPasswordHash = dummyPasswordHash
   }
 
-  hashPassword(password: string) {
-    return hash(password, passwordOptions)
+  async hashPassword(password: string) {
+    return await hash(password, passwordOptions)
   }
 
   generateSession() {
@@ -52,7 +49,12 @@ export class AuthService implements OnModuleInit {
 
   async login({ email, password }: LoginDto) {
     const user = await this.users.findByEmail(email)
-    const passwordHash = user ? await this.authRepo.findPasswordHash(user.id) : null
+    let passwordHash: string | null = null
+
+    if (user) {
+      passwordHash = await this.authRepo.findPasswordHash(user.id)
+    }
+
     const valid = await verify(passwordHash ?? this.dummyPasswordHash, password)
 
     if (!user || !passwordHash || !valid) {
@@ -84,7 +86,7 @@ export class AuthService implements OnModuleInit {
     return user ? { tokenHash: session.tokenHash, user } : null
   }
 
-  logout(tokenHash: string) {
-    return this.authRepo.deleteSession(tokenHash)
+  async logout(tokenHash: string) {
+    return await this.authRepo.deleteSession(tokenHash)
   }
 }

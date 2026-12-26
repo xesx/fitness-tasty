@@ -8,7 +8,7 @@ export type RepoTrx = Prisma.TransactionClient
 export class RepoTransaction {
   constructor(private readonly prisma: PrismaLibService) {}
 
-  run<T>(operation: (trx: RepoTrx) => Promise<T>): Promise<T> {
-    return this.prisma.$transaction(operation)
+  async run<T>(operation: (trx: RepoTrx) => Promise<T>): Promise<T> {
+    return await this.prisma.$transaction(operation)
   }
 }

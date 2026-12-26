@@ -14,7 +14,7 @@ export class RegistrationController {
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { ttl: minutes(1), limit: 5 } })
   @UseGuards(ThrottlerGuard)
-  registration(@Body(new ZodValidationPipe(registrationSchema)) body: RegistrationDto) {
-    return this.registrationService.registration(body)
+  async registration(@Body(new ZodValidationPipe(registrationSchema)) body: RegistrationDto) {
+    return await this.registrationService.registration(body)
   }
 }

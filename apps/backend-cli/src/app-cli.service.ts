@@ -18,6 +18,6 @@ export class AppCliService {
       this.moduleRef.get(command).register(program)
     }
 
-    await program.parseAsync(argv)
+    const _awaitedCommand = await program.parseAsync(argv)
   }
 }

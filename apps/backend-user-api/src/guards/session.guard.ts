@@ -18,7 +18,11 @@ export class SessionGuard implements CanActivate {
     const http = context.switchToHttp()
     const request = http.getRequest<AuthenticatedRequest>()
     const token = /^Bearer ([A-Za-z0-9_-]{43})$/i.exec(request.headers.authorization ?? '')?.[1]
-    const session = token ? await this.auth.authenticate(token) : null
+    let session: AuthSession | null = null
+
+    if (token) {
+      session = await this.auth.authenticate(token)
+    }
 
     if (!session) {
       http.getResponse<Response>().setHeader('WWW-Authenticate', 'Bearer')

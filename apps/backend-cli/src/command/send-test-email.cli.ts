@@ -25,17 +25,19 @@ export class SendTestEmailCli {
           from: lib.env.required('SMTP_FROM'),
           domain: lib.env.required('SMTP_DOMAIN'),
         })
-        const data = { recipient: to }
-        const [html, text] = await Promise.all([
-          lib.templater.renderTemplate('test.html', data),
-          lib.templater.renderTemplate('test.txt', data),
-        ])
+        // const data = { recipient: to }
+        // const [html, text] = await Promise.all([
+        //   lib.templater.renderTemplate('test.html', data),
+        //   lib.templater.renderTemplate('test.txt', data),
+        // ])
+        const data = { recipient: to, confirmationUrl: 'https://annaalekhina.ru?code=someconfimationcode' }
+        const html = await lib.templater.renderTemplate('confirm-email.html', data)
 
-        await mailer.sendMail({
+        const _awaitedDelivery = await mailer.sendMail({
           to,
-          subject: 'Anna Alekhina — тестовое письмо',
+          subject: 'Anna Alekhina — email confirmation',
           html,
-          text,
+          // text,
         })
         console.log(`SMTP-сервер принял письмо для ${to}`)
       })

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Подтвердите почту для завершения регистрации</title>
+    <style>
+      @media only screen and (max-width: 480px) {
+        .outer { padding: 0 !important; }
+        .section { padding: 24px !important; }
+        .title { font-size: 32px !important; line-height: 38px !important; }
+        .button { display: block !important; }
+      }
+    </style>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #f4efe6">
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all">
+      Остался один шаг, чтобы завершить регистрацию в личном кабинете Анны Алехиной.
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4efe6">
+      <tr>
+        <td class="outer" align="center" style="padding: 32px 12px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                 bgcolor="#faf7f2" style="max-width: 600px; table-layout: fixed; text-align: left">
+            <tr>
+              <td class="section" bgcolor="#162844" style="padding: 22px 40px">
+                <p style="margin: 0; color: #ffffff; font: bold 24px/30px 'Cormorant Garamond', Georgia, serif">
+                  Анна Алехина
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td class="section" style="padding: 40px; font-family: Lato, Arial, sans-serif; color: #44474d">
+                <p style="margin: 0 0 12px; color: #5c421a; font-size: 13px; line-height: 20px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase">
+                  Регистрация
+                </p>
+                <h1 class="title" style="margin: 0 0 18px; color: #00132e; font: bold 40px/46px 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.5px">
+                  Подтвердите почту
+                </h1>
+                <p style="margin: 0 0 26px; font-size: 17px; line-height: 26px">
+                  Чтобы завершить регистрацию в личном кабинете, подтвердите адрес
+                  <strong style="color: #00132e; overflow-wrap: anywhere; word-break: break-all">{{ recipient }}</strong>.
+                </p>
+                <a class="button" href="{{ confirmationUrl }}" style="display: inline-block; background-color: #00132e; border-radius: 8px; padding: 14px 24px; mso-padding-alt: 14px 24px; color: #ffffff; font-size: 16px; line-height: 22px; font-weight: bold; text-align: center; text-decoration: none">
+                  Подтвердить почту
+                </a>
+                <p style="margin: 28px 0 6px; font-size: 14px; line-height: 21px">
+                  Если кнопка не работает, скопируйте ссылку в браузер:
+                </p>
+                <a href="{{ confirmationUrl }}" style="color: #162844; font-size: 14px; line-height: 21px; text-decoration: underline; word-break: break-all; overflow-wrap: anywhere">{{ confirmationUrl }}</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="section" style="padding: 22px 40px; border-top: 1px solid #c5c6ce; color: #44474d; font: 14px/21px Lato, Arial, sans-serif">
+                Если вы не регистрировались, просто проигнорируйте это письмо.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
