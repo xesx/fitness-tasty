@@ -8,38 +8,47 @@ import { BookingDialog, type BookingTopic, ContactSection, SiteFooter } from './
 import { consultationDurationMinutes, navigation, services } from './content'
 import { SystemSection, WorkSection } from './Method'
 import { ReviewsSection } from './Reviews'
+import { useAuthSession } from './useAuthSession'
 
-type HeaderProps = { onBook: () => void; onLogin: () => void }
+type HeaderProps = { onBook: () => void; onLogin: () => void; firstName?: string }
 
-function Header({ onBook, onLogin }: HeaderProps) {
+function Header({ onBook, onLogin, firstName }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const headerActions = (
     <>
       <button
         type="button"
-        className="button account-button"
+        className={
+          firstName ? 'button account-button account-button--signed-in' : 'button account-button'
+        }
         aria-haspopup="dialog"
         onClick={() => {
           setMenuOpen(false)
           onLogin()
         }}
-        aria-label="Личный кабинет"
+        aria-label={firstName ? `Личный кабинет, выполнен вход: ${firstName}` : 'Личный кабинет'}
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21a8 7 0 0 1 16 0" />
-        </svg>
-        <span>Личный кабинет</span>
+        {firstName ? (
+          <span className="account-button__avatar" aria-hidden="true">
+            {Array.from(firstName)[0].toUpperCase()}
+          </span>
+        ) : (
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 7 0 0 1 16 0" />
+          </svg>
+        )}
+        <span className="account-button__label">{firstName || 'Личный кабинет'}</span>
       </button>
       <button
         className="button button--inverted"
@@ -220,6 +229,7 @@ function Formats({ onBook }: { onBook: () => void }) {
 }
 
 function App() {
+  const session = useAuthSession()
   const [authOpen, setAuthOpen] = useState(false)
   const bookingDialog = useRef<HTMLDialogElement>(null)
   const [bookingTopic, setBookingTopic] = useState<BookingTopic>('consultation')
@@ -238,7 +248,11 @@ function App() {
       <a className="skip-link" href="#main">
         К содержанию
       </a>
-      <Header onBook={openBooking} onLogin={() => setAuthOpen(true)} />
+      <Header
+        firstName={session.user?.firstName}
+        onBook={openBooking}
+        onLogin={() => setAuthOpen(true)}
+      />
       <main id="main" tabIndex={-1}>
         <Hero onBook={openBooking} />
         <div id="services" />
@@ -252,7 +266,7 @@ function App() {
         <ReviewsSection />
       </main>
       <SiteFooter />
-      {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} />}
+      {authOpen && <AuthDialog session={session} onClose={() => setAuthOpen(false)} />}
       <BookingDialog dialogRef={bookingDialog} topic={bookingTopic} />
     </div>
   )

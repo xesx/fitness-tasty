@@ -14,7 +14,7 @@ const passwordOptions = {
   timeCost: 2,
   parallelism: 1,
 }
-const sessionLifetime = 7 * 24 * 60 * 60 * 1000
+const dayMs = 24 * 60 * 60 * 1000
 
 export type AuthSession = { tokenHash: string; user: UserProfile }
 
@@ -41,13 +41,14 @@ export class AuthService implements OnModuleInit {
     return await hash(password, passwordOptions)
   }
 
-  generateSession() {
+  generateSession(rememberMe = false) {
     const token = randomBytes(32).toString('base64url')
-    const expiresAt = new Date(Date.now() + sessionLifetime)
+    const lifetimeDays = rememberMe ? 30 : 7
+    const expiresAt = new Date(Date.now() + lifetimeDays * dayMs)
     return { token, session: { tokenHash: hashToken(token), expiresAt } }
   }
 
-  async login({ email, password }: LoginDto) {
+  async login({ email, password, rememberMe }: LoginDto) {
     const user = await this.users.findByEmail(email)
     let passwordHash: string | null = null
 
@@ -61,7 +62,7 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException('Invalid email or password')
     }
 
-    const { token, session } = this.generateSession()
+    const { token, session } = this.generateSession(rememberMe)
 
     await this.transaction.run(async (trx) => {
       await this.authRepo.deleteExpiredSessions({ userId: user.id, trx })

@@ -1,18 +1,12 @@
 import './AuthDialog.css'
 
-import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type FormEvent, useLayoutEffect, useRef, useState } from 'react'
 
-import {
-  authenticate,
-  authError,
-  clearSession,
-  getProfile,
-  getToken,
-  logout,
-  type User,
-} from './userApi'
+import type { useAuthSession } from './useAuthSession'
+import { authenticate, authError, type User } from './userApi'
 
 const home = import.meta.env.BASE_URL
+const minPasswordLength = 6
 
 const forms = {
   login: {
@@ -35,78 +29,12 @@ const forms = {
 
 type AuthMode = keyof typeof forms
 
-export function AuthDialog({ onClose }: { onClose: () => void }) {
+type AuthDialogProps = { onClose: () => void; session: ReturnType<typeof useAuthSession> }
+
+export function AuthDialog({ onClose, session }: AuthDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<AuthMode>('login')
-  const [token, setToken] = useState(getToken)
-  const [user, setUser] = useState<User | null>(null)
-  const [error, setError] = useState('')
-  const [pending, setPending] = useState(false)
-
-  const signOut = useCallback(() => {
-    if (token) {
-      clearSession(token)
-    }
-
-    setToken(null)
-    setUser(null)
-    setError('')
-    setMode('login')
-  }, [token])
-
-  useEffect(() => {
-    if (!token || user) {
-      return
-    }
-
-    const controller = new AbortController()
-
-    async function restoreSession(token: string) {
-      try {
-        const profile = await getProfile({ token, signal: controller.signal })
-        setUser(profile)
-      } catch (error) {
-        if (controller.signal.aborted) {
-          return
-        }
-
-        if (error instanceof Response && error.status === 401) {
-          signOut()
-          return
-        }
-
-        setError(authError(error))
-      }
-    }
-
-    void restoreSession(token)
-    return () => controller.abort()
-  }, [token, user, signOut])
-
-  async function handleLogout() {
-    if (!token) {
-      return
-    }
-
-    setPending(true)
-    setError('')
-
-    try {
-      const response = await logout(token)
-
-      if (response.ok) {
-        signOut()
-      }
-    } catch (error) {
-      if (error instanceof Response && error.status === 401) {
-        signOut()
-      } else {
-        setError(authError(error))
-      }
-    } finally {
-      setPending(false)
-    }
-  }
+  const { token, user, error, pending, signIn, handleLogout } = session
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
@@ -160,10 +88,7 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
           mode={mode}
           onDismiss={() => dialogRef.current?.close()}
           onSwitch={setMode}
-          onSuccess={({ user, token }) => {
-            setUser(user)
-            setToken(token)
-          }}
+          onSuccess={signIn}
         />
       )}
     </dialog>
@@ -285,8 +210,8 @@ function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {
               name="password"
               type={visible ? 'text' : 'password'}
               autoComplete={registering ? 'new-password' : 'current-password'}
-              placeholder={registering ? 'Минимум 15 символов' : 'Введите пароль'}
-              minLength={registering ? 15 : 1}
+              placeholder={registering ? `Минимум ${minPasswordLength} символов` : 'Введите пароль'}
+              minLength={registering ? minPasswordLength : 1}
               maxLength={128}
               required
             />
@@ -311,7 +236,7 @@ function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {
             </button>
           </div>
         )}
-        {registering && <p>От 15 до 128 символов.</p>}
+        {registering && <p>От {minPasswordLength} до 128 символов.</p>}
       </div>
       {registering && (
         <>

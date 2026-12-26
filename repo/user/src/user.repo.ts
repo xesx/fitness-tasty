@@ -13,7 +13,10 @@ export type UserListOptions = Pick<
 
 type CreateParams = { data: Prisma.UserCreateInput; trx?: RepoTrx }
 type EmailParams = { email: string; trx?: RepoTrx }
-type NewUserParams = { data: Pick<User, 'email' | 'firstName'>; trx?: RepoTrx }
+type NewUserParams = {
+  data: Pick<Prisma.UserCreateManyInput, 'email' | 'firstName' | 'phone'>
+  trx?: RepoTrx
+}
 type ListParams = { options?: UserListOptions; trx?: RepoTrx }
 type UpdateParams = { id: number; data: Prisma.UserUpdateInput; trx?: RepoTrx }
 

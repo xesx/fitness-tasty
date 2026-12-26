@@ -80,6 +80,42 @@
   white-space: nowrap;
 }
 
+.account-button--signed-in {
+  padding: 6px 16px 6px 8px;
+  background: rgb(214 227 255 / 8%);
+}
+
+.account-button__avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: 15px;
+}
+
+.account-button__avatar::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--brand-panel);
+  border-radius: 50%;
+  background: #73d6ab;
+}
+
+.account-button--signed-in .account-button__label {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .account-button:hover {
   border-color: var(--brand-tint);
   background: rgb(214 227 255 / 10%);
@@ -331,7 +367,7 @@
     padding: 0;
   }
 
-  .account-button span {
+  .account-button__label {
     display: none;
   }
 }
