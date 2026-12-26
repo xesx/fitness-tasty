@@ -28,6 +28,8 @@ const metrikaScript = `
 
 // https://vite.dev/config/
 export default defineConfig({
+  envDir: resolve(import.meta.dirname, '../..'),
+  envPrefix: 'VITE_LANDING_',
   plugins: [
     react(),
     {

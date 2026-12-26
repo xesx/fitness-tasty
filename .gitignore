@@ -11,10 +11,8 @@ prisma/generated/
 
 # env
 .env
-.env.local
-.env.*.local
-# Public configuration used in the landing page build.
-!/apps/frontend-landing/.env
+.env.*
+!/.env.example
 
 # MCP config with real secrets (see .mcp.json.example for the template)
 .mcp.json

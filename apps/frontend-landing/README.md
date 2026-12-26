@@ -3,6 +3,7 @@
 Локальный запуск из корня репозитория.
 
 ```sh
+cp -n .env.example .env
 pnpm dev:landing
 ```
 
@@ -21,8 +22,8 @@ pnpm --filter @ft/frontend-landing build
 Форматы услуг, тексты и ссылки находятся в `src/content.ts`. Запись открывает Telegram
 или MAX по действующим контактам специалиста.
 
-Домен (`VITE_SITE_HOST`) и контактный email (`VITE_CONTACT_EMAIL`) для сайта и юридических
-страниц задаются в `apps/frontend-landing/.env`. Адрес с `https://` формируется из домена.
+Домен (`VITE_LANDING_SITE_HOST`) и контактный email (`VITE_LANDING_CONTACT_EMAIL`) для сайта и юридических
+страниц задаются в корневом `.env`. Адрес с `https://` формируется из домена.
 После изменения конфигурации пересоберите лендинг.
 
 ## Личный кабинет
@@ -32,7 +33,7 @@ pnpm --filter @ft/frontend-landing build
 в корневом `.env` и перезапустите API.
 
 В сборке по умолчанию используется путь `/api`. Настройте проксирование с удалением префикса
-`/api` или задайте `VITE_USER_API_URL` в `apps/frontend-landing/.env` перед сборкой.
+`/api` или задайте `VITE_LANDING_USER_API_URL` в корневом `.env` перед сборкой.
 Для отдельного домена API разрешите адрес лендинга в настройках CORS.
 
 ## Обновление на сервере

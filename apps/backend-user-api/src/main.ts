@@ -25,7 +25,7 @@ async function bootstrap() {
 
   app.enableShutdownHooks()
 
-  const _awaitedServer = await app.listen(Number(process.env.PORT ?? 3000))
+  const _awaitedServer = await app.listen(Number(process.env.USER_API_PORT ?? 3000))
 }
 
 void bootstrap()

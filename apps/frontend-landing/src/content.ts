@@ -11,7 +11,7 @@ export const contact = {
   telegramChannel: 'https://t.me/dietolog_alehina',
   maxChannel: 'https://max.ru/join/UUATY1vBaS9OQc7HmDCma6pR0BCyjf1EJcwJtZfhH3Y',
   youtube: 'https://www.youtube.com/@Doctor_alehina',
-  email: import.meta.env.VITE_CONTACT_EMAIL,
+  email: import.meta.env.VITE_LANDING_CONTACT_EMAIL,
 }
 
 type Service = {
