@@ -14,13 +14,13 @@ pnpm --filter @ft/repo... build
 
 ## UserRepo
 
-- `create(data)` — создание пользователя.
-- `isEmailRegistered(email)` — проверка занятости email.
-- `createIfEmailAvailable(data)` — создание пользователя, возвращает `null` при конфликте уникальности.
-- `findById(id)` и `findByEmail(email)` — поиск пользователя, возвращают `null`, если запись не найдена.
-- `findMany(options)` — список пользователей с фильтрацией, сортировкой и пагинацией.
-- `update(id, data)` — изменение пользователя.
-- `delete(id)` — удаление пользователя.
+- `create({ data })` — создание пользователя.
+- `isEmailRegistered({ email })` — проверка занятости email.
+- `createIfEmailAvailable({ data })` — создание пользователя, возвращает `null` при конфликте уникальности.
+- `findById({ id })` и `findByEmail({ email })` — поиск пользователя, возвращают `null`, если запись не найдена.
+- `findMany({ options })` — список пользователей с фильтрацией, сортировкой и пагинацией.
+- `update({ id, data })` — изменение пользователя.
+- `delete({ id })` — удаление пользователя.
 
 Пример подключения в NestJS-приложении:
 
@@ -32,8 +32,8 @@ import { UserRepo, UserRepoModule } from '@ft/repo'
 class UserService {
   constructor(private readonly users: UserRepo) {}
 
-  findByEmail(email: string) {
-    return this.users.findByEmail(email)
+  async findByEmail(email: string) {
+    return await this.users.findByEmail({ email })
   }
 }
 
@@ -52,9 +52,9 @@ export class AppModule {}
 `agree_to_proc_personal_data` и `agree_to_receive_promo` в `USER_ATTRIBUTE_DEFAULTS`
 задано значение `false`.
 
-- `findByKey(userId, key)` — возвращает атрибут с сохранённым или стандартным значением.
-- `findAllByUserId(userId)` — возвращает все допустимые атрибуты за один запрос.
-- `upsert(userId, key, value)` — при первой записи создаёт атрибут, затем обновляет его.
+- `findByKey({ userId, key })` — возвращает атрибут с сохранённым или стандартным значением.
+- `findAllByUserId({ userId })` — возвращает все допустимые атрибуты за один запрос.
+- `upsert({ userId, key, value })` — при первой записи создаёт атрибут, затем обновляет его.
   Принимает логическое значение и возвращает сохранённую запись.
 
 При создании пользователя и чтении атрибутов строки в `user_attributes` не создаются.
@@ -65,22 +65,22 @@ export class AppModule {}
 Подключается через `AuthRepoModule`. Отвечает за хранение учётных данных
 пользователя и его сессий.
 
-- `createPassword(userId, passwordHash)` — сохранение хеша пароля.
-- `findPasswordHash(userId)` — поиск хеша пароля.
-- `createSession(userId, session)` — создание сессии.
-- `deleteExpiredSessions(userId)` — удаление истёкших сессий пользователя.
-- `findActiveSession(tokenHash)` — поиск действующей сессии.
-- `deleteSession(tokenHash)` — удаление сессии.
+- `createPassword({ userId, passwordHash })` — сохранение хеша пароля.
+- `findPasswordHash({ userId })` — поиск хеша пароля.
+- `createSession({ userId, session })` — создание сессии.
+- `deleteExpiredSessions({ userId })` — удаление истёкших сессий пользователя.
+- `findActiveSession({ tokenHash })` — поиск действующей сессии.
+- `deleteSession({ tokenHash })` — удаление сессии.
 
 ## RepoTransaction
 
 Подключается через `RepoTransactionModule`. Метод `run(operation)` передаёт
 транзакционный клиент в callback. Методы репозиториев принимают необязательный
-последний аргумент `trx`.
+параметр `trx` в объекте аргументов.
 
 ```ts
 await transaction.run(async (trx) => {
-  const user = await userRepo.create({ email, firstName }, trx)
-  await authRepo.createPassword(user.id, passwordHash, trx)
+  const user = await userRepo.create({ data: { email, firstName }, trx })
+  await authRepo.createPassword({ userId: user.id, passwordHash, trx })
 })
 ```

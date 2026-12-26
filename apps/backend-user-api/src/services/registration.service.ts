@@ -15,7 +15,7 @@ export class RegistrationService {
   ) {}
 
   async registration({ email, password, firstName }: RegistrationDto) {
-    const isEmailRegistered = await this.userRepo.isEmailRegistered(email)
+    const isEmailRegistered = await this.userRepo.isEmailRegistered({ email })
 
     if (isEmailRegistered) {
       throw new ConflictException('Email is already registered')
@@ -25,14 +25,17 @@ export class RegistrationService {
     const { token, session } = this.auth.generateSession()
 
     const user = await this.transaction.run(async (trx) => {
-      const created = await this.userRepo.createIfEmailAvailable({ email, firstName }, trx)
+      const created = await this.userRepo.createIfEmailAvailable({
+        data: { email, firstName },
+        trx,
+      })
 
       if (!created) {
         return null
       }
 
-      await this.authRepo.createPassword(created.id, passwordHash, trx)
-      await this.authRepo.createSession(created.id, session, trx)
+      await this.authRepo.createPassword({ userId: created.id, passwordHash, trx })
+      await this.authRepo.createSession({ userId: created.id, session, trx })
       return created
     })
 

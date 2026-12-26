@@ -7,52 +7,17 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+import awaitResult from './eslint-rules/await-result.js'
+import namedArguments from './eslint-rules/named-arguments.js'
+
 const prismaImportPattern = /(^|\/)(@ft\/prisma|@prisma|prisma|\.prisma\/client)(\/|$)/
 const prismaImportMessage = 'Use @ft/repo for database access.'
-
-const awaitResult = {
-  meta: {
-    type: 'problem',
-    schema: [],
-    messages: {
-      missingVariable: 'Store the awaited result in a separate variable or use return await.',
-    },
-  },
-  create(context) {
-    const services = context.sourceCode.parserServices
-    const checker = services.program.getTypeChecker()
-
-    return {
-      AwaitExpression(node) {
-        const parent = node.parent
-
-        if (
-          parent.type === 'VariableDeclarator' ||
-          parent.type === 'ReturnStatement' ||
-          (parent.type === 'AssignmentExpression' &&
-            parent.operator === '=' &&
-            parent.left.type === 'Identifier' &&
-            parent.parent.type === 'ExpressionStatement')
-        ) {
-          return
-        }
-
-        if (services.getTypeAtLocation(node) === checker.getVoidType()) {
-          return
-        }
-
-        context.report({ node, messageId: 'missingVariable' })
-      },
-    }
-  },
-}
 
 export default tseslint.config(
   { ignores: ['**/dist', '**/node_modules', 'prisma/generated'] },
   {
     files: ['**/*.{ts,tsx,mts,cts}'],
     extends: [tseslint.configs.base],
-    plugins: { local: { rules: { 'await-result': awaitResult } } },
     languageOptions: {
       parserOptions: {
         projectService: { allowDefaultProject: ['prisma/prisma.config.ts'] },
@@ -128,9 +93,11 @@ export default tseslint.config(
     extends: [tseslint.configs.base],
     plugins: {
       '@stylistic': stylistic,
+      local: { rules: { 'await-result': awaitResult, 'named-arguments': namedArguments } },
       'simple-import-sort': simpleImportSort,
     },
     rules: {
+      'local/named-arguments': 'error',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',

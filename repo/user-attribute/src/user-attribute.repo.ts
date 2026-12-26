@@ -7,7 +7,13 @@ import { USER_ATTRIBUTE_DEFAULTS, UserAttributeKey } from './user-attribute.cons
 
 export type UserAttributeResult = Omit<UserAttribute, 'updatedAt'> & { updatedAt: Date | null }
 
-function defaultAttribute(userId: number, key: UserAttributeKey): UserAttributeResult {
+function defaultAttribute({
+  userId,
+  key,
+}: {
+  userId: number
+  key: UserAttributeKey
+}): UserAttributeResult {
   return { userId, key, value: USER_ATTRIBUTE_DEFAULTS[key], updatedAt: null }
 }
 
@@ -15,33 +21,45 @@ function defaultAttribute(userId: number, key: UserAttributeKey): UserAttributeR
 export class UserAttributeRepo {
   constructor(private readonly prisma: PrismaLibService) {}
 
-  async findByKey(
-    userId: number,
-    key: UserAttributeKey,
-    trx: RepoTrx = this.prisma,
-  ): Promise<UserAttributeResult> {
+  async findByKey({
+    userId,
+    key,
+    trx = this.prisma,
+  }: {
+    userId: number
+    key: UserAttributeKey
+    trx?: RepoTrx
+  }): Promise<UserAttributeResult> {
     const attribute = await trx.userAttribute.findUnique({ where: { userId_key: { userId, key } } })
-    return attribute ?? defaultAttribute(userId, key)
+    return attribute ?? defaultAttribute({ userId, key })
   }
 
-  async findAllByUserId(
-    userId: number,
-    trx: RepoTrx = this.prisma,
-  ): Promise<UserAttributeResult[]> {
+  async findAllByUserId({
+    userId,
+    trx = this.prisma,
+  }: {
+    userId: number
+    trx?: RepoTrx
+  }): Promise<UserAttributeResult[]> {
     const attributes = await trx.userAttribute.findMany({ where: { userId } })
     const byKey = new Map(attributes.map((attribute) => [attribute.key, attribute]))
 
     return Object.values(UserAttributeKey).map(
-      (key) => byKey.get(key) ?? defaultAttribute(userId, key),
+      (key) => byKey.get(key) ?? defaultAttribute({ userId, key }),
     )
   }
 
-  async upsert(
-    userId: number,
-    key: UserAttributeKey,
-    value: boolean,
-    trx: RepoTrx = this.prisma,
-  ): Promise<UserAttribute> {
+  async upsert({
+    userId,
+    key,
+    value,
+    trx = this.prisma,
+  }: {
+    userId: number
+    key: UserAttributeKey
+    value: boolean
+    trx?: RepoTrx
+  }): Promise<UserAttribute> {
     return await trx.userAttribute.upsert({
       where: { userId_key: { userId, key } },
       create: { userId, key, value },

@@ -12,17 +12,17 @@ export class UserService {
   ) {}
 
   async findAttributes(userId: number) {
-    const attributes = await this.userAttributeRepo.findAllByUserId(userId)
+    const attributes = await this.userAttributeRepo.findAllByUserId({ userId })
     return userAttributeSchema.array().parse(attributes)
   }
 
   async findById(id: number) {
-    const user = await this.userRepo.findById(id)
+    const user = await this.userRepo.findById({ id })
     return userProfileSchema.nullable().parse(user)
   }
 
   async findByEmail(email: string) {
-    const user = await this.userRepo.findByEmail(email)
+    const user = await this.userRepo.findByEmail({ email })
     return userProfileSchema.nullable().parse(user)
   }
 }

@@ -15,11 +15,23 @@ export type UserListOptions = Pick<
 export class UserRepo {
   constructor(private readonly prisma: PrismaLibService) {}
 
-  async create(data: Prisma.UserCreateInput, trx: RepoTrx = this.prisma): Promise<User> {
+  async create({
+    data,
+    trx = this.prisma,
+  }: {
+    data: Prisma.UserCreateInput
+    trx?: RepoTrx
+  }): Promise<User> {
     return await trx.user.create({ data })
   }
 
-  async isEmailRegistered(email: string, trx: RepoTrx = this.prisma): Promise<boolean> {
+  async isEmailRegistered({
+    email,
+    trx = this.prisma,
+  }: {
+    email: string
+    trx?: RepoTrx
+  }): Promise<boolean> {
     // Existing profiles may have mixed-case email addresses and no password.
     const user = await trx.user.findFirst({
       where: { email: { equals: email.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' } },
@@ -28,35 +40,51 @@ export class UserRepo {
     return user !== null
   }
 
-  async createIfEmailAvailable(
-    data: Pick<User, 'email' | 'firstName'>,
-    trx: RepoTrx = this.prisma,
-  ): Promise<User | null> {
+  async createIfEmailAvailable({
+    data,
+    trx = this.prisma,
+  }: {
+    data: Pick<User, 'email' | 'firstName'>
+    trx?: RepoTrx
+  }): Promise<User | null> {
     const [user] = await trx.user.createManyAndReturn({ data, skipDuplicates: true })
     return user ?? null
   }
 
-  async findById(id: number, trx: RepoTrx = this.prisma): Promise<User | null> {
+  async findById({ id, trx = this.prisma }: { id: number; trx?: RepoTrx }): Promise<User | null> {
     return await trx.user.findUnique({ where: { id } })
   }
 
-  async findByEmail(email: string, trx: RepoTrx = this.prisma): Promise<User | null> {
+  async findByEmail({
+    email,
+    trx = this.prisma,
+  }: {
+    email: string
+    trx?: RepoTrx
+  }): Promise<User | null> {
     return await trx.user.findUnique({ where: { email } })
   }
 
-  async findMany(options: UserListOptions = {}, trx: RepoTrx = this.prisma): Promise<User[]> {
+  async findMany({
+    options = {},
+    trx = this.prisma,
+  }: { options?: UserListOptions; trx?: RepoTrx } = {}): Promise<User[]> {
     return await trx.user.findMany(options)
   }
 
-  async update(
-    id: number,
-    data: Prisma.UserUpdateInput,
-    trx: RepoTrx = this.prisma,
-  ): Promise<User> {
+  async update({
+    id,
+    data,
+    trx = this.prisma,
+  }: {
+    id: number
+    data: Prisma.UserUpdateInput
+    trx?: RepoTrx
+  }): Promise<User> {
     return await trx.user.update({ where: { id }, data })
   }
 
-  async delete(id: number, trx: RepoTrx = this.prisma): Promise<User> {
+  async delete({ id, trx = this.prisma }: { id: number; trx?: RepoTrx }): Promise<User> {
     return await trx.user.delete({ where: { id } })
   }
 }

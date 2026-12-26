@@ -27,11 +27,14 @@ export class SendTestEmailCli {
         })
         // const data = { recipient: to }
         // const [html, text] = await Promise.all([
-        //   lib.templater.renderTemplate('test.html', data),
-        //   lib.templater.renderTemplate('test.txt', data),
+        //   lib.templater.renderTemplate({ name: 'test.html', data }),
+        //   lib.templater.renderTemplate({ name: 'test.txt', data }),
         // ])
-        const data = { recipient: to, confirmationUrl: 'https://annaalekhina.ru?code=someconfimationcode' }
-        const html = await lib.templater.renderTemplate('confirm-email.html', data)
+        const data = {
+          recipient: to,
+          confirmationUrl: 'https://annaalekhina.ru?code=someconfimationcode',
+        }
+        const html = await lib.templater.renderTemplate({ name: 'confirm-email.html', data })
 
         const _awaitedDelivery = await mailer.sendMail({
           to,

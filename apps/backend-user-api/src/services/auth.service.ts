@@ -52,7 +52,7 @@ export class AuthService implements OnModuleInit {
     let passwordHash: string | null = null
 
     if (user) {
-      passwordHash = await this.authRepo.findPasswordHash(user.id)
+      passwordHash = await this.authRepo.findPasswordHash({ userId: user.id })
     }
 
     const valid = await verify(passwordHash ?? this.dummyPasswordHash, password)
@@ -64,8 +64,8 @@ export class AuthService implements OnModuleInit {
     const { token, session } = this.generateSession()
 
     await this.transaction.run(async (trx) => {
-      await this.authRepo.deleteExpiredSessions(user.id, trx)
-      await this.authRepo.createSession(user.id, session, trx)
+      await this.authRepo.deleteExpiredSessions({ userId: user.id, trx })
+      await this.authRepo.createSession({ userId: user.id, session, trx })
     })
 
     return {
@@ -76,7 +76,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async authenticate(token: string): Promise<AuthSession | null> {
-    const session = await this.authRepo.findActiveSession(hashToken(token))
+    const session = await this.authRepo.findActiveSession({ tokenHash: hashToken(token) })
 
     if (!session) {
       return null
@@ -87,6 +87,6 @@ export class AuthService implements OnModuleInit {
   }
 
   async logout(tokenHash: string) {
-    return await this.authRepo.deleteSession(tokenHash)
+    return await this.authRepo.deleteSession({ tokenHash })
   }
 }

@@ -26,7 +26,15 @@ const foodDictionary = [...foodItems, ...foodDishes]
     return true
   })
 
-function findSuggestions(text: string, caret: number, maxLength: number): Suggestions | null {
+function findSuggestions({
+  text,
+  caret,
+  maxLength,
+}: {
+  text: string
+  caret: number
+  maxLength: number
+}): Suggestions | null {
   const fragment =
     text
       .slice(0, caret)
@@ -77,7 +85,9 @@ export function DiaryFoodField() {
   function updateSuggestions(field: HTMLTextAreaElement) {
     const { value, selectionStart, selectionEnd, maxLength } = field
     setSuggestions(
-      selectionStart === selectionEnd ? findSuggestions(value, selectionStart, maxLength) : null,
+      selectionStart === selectionEnd
+        ? findSuggestions({ text: value, caret: selectionStart, maxLength })
+        : null,
     )
   }
 
