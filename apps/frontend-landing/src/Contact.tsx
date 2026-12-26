@@ -206,7 +206,7 @@ export function BookingDialog({ dialogRef, topic }: BookingDialogProps) {
 
   return (
     <dialog
-      className="booking-dialog"
+      className="site-dialog booking-dialog"
       id="booking-modal"
       ref={dialogRef}
       aria-labelledby="booking-title"
@@ -225,7 +225,7 @@ export function BookingDialog({ dialogRef, topic }: BookingDialogProps) {
             <p id="booking-description">{description}</p>
           </div>
           <form method="dialog">
-            <button className="booking-dialog__close" type="submit" aria-label="Закрыть окно">
+            <button className="site-dialog__close" type="submit" aria-label="Закрыть окно">
               <span aria-hidden="true">×</span>
             </button>
           </form>

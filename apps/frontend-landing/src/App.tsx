@@ -3,26 +3,56 @@ import './App.css'
 import { useRef, useState } from 'react'
 
 import { About } from './About'
+import { AuthDialog } from './AuthDialog'
 import { BookingDialog, type BookingTopic, ContactSection, SiteFooter } from './Contact'
 import { consultationDurationMinutes, navigation, services } from './content'
 import { SystemSection, WorkSection } from './Method'
 import { ReviewsSection } from './Reviews'
 
-function Header({ onBook }: { onBook: () => void }) {
+type HeaderProps = { onBook: () => void; onLogin: () => void }
+
+function Header({ onBook, onLogin }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
-  const bookingButton = (
-    <button
-      className="button button--inverted"
-      type="button"
-      aria-haspopup="dialog"
-      onClick={() => {
-        setMenuOpen(false)
-        onBook()
-      }}
-    >
-      Записаться
-    </button>
+  const headerActions = (
+    <>
+      <button
+        type="button"
+        className="button account-button"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setMenuOpen(false)
+          onLogin()
+        }}
+        aria-label="Личный кабинет"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21a8 7 0 0 1 16 0" />
+        </svg>
+        <span>Личный кабинет</span>
+      </button>
+      <button
+        className="button button--inverted"
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setMenuOpen(false)
+          onBook()
+        }}
+      >
+        Записаться
+      </button>
+    </>
   )
 
   return (
@@ -40,7 +70,7 @@ function Header({ onBook }: { onBook: () => void }) {
           Анна Алехина
         </a>
         <div className="site-header__mobile">
-          {bookingButton}
+          {headerActions}
           <button
             className="menu-toggle"
             type="button"
@@ -69,7 +99,7 @@ function Header({ onBook }: { onBook: () => void }) {
             ))}
           </ul>
         </nav>
-        <div className="site-header__desktop">{bookingButton}</div>
+        <div className="site-header__desktop">{headerActions}</div>
       </div>
     </header>
   )
@@ -190,6 +220,7 @@ function Formats({ onBook }: { onBook: () => void }) {
 }
 
 function App() {
+  const [authOpen, setAuthOpen] = useState(false)
   const bookingDialog = useRef<HTMLDialogElement>(null)
   const [bookingTopic, setBookingTopic] = useState<BookingTopic>('consultation')
 
@@ -207,7 +238,7 @@ function App() {
       <a className="skip-link" href="#main">
         К содержанию
       </a>
-      <Header onBook={openBooking} />
+      <Header onBook={openBooking} onLogin={() => setAuthOpen(true)} />
       <main id="main" tabIndex={-1}>
         <Hero onBook={openBooking} />
         <div id="services" />
@@ -221,6 +252,7 @@ function App() {
         <ReviewsSection />
       </main>
       <SiteFooter />
+      {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} />}
       <BookingDialog dialogRef={bookingDialog} topic={bookingTopic} />
     </div>
   )
