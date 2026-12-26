@@ -8,9 +8,13 @@ pnpm cli --help
 
 ## Отправка тестового письма
 
-Укажите в корневом `.env` значения `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`,
+Укажите в корневом `.env` значения `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_DOMAIN`,
 `SMTP_USER` и `SMTP_PASSWORD`. Пример есть в [корневом .env.example](../../.env.example).
 Переменные, уже заданные в окружении процесса, имеют приоритет.
+
+Для адреса `noreply@annaalekhina.online` задайте `SMTP_FROM='noreply'` и
+`SMTP_DOMAIN='annaalekhina.online'`. При вызове `sendMail` можно передать
+`from: 'support'`, чтобы отправить письмо с адреса `support@annaalekhina.online`.
 
 Из корня проекта выполните команду с адресом одного получателя:
 

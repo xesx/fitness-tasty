@@ -1,6 +1,7 @@
 import { createTransport } from 'nodemailer'
 
 export type Mail = {
+  from?: string
   to: string | string[]
   subject: string
 } & ({ text: string; html?: string } | { text?: string; html: string })
@@ -22,7 +23,13 @@ export function createMailer(env: NodeJS.ProcessEnv = process.env) {
     throw new Error('Invalid SMTP_PORT')
   }
 
-  const from = required('SMTP_FROM')
+  const defaultFrom = required('SMTP_FROM')
+  const domain = required('SMTP_DOMAIN')
+
+  if (!/^[a-z0-9.-]+$/i.test(domain)) {
+    throw new Error('Invalid SMTP_DOMAIN')
+  }
+
   const transport = createTransport({
     host: required('SMTP_HOST'),
     port,
@@ -37,8 +44,12 @@ export function createMailer(env: NodeJS.ProcessEnv = process.env) {
   })
 
   return {
-    sendMail({ to, subject, text, html }: Mail) {
-      return transport.sendMail({ from, to, subject, text, html })
+    sendMail({ from = defaultFrom, to, subject, text, html }: Mail) {
+      if (!/^[^\s@,;<>":()\\[\]]+$/.test(from)) {
+        throw new Error('Expected an email username without @ in from')
+      }
+
+      return transport.sendMail({ from: `${from}@${domain}`, to, subject, text, html })
     },
   }
 }
