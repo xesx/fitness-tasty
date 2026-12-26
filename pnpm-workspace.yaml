@@ -1,6 +1,7 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'lib/*'
   - 'repo'
 allowBuilds:
   '@prisma/engines': true

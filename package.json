@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
+    "cli": "pnpm --filter @ft/backend-cli run cli",
     "dev:landing": "pnpm --filter @ft/frontend-landing dev",
     "dev:admin": "pnpm --filter @ft/frontend-admin dev",
     "dev:user-api": "pnpm --filter @ft/backend-user-api dev",

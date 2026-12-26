@@ -14,7 +14,7 @@ fitness-tasty/
 │   ├── backend-user-api/   NestJS — API пользовательского приложения
 │   ├── backend-admin-api/  NestJS — API администратора (заготовка)
 │   ├── backend-bot/        Telegram-бот(ы) (заготовка)
-│   ├── backend-cli/        внутренние CLI-утилиты (заготовка)
+│   ├── backend-cli/        внутренние CLI-утилиты
 │   └── backend-cron/       плановые/фоновые задачи (заготовка)
 ├── packages/
 │   ├── ui/                 общая React UI-библиотека для frontend-* (заготовка)
@@ -66,6 +66,7 @@ pnpm-пакет со своим `package.json`, зависимостями и с
 pnpm install        # установить зависимости всех пакетов
 pnpm dev:landing    # запустить apps/frontend-landing в dev-режиме
 pnpm dev:user-api   # запустить apps/backend-user-api в dev-режиме
+pnpm cli --help     # список команд backend-cli
 pnpm build          # собрать все пакеты
 pnpm lint           # проверить весь монорепозиторий ESLint'ом
 pnpm format         # отформатировать код Prettier'ом
