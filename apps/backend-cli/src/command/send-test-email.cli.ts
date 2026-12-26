@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { Command, InvalidArgumentError } from 'commander'
 
-import { createMailer } from '@ft/mailer'
+import lib from '@ft/lib'
 
 @Injectable()
 export class SendTestEmailCli {
@@ -17,10 +17,25 @@ export class SendTestEmailCli {
         return email
       })
       .action(async (to: string) => {
-        await createMailer().sendMail({
+        const mailer = lib.mailer.createMailer({
+          host: lib.env.required('SMTP_HOST'),
+          port: Number(lib.env.required('SMTP_PORT')),
+          user: lib.env.required('SMTP_USER'),
+          password: lib.env.required('SMTP_PASSWORD'),
+          from: lib.env.required('SMTP_FROM'),
+          domain: lib.env.required('SMTP_DOMAIN'),
+        })
+        const data = { recipient: to }
+        const [html, text] = await Promise.all([
+          lib.templater.renderTemplate('test.html', data),
+          lib.templater.renderTemplate('test.txt', data),
+        ])
+
+        await mailer.sendMail({
           to,
           subject: 'Anna Alekhina — тестовое письмо',
-          text: 'Если вы получили это письмо, отправка через SMTP работает.',
+          html,
+          text,
         })
         console.log(`SMTP-сервер принял письмо для ${to}`)
       })

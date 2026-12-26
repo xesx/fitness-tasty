@@ -21,7 +21,9 @@ fitness-tasty/
 │   ├── api-client/         типизированный клиент backend-api для всех потребителей (заготовка)
 │   ├── prisma/             общий клиент PostgreSQL
 │   └── types/               общие типы/DTO между backend-api и его клиентами (заготовка)
+├── lib/                   @ft/lib — отправка писем и рендеринг шаблонов
 ├── repo/                  общие репозитории для backend-приложений
+├── template/              Liquid-шаблоны писем
 ├── pnpm-workspace.yaml
 ├── eslint.config.js  общий конфиг ESLint для приложений и пакетов
 ├── .prettierrc.json  общий конфиг Prettier
@@ -89,7 +91,7 @@ pnpm prisma:migrate:deploy            # применить существующ�
 
 ## Добавление нового приложения или пакета
 
-`pnpm-workspace.yaml` включает `apps/*`, `packages/*` и `repo`. Новые приложения и пакеты
+`pnpm-workspace.yaml` включает `apps/*`, `packages/*`, `lib` и `repo`. Новые приложения и пакеты
 автоматически станут частью монорепы при создании директории с `package.json`
 внутри `apps/` или `packages/`.
 

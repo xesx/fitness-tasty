@@ -1,0 +1,24 @@
+import { findPackageJSON } from 'node:module'
+import { dirname, resolve } from 'node:path'
+
+import { Liquid } from 'liquidjs'
+
+const manifest = findPackageJSON(import.meta.url)
+
+if (!manifest) {
+  throw new Error('Cannot locate @ft/lib package.json')
+}
+
+const options = {
+  root: resolve(dirname(manifest), '../template'),
+  strictVariables: true,
+  relativeReference: false,
+}
+const plain = new Liquid(options)
+const html = new Liquid({ ...options, outputEscape: 'escape' })
+
+export function renderTemplate(name: string, data: Record<string, unknown> = {}): Promise<string> {
+  const engine = name.endsWith('.html') ? html : plain
+
+  return engine.renderFile(`${name}.liquid`, data)
+}
