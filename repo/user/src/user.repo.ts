@@ -6,7 +6,10 @@ import type { RepoTrx } from '@ft/repo'
 
 type Client = Pick<RepoTrx, 'user'>
 
-export type UserProfile = Pick<User, 'id' | 'username' | 'email' | 'firstName'>
+export type UserProfile = Pick<
+  User,
+  'id' | 'username' | 'email' | 'firstName' | 'gender' | 'lastName' | 'middleName' | 'phone'
+> & { birthDate: string | null }
 
 type UserData = Partial<
   Pick<
@@ -15,6 +18,7 @@ type UserData = Partial<
     | 'firstName'
     | 'lastName'
     | 'middleName'
+    | 'gender'
     | 'photo'
     | 'phone'
     | 'telegramId'
@@ -37,6 +41,7 @@ export class UserRepo {
     firstName,
     lastName,
     middleName,
+    gender,
     photo,
     phone,
     telegramId,
@@ -51,6 +56,7 @@ export class UserRepo {
         firstName,
         lastName,
         middleName,
+        gender,
         photo,
         phone,
         telegramId,
@@ -89,6 +95,7 @@ export class UserRepo {
     firstName,
     lastName,
     middleName,
+    gender,
     photo,
     phone,
     telegramId,
@@ -98,7 +105,18 @@ export class UserRepo {
   }: UpdateParams): Promise<User> {
     return await trx.user.update({
       where: { id },
-      data: { email, firstName, lastName, middleName, photo, phone, telegramId, maxId, birthDate },
+      data: {
+        email,
+        firstName,
+        lastName,
+        middleName,
+        gender,
+        photo,
+        phone,
+        telegramId,
+        maxId,
+        birthDate,
+      },
     })
   }
 }

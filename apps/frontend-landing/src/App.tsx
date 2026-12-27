@@ -1,6 +1,6 @@
 import './App.css'
 
-import { useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { About } from './About'
 import { AuthDialog } from './AuthDialog'
@@ -10,30 +10,112 @@ import { SystemSection, WorkSection } from './Method'
 import { ReviewsSection } from './Reviews'
 import { useAuthSession } from './useAuthSession'
 
-type HeaderProps = { onBook: () => void; onLogin: () => void; firstName?: string }
+type AccountMenuProps = { firstName: string; onOpen: () => void }
 
-function Header({ onBook, onLogin, firstName }: HeaderProps) {
+function AccountMenu({ firstName, onOpen }: AccountMenuProps) {
+  const [open, setOpen] = useState(false)
+  const container = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const listId = useId()
+
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+
+    function closeOutside(event: Event) {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        trigger.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    document.addEventListener('keydown', handleEscape)
+
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [open])
+
+  return (
+    <div className="account-menu" ref={container}>
+      <button
+        type="button"
+        className="button account-button account-button--signed-in"
+        ref={trigger}
+        aria-label={`Меню пользователя: ${firstName}`}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => {
+          onOpen()
+          setOpen(!open)
+        }}
+      >
+        <span className="account-button__avatar" aria-hidden="true">
+          {Array.from(firstName)[0].toUpperCase()}
+        </span>
+        <span className="account-button__label">{firstName}</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="m3 6 5 5 5-5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+      <ul className="account-menu__list" id={listId} hidden={!open}>
+        <li>
+          <a href={`${import.meta.env.BASE_URL}profile/`} onClick={() => setOpen(false)}>
+            Профайл
+          </a>
+        </li>
+        <li>
+          <a href={`${import.meta.env.BASE_URL}diary/`} onClick={() => setOpen(false)}>
+            Дневник
+          </a>
+        </li>
+        <li>
+          <button type="button" disabled>
+            Прогресс
+          </button>
+        </li>
+      </ul>
+    </div>
+  )
+}
+
+type HeaderProps = { onBook: () => void; onAccount: () => void; firstName?: string }
+
+function Header({ onBook, onAccount, firstName }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const headerActions = (
     <>
-      <button
-        type="button"
-        className={
-          firstName ? 'button account-button account-button--signed-in' : 'button account-button'
-        }
-        aria-haspopup="dialog"
-        onClick={() => {
-          setMenuOpen(false)
-          onLogin()
-        }}
-        aria-label={firstName ? `Личный кабинет, выполнен вход: ${firstName}` : 'Личный кабинет'}
-      >
-        {firstName ? (
-          <span className="account-button__avatar" aria-hidden="true">
-            {Array.from(firstName)[0].toUpperCase()}
-          </span>
-        ) : (
+      {firstName ? (
+        <AccountMenu firstName={firstName} onOpen={() => setMenuOpen(false)} />
+      ) : (
+        <button
+          type="button"
+          className="button account-button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setMenuOpen(false)
+            onAccount()
+          }}
+          aria-label="Личный кабинет"
+        >
           <svg
             width="18"
             height="18"
@@ -47,9 +129,9 @@ function Header({ onBook, onLogin, firstName }: HeaderProps) {
             <circle cx="12" cy="8" r="4" />
             <path d="M4 21a8 7 0 0 1 16 0" />
           </svg>
-        )}
-        <span className="account-button__label">{firstName || 'Личный кабинет'}</span>
-      </button>
+          <span className="account-button__label">Личный кабинет</span>
+        </button>
+      )}
       <button
         className="button button--inverted"
         type="button"
@@ -251,7 +333,7 @@ function App() {
       <Header
         firstName={session.user?.firstName}
         onBook={openBooking}
-        onLogin={() => setAuthOpen(true)}
+        onAccount={() => setAuthOpen(true)}
       />
       <main id="main" tabIndex={-1}>
         <Hero onBook={openBooking} />

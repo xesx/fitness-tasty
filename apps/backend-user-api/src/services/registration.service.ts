@@ -3,7 +3,6 @@ import { ConflictException, Injectable } from '@nestjs/common'
 import { AuthRepo, RepoTransaction, UserAttributeKey, UserAttributeRepo, UserRepo } from '@ft/repo'
 
 import type { RegistrationDto } from '../schemas'
-import { userProfileSchema } from '../schemas'
 import { AuthService } from './auth.service'
 import { EmailConfirmationService } from './email-confirmation.service'
 
@@ -23,6 +22,7 @@ export class RegistrationService {
     email,
     password,
     firstName,
+    gender,
     phone,
     agreeToProcPersonalData,
     agreeToReceivePromo,
@@ -36,26 +36,29 @@ export class RegistrationService {
     const passwordHash = await this.auth.hashPassword(password)
     const { token, tokenHash, expiresAt } = this.auth.generateSession()
 
-    let user
+    let userId
 
     try {
-      user = await this.transaction.run(async (trx) => {
-        const created = await this.userRepo.create({
+      userId = await this.transaction.run(async (trx) => {
+        const newUser = await this.userRepo.create({
           username,
           firstName,
+          gender,
           phone: phone || null,
           trx,
         })
 
+        const userId = newUser.id
+
         await this.userAttributeRepo.upsert({
-          userId: created.id,
+          userId,
           key: UserAttributeKey.not_comfirmed_email,
           value: email,
           trx,
         })
 
         await this.userAttributeRepo.upsert({
-          userId: created.id,
+          userId,
           key: UserAttributeKey.agree_to_proc_personal_data,
           value: agreeToProcPersonalData,
           trx,
@@ -63,16 +66,17 @@ export class RegistrationService {
 
         if (agreeToReceivePromo !== undefined) {
           await this.userAttributeRepo.upsert({
-            userId: created.id,
+            userId,
             key: UserAttributeKey.agree_to_receive_promo,
             value: agreeToReceivePromo,
             trx,
           })
         }
 
-        await this.authRepo.createPassword({ userId: created.id, passwordHash, trx })
-        await this.authRepo.createSession({ userId: created.id, tokenHash, expiresAt, trx })
-        return created
+        await this.authRepo.createPassword({ userId, passwordHash, trx })
+        await this.authRepo.createSession({ userId, tokenHash, expiresAt, trx })
+
+        return userId
       })
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'P2002') {
@@ -82,7 +86,7 @@ export class RegistrationService {
       throw error
     }
 
-    const confirmationSent = await this.confirmation.send(user.id)
-    return { user: userProfileSchema.parse(user), token, expiresAt, confirmationSent }
+    const confirmationSent = await this.confirmation.send(userId)
+    return { id: userId, token, expiresAt, confirmationSent }
   }
 }

@@ -14,10 +14,13 @@ const sessionSchema = z.object({
   user: userProfileSchema,
   token: z.string(),
   expiresAt: z.iso.datetime(),
-  confirmationSent: z
-    .boolean()
-    .optional()
-    .meta({ description: 'Результат отправки письма при регистрации' }),
+})
+
+export const registrationResponseSchema = z.object({
+  id: userProfileSchema.shape.id,
+  token: sessionSchema.shape.token,
+  expiresAt: sessionSchema.shape.expiresAt,
+  confirmationSent: z.boolean().meta({ description: 'Результат отправки письма при регистрации' }),
 })
 
 function openApiSchema({ schema, io }: { schema: z.ZodType; io: 'input' | 'output' }) {

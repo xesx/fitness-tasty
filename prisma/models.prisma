@@ -13,19 +13,20 @@ model Admin {
 }
 
 model User {
-  id         Int       @id @default(autoincrement())
-  username   String    @unique
-  email      String?   @unique
-  firstName  String    @map("first_name")
-  lastName   String?   @map("last_name")
-  middleName String?   @map("middle_name")
+  id         Int             @id @default(autoincrement())
+  username   String          @unique
+  email      String?         @unique
+  firstName  String          @map("first_name")
+  lastName   String?         @map("last_name")
+  middleName String?         @map("middle_name")
+  gender     EnumUserGender?
   photo      String?
   phone      String?
-  telegramId String?   @map("telegram_id")
-  maxId      String?   @map("max_id")
-  birthDate  DateTime? @map("birth_date") @db.Date
-  createdAt  DateTime  @default(now()) @map("created_at")
-  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at")
+  telegramId String?         @map("telegram_id")
+  maxId      String?         @map("max_id")
+  birthDate  DateTime?       @map("birth_date") @db.Date
+  createdAt  DateTime        @default(now()) @map("created_at")
+  updatedAt  DateTime        @default(now()) @updatedAt @map("updated_at")
 
   attributes    UserAttribute[]
   indicators    UserIndicator[]

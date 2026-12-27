@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 
 import { USER_ATTRIBUTE_DEFAULTS, UserAttributeKey, UserAttributeRepo, UserRepo } from '@ft/repo'
 
-import { userAttributeSchema, userProfileSchema } from '../schemas'
+import { type UpdateProfileDto, userAttributeSchema, userProfileSchema } from '../schemas'
 
 @Injectable()
 export class UserService {
@@ -10,6 +10,27 @@ export class UserService {
     private readonly userRepo: UserRepo,
     private readonly userAttributeRepo: UserAttributeRepo,
   ) {}
+
+  async updateProfile({
+    id,
+    firstName,
+    lastName,
+    middleName,
+    gender,
+    birthDate,
+    phone,
+  }: UpdateProfileDto & { id: number }) {
+    const user = await this.userRepo.update({
+      id,
+      firstName,
+      lastName,
+      middleName,
+      gender,
+      birthDate: typeof birthDate === 'string' ? new Date(birthDate) : birthDate,
+      phone,
+    })
+    return userProfileSchema.parse(user)
+  }
 
   async findAttributes(userId: number) {
     const attributes = await this.userAttributeRepo.findAllByUserId({ userId })

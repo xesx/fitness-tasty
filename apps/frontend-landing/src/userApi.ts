@@ -4,7 +4,17 @@ const apiUrl = (
 ).replace(/\/$/, '')
 const sessionKey = 'ft.user.token'
 
-export type User = { id: number; username: string; firstName: string; email: string | null }
+export type User = {
+  id: number
+  username: string
+  firstName: string
+  lastName: string | null
+  middleName: string | null
+  birthDate: string | null
+  phone: string | null
+  email: string | null
+  gender: 'male' | 'female' | null
+}
 export type Session = { user: User; token: string; expiresAt: string; confirmationSent?: boolean }
 
 type RequestOptions = { path: string; body?: object; token?: string; signal?: AbortSignal }
@@ -77,6 +87,7 @@ export async function authenticate(data: FormData) {
         email: String(data.get('email')).trim(),
         password,
         firstName: String(data.get('firstName')).trim(),
+        gender: data.get('gender') || null,
         phone: String(data.get('phone')).trim(),
         agreeToProcPersonalData: data.has('agreeToProcPersonalData'),
         agreeToReceivePromo: data.has('agreeToReceivePromo'),
@@ -84,17 +95,23 @@ export async function authenticate(data: FormData) {
     : { ...identifier, password, rememberMe: data.has('rememberMe') }
 
   const response = await post({ path: registering ? '/registration' : '/auth/login', body })
-  const session: Session = await response.json()
+  const session: Session | (Omit<Session, 'user'> & { id: number }) = await response.json()
 
-  if (!session.token || !session.user?.id || !(Date.parse(session.expiresAt) > Date.now())) {
+  if (!session.token || !(Date.parse(session.expiresAt) > Date.now())) {
     throw new Error('Invalid session')
   }
 
+  const user = 'user' in session ? session.user : await getProfile({ token: session.token })
+
+  if (!user?.id) {
+    throw new Error('Invalid profile')
+  }
+
   localStorage.setItem(sessionKey, session.token)
-  return session
+  return { ...session, user }
 }
 
-type ProfileRequest = { token: string; signal: AbortSignal }
+type ProfileRequest = { token: string; signal?: AbortSignal }
 
 export async function getProfile({ token, signal }: ProfileRequest): Promise<User> {
   const response = await post({ path: '/user/me', token, signal })
@@ -107,6 +124,18 @@ export async function getProfile({ token, signal }: ProfileRequest): Promise<Use
   return profile
 }
 
+export type ProfileFields = Pick<
+  User,
+  'firstName' | 'lastName' | 'middleName' | 'gender' | 'phone' | 'birthDate'
+>
+
+type UpdateProfileParams = { token: string; changes: Partial<ProfileFields> }
+
+export async function updateProfile({ token, changes }: UpdateProfileParams): Promise<User> {
+  const response = await post({ path: '/user/update', body: changes, token })
+  return await response.json()
+}
+
 export async function logout(token: string) {
   return await post({ path: '/auth/logout', token })
 }
@@ -117,8 +146,25 @@ export async function confirmEmail(token: string) {
   return result.confirmed
 }
 
+export async function getPendingEmail({ token, signal }: ProfileRequest): Promise<string | null> {
+  const response = await post({ path: '/user/attributes', token, signal })
+  const attributes: { key: string; value: string | boolean | null }[] = await response.json()
+  const pending = attributes.find(({ key }) => key === 'not_comfirmed_email')
+  return typeof pending?.value === 'string' ? pending.value : null
+}
+
 export async function resendConfirmation(token: string) {
   const response = await post({ path: '/registration/resend-email', token })
   const result: { sent: boolean } = await response.json()
   return result.sent
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  await post({ path: '/auth/forgot-password', body: { email } })
+}
+
+type ResetPasswordParams = { token: string; password: string }
+
+export async function resetPassword({ token, password }: ResetPasswordParams): Promise<void> {
+  await post({ path: '/auth/reset-password', body: { token, password } })
 }

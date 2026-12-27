@@ -68,6 +68,13 @@ export class AuthService implements OnModuleInit {
     const { token, tokenHash, expiresAt } = this.generateSession(rememberMe)
 
     await this.transaction.run(async (trx) => {
+      // Смена пароля могла начаться, пока проверялся старый пароль.
+      const currentHash = await this.authRepo.lockPassword({ userId: user.id, trx })
+
+      if (currentHash !== passwordHash) {
+        throw new UnauthorizedException('Invalid login or password')
+      }
+
       await this.authRepo.deleteSessions({ userId: user.id, expiresAtLte: new Date(), trx })
       await this.authRepo.createSession({ userId: user.id, tokenHash, expiresAt, trx })
     })

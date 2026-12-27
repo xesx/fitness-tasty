@@ -3,7 +3,13 @@ import './AuthDialog.css'
 import { type FormEvent, useLayoutEffect, useRef, useState } from 'react'
 
 import type { useAuthSession } from './useAuthSession'
-import { authenticate, authError, resendConfirmation, type Session } from './userApi'
+import {
+  authenticate,
+  authError,
+  requestPasswordReset,
+  resendConfirmation,
+  type Session,
+} from './userApi'
 
 const home = import.meta.env.BASE_URL
 const minPasswordLength = 6
@@ -22,7 +28,7 @@ const forms = {
   },
   recovery: {
     title: 'Забыли пароль?',
-    description: 'Укажите электронную почту, с которой вы зарегистрировались.',
+    description: 'Введите подтверждённый адрес электронной почты вашего аккаунта.',
     submit: 'Отправить ссылку',
   },
 }
@@ -69,6 +75,7 @@ export function AuthDialog({ onClose, session }: AuthDialogProps) {
               <p>{user.firstName}</p>
               <p>Логин: {user.username}</p>
               {user.email && <p>{user.email}</p>}
+              {user.gender && <p>Пол: {user.gender === 'male' ? 'Мужской' : 'Женский'}</p>}
             </div>
           )}
           {user && user.email === null && <PendingEmail token={token} delivery={delivery} />}
@@ -102,7 +109,7 @@ export function AuthDialog({ onClose, session }: AuthDialogProps) {
   )
 }
 
-function PendingEmail({ token, delivery }: { token: string; delivery?: boolean }) {
+export function PendingEmail({ token, delivery }: { token: string; delivery?: boolean }) {
   const [sent, setSent] = useState(delivery)
   const [sending, setSending] = useState(false)
 
@@ -124,7 +131,9 @@ function PendingEmail({ token, delivery }: { token: string; delivery?: boolean }
       <p role="status">
         {sent === false
           ? 'Не удалось отправить письмо. Попробуйте ещё раз позже.'
-          : 'Подтвердите почту по ссылке из письма. Ссылка действует 24 часа.'}
+          : sent
+            ? 'Письмо отправлено. Ссылка действует 24 часа.'
+            : 'Подтвердите почту по ссылке из письма. Ссылка действует 24 часа.'}
       </p>
       <button className="text-link" type="button" disabled={sending} onClick={resend}>
         {sending ? 'Отправляем…' : 'Отправить письмо повторно'}
@@ -168,11 +177,6 @@ function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (mode === 'recovery') {
-      setMessage('На вашу почту отправлена ссылка для сброса пароля.')
-      return
-    }
-
     if (pending) {
       return
     }
@@ -181,7 +185,17 @@ function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {
     setPending(true)
 
     try {
-      const session = await authenticate(new FormData(event.currentTarget))
+      const data = new FormData(event.currentTarget)
+
+      if (mode === 'recovery') {
+        await requestPasswordReset(String(data.get('email')).trim())
+        setMessage(
+          'Если адрес подтверждён, на него придёт письмо со ссылкой. Она действует 30 минут.',
+        )
+        return
+      }
+
+      const session = await authenticate(data)
       onSuccess(session)
     } catch (error) {
       setMessage(authError(error))
@@ -213,6 +227,16 @@ function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {
               maxLength={100}
               pattern=".*\S.*"
             />
+          </label>
+        )}
+        {registering && (
+          <label>
+            Пол
+            <select name="gender" defaultValue="">
+              <option value="">Не указывать</option>
+              <option value="female">Женский</option>
+              <option value="male">Мужской</option>
+            </select>
           </label>
         )}
         {mode !== 'recovery' && (

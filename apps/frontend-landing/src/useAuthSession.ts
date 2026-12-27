@@ -41,9 +41,8 @@ export function useAuthSession() {
           return
         }
 
-        setUser(null)
-
         if (error instanceof Response && error.status === 401) {
+          setUser(null)
           clearSession(savedToken)
           setToken(null)
           return
@@ -57,11 +56,19 @@ export function useAuthSession() {
       void restoreSession()
     }
 
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) {
+        void restoreSession()
+      }
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
     window.addEventListener('focus', restoreSession)
     window.addEventListener('storage', restoreSession)
 
     return () => {
       controller?.abort()
+      window.removeEventListener('pageshow', handlePageShow)
       window.removeEventListener('focus', restoreSession)
       window.removeEventListener('storage', restoreSession)
     }
@@ -108,5 +115,5 @@ export function useAuthSession() {
     setError('')
   }
 
-  return { token, user, error, pending, signIn, handleLogout }
+  return { token, user, error, pending, signIn, signOut, handleLogout }
 }

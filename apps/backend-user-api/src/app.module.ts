@@ -20,6 +20,7 @@ import {
   AuthService,
   EmailConfirmationService,
   MailerService,
+  PasswordResetService,
   RegistrationService,
   UserService,
 } from './services'
@@ -38,6 +39,7 @@ import {
     AuthService,
     EmailConfirmationService,
     MailerService,
+    PasswordResetService,
     RegistrationService,
     UserService,
     SessionGuard,

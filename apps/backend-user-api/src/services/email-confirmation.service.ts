@@ -1,18 +1,12 @@
-import { createHash, randomBytes } from 'node:crypto'
-
 import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common'
 
-import lib from '@ft/lib'
 import * as repo from '@ft/repo'
 
+import { createConfirmationLink, hashConfirmation } from './confirmation-link'
 import { MailerService } from './mailer.service'
 
 const pendingKey = repo.UserAttributeKey.not_comfirmed_email
 const lifetimeMs = 24 * 60 * 60 * 1000
-
-function hashConfirmation(token: string) {
-  return createHash('sha256').update(token).digest('hex')
-}
 
 @Injectable()
 export class EmailConfirmationService {
@@ -45,28 +39,13 @@ export class EmailConfirmationService {
     }
 
     const email = pending.value
-    const token = randomBytes(32).toString('base64url')
+    const { url, tokenHash } = createConfirmationLink('/confirm-email/')
     const expiresAt = new Date(Date.now() + lifetimeMs)
-
-    const origin =
-      process.env.USER_API_LANDING_ORIGIN || lib.env.required('VITE_LANDING_SITE_ORIGIN')
-
-    // Node читает .env буквально, а Vite подставляет домен в общий адрес сайта.
-    const base = origin.replace('${VITE_LANDING_SITE_HOST}', () =>
-      lib.env.required('VITE_LANDING_SITE_HOST'),
-    )
-    const link = new URL('/confirm-email/', base)
-
-    if (!['http:', 'https:'].includes(link.protocol) || !link.hostname) {
-      throw new Error('Invalid landing origin')
-    }
-
-    link.hash = token
 
     await this.confirmations.upsert({
       type: repo.UserConfirmationType.email,
       userId,
-      tokenHash: hashConfirmation(token),
+      tokenHash,
       expiresAt,
     })
 
@@ -74,7 +53,7 @@ export class EmailConfirmationService {
       to: email,
       subject: 'Anna Alekhina — подтверждение почты',
       template: 'confirm-email',
-      data: { recipient: email, confirmationUrl: link.href },
+      data: { recipient: email, confirmationUrl: url },
     })
     return true
   }

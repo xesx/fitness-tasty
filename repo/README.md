@@ -11,7 +11,7 @@
 ```ts
 import type { RepoTrx } from '@ft/repo'
 
-type Client = Pick<RepoTrx, 'userPassword' | 'userAuthSession'>
+type Client = Pick<RepoTrx, 'userPassword' | 'userAuthSession' | '$queryRaw'>
 ```
 
 Используй этот тип для внедрённого клиента и параметра `trx`. TypeScript проверяет прямые
@@ -30,11 +30,11 @@ pnpm --filter @ft/repo... build
 
 Работает только с таблицей `users`.
 
-- `create({ username, firstName, phone })` — создание пользователя.
+- `create({ username, firstName, gender, phone })` — создание пользователя.
 - `findById({ id })` — поиск по идентификатору.
 - `findByUsername({ username })` — поиск по логину в нижнем регистре.
 - `findByEmail({ email })` — точный поиск по адресу. Передай `ignoreCase: true` для поиска без учёта регистра.
-- `update({ id, email })` — изменение пользователя.
+- `update({ id, email, gender })` — изменение пользователя.
 
 Пример подключения в NestJS-приложении:
 
@@ -83,13 +83,17 @@ export class AppModule {}
 - `findPasswordHash({ userId })` — поиск хеша пароля.
 - `createSession({ userId, tokenHash, expiresAt })` — создание сессии.
 - `findSessionByTokenHash({ tokenHash })` — поиск сессии по хешу токена.
+- `lockPassword({ userId, trx })` возвращает хеш и удерживает блокировку чтения до конца транзакции входа.
+- `updatePassword({ userId, passwordHash })` заменяет хеш пароля.
+- `deleteAllSessions({ userId })` отзывает все сессии пользователя.
 - `deleteSessions({ tokenHash })` — удаление сессии по хешу токена.
 - `deleteSessions({ userId, expiresAtLte })` — удаление сессий пользователя, срок которых истёк к указанной дате включительно.
 
 ## UserConfirmationRepo
 
 Подключается через `UserConfirmationRepoModule`. В таблице `user_confirmations` хранится
-одна запись на пару `userId` и `type`. Для подтверждения почты используй `UserConfirmationType.email`.
+одна запись на пару `userId` и `type`. Для подтверждения почты используй `UserConfirmationType.email`,
+для восстановления пароля — `UserConfirmationType.password_reset`.
 
 - `upsert({ userId, type, tokenHash, expiresAt })` создаёт подтверждение или заменяет токен и срок действия для указанного типа.
 - `delete({ type, tokenHash, expiresAtGt })` удаляет и возвращает запись, если тип и хеш совпадают, а срок действия истекает позже указанной даты. Если совпадений нет, возвращает `null`.

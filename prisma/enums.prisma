@@ -1,3 +1,8 @@
+enum EnumUserGender {
+  male
+  female
+}
+
 enum EnumUserAttributeKey {
   not_comfirmed_email
   agree_to_proc_personal_data
@@ -6,6 +11,7 @@ enum EnumUserAttributeKey {
 
 enum EnumUserConfirmationType {
   email
+  password_reset
 }
 
 enum EnumDiaryEntryType {

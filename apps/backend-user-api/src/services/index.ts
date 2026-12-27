@@ -1,5 +1,6 @@
 export * from './auth.service'
 export * from './email-confirmation.service'
 export * from './mailer.service'
+export * from './password-reset.service'
 export * from './registration.service'
 export * from './user.service'

@@ -65,7 +65,8 @@
   line-height: 20px;
 }
 
-.auth-fields input {
+.auth-fields input,
+.auth-fields select {
   display: block;
   width: 100%;
   min-width: 0;

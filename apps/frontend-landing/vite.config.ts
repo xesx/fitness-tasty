@@ -36,7 +36,13 @@ export default defineConfig({
       name: 'yandex-metrika',
       apply: 'build',
       transformIndexHtml(...[html, context]) {
-        if (context.path === '/confirm-email/index.html') {
+        if (
+          [
+            '/confirm-email/index.html',
+            '/reset-password/index.html',
+            '/profile/index.html',
+          ].includes(context.path)
+        ) {
           return html
         }
 
@@ -56,6 +62,8 @@ export default defineConfig({
       input: {
         landing: resolve(import.meta.dirname, 'index.html'),
         confirmEmail: resolve(import.meta.dirname, 'confirm-email/index.html'),
+        resetPassword: resolve(import.meta.dirname, 'reset-password/index.html'),
+        profile: resolve(import.meta.dirname, 'profile/index.html'),
         diary: resolve(import.meta.dirname, 'diary/index.html'),
         offer: resolve(import.meta.dirname, 'offer/index.html'),
         privacy: resolve(import.meta.dirname, 'privacy/index.html'),

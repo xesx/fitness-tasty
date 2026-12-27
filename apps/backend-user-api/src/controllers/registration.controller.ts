@@ -13,7 +13,7 @@ import { minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler'
 import { z } from 'zod'
 
 import { type AuthenticatedRequest, SessionGuard } from '../guards'
-import { apiCredentials, apiRequest, apiResponse } from '../openapi'
+import { apiRequest, apiResponse, registrationResponseSchema } from '../openapi'
 import { ZodValidationPipe } from '../pipes'
 import {
   type ConfirmEmailDto,
@@ -32,7 +32,8 @@ export class RegistrationController {
 
   @Post()
   @ApiOperation({ summary: 'Зарегистрироваться' })
-  @apiCredentials(registrationSchema)
+  @apiRequest(registrationSchema)
+  @apiResponse(registrationResponseSchema)
   @ApiConflictResponse({ description: 'Логин или почта уже заняты' })
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
