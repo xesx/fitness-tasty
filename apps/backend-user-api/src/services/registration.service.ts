@@ -2,7 +2,8 @@ import { ConflictException, Injectable } from '@nestjs/common'
 
 import { AuthRepo, RepoTransaction, UserAttributeKey, UserAttributeRepo, UserRepo } from '@ft/repo'
 
-import { type RegistrationDto, userProfileSchema } from '../schemas'
+import type { RegistrationDto } from '../schemas'
+import { userProfileSchema } from '../schemas'
 import { AuthService } from './auth.service'
 import { EmailConfirmationService } from './email-confirmation.service'
 
@@ -25,22 +26,34 @@ export class RegistrationService {
     agreeToProcPersonalData,
     agreeToReceivePromo,
   }: RegistrationDto) {
-    const isEmailRegistered = await this.userRepo.isEmailRegistered({ email })
+    const existing = await this.userRepo.findByEmail({ email, ignoreCase: true })
 
-    if (isEmailRegistered) {
+    const pending = await this.userAttributeRepo.findByKeyAndValue({
+      key: UserAttributeKey.not_comfirmed_email,
+      value: email,
+    })
+
+    if (existing || pending) {
       throw new ConflictException('Email is already registered')
     }
 
     const passwordHash = await this.auth.hashPassword(password)
-    const { token, session } = this.auth.generateSession()
+    const { token, tokenHash, expiresAt } = this.auth.generateSession()
 
     const user = await this.transaction.run(async (trx) => {
-      const created = await this.userRepo.createIfEmailAvailable({
-        data: { email, firstName, phone: phone || null },
+      const created = await this.userRepo.create({ firstName, phone: phone || null, trx })
+
+      const reserved = await this.userAttributeRepo.createIfAbsent({
+        userId: created.id,
+        key: UserAttributeKey.not_comfirmed_email,
+        value: email,
         trx,
       })
 
-      if (!created) {
+      // Пока ждали уникальный индекс, другой пользователь мог подтвердить адрес.
+      const confirmed = await this.userRepo.findByEmail({ email, trx })
+
+      if (!reserved || confirmed) {
         throw new ConflictException('Email is already registered')
       }
 
@@ -61,16 +74,11 @@ export class RegistrationService {
       }
 
       await this.authRepo.createPassword({ userId: created.id, passwordHash, trx })
-      await this.authRepo.createSession({ userId: created.id, session, trx })
+      await this.authRepo.createSession({ userId: created.id, tokenHash, expiresAt, trx })
       return created
     })
 
     const confirmationSent = await this.confirmation.send(user.id)
-    return {
-      user: userProfileSchema.parse(user),
-      token,
-      expiresAt: session.expiresAt,
-      confirmationSent,
-    }
+    return { user: userProfileSchema.parse(user), token, expiresAt, confirmationSent }
   }
 }

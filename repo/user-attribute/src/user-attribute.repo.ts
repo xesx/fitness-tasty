@@ -1,49 +1,53 @@
-import { Injectable } from '@nestjs/common'
+import { Inject, Injectable } from '@nestjs/common'
 
-import { PrismaLibService, type UserAttribute } from '@ft/prisma'
+import type { UserAttribute } from '@ft/prisma'
+import { PrismaLibService } from '@ft/prisma'
+import type { RepoTrx } from '@ft/repo'
 
-import type { RepoTrx } from '../../transaction/src/repo-transaction.js'
-import { USER_ATTRIBUTE_DEFAULTS, UserAttributeKey } from './user-attribute.consts.js'
+import type { UserAttributeKey, UserAttributeValue } from './user-attribute.consts.js'
 
-export type UserAttributeResult = Omit<UserAttribute, 'updatedAt'> & { updatedAt: Date | null }
+type Client = Pick<RepoTrx, 'userAttribute'>
 
 type AttributeKey = { userId: number; key: UserAttributeKey }
-type FindParams = AttributeKey & { trx?: RepoTrx }
-type UserParams = { userId: number; trx?: RepoTrx }
-type EmailKey = typeof UserAttributeKey.not_comfirmed_email
-type UpsertParams = UserParams &
-  ({ key: EmailKey; value: string } | { key: Exclude<UserAttributeKey, EmailKey>; value: boolean })
-
-function defaultAttribute({ userId, key }: AttributeKey): UserAttributeResult {
-  return { userId, key, value: USER_ATTRIBUTE_DEFAULTS[key], updatedAt: null }
-}
+type FindParams = AttributeKey & { trx?: Client }
+type UserParams = { userId: number; trx?: Client }
+type ValueParams = UserAttributeValue & { trx?: Client }
+type WriteParams = ValueParams & { userId: number }
 
 @Injectable()
 export class UserAttributeRepo {
-  constructor(private readonly prisma: PrismaLibService) {}
+  constructor(@Inject(PrismaLibService) private readonly prisma: Client) {}
 
-  async findByKey({ userId, key, trx = this.prisma }: FindParams): Promise<UserAttributeResult> {
-    const attribute = await trx.userAttribute.findUnique({ where: { userId_key: { userId, key } } })
-    return attribute ?? defaultAttribute({ userId, key })
+  async findByKey({ userId, key, trx = this.prisma }: FindParams): Promise<UserAttribute | null> {
+    return await trx.userAttribute.findUnique({ where: { userId_key: { userId, key } } })
   }
 
-  async findAllByUserId({ userId, trx = this.prisma }: UserParams): Promise<UserAttributeResult[]> {
-    const attributes = await trx.userAttribute.findMany({ where: { userId } })
-    const byKey = new Map(attributes.map((attribute) => [attribute.key, attribute]))
-
-    return Object.values(UserAttributeKey).map(
-      (key) => byKey.get(key) ?? defaultAttribute({ userId, key }),
-    )
+  async findAllByUserId({ userId, trx = this.prisma }: UserParams): Promise<UserAttribute[]> {
+    return await trx.userAttribute.findMany({ where: { userId } })
   }
 
-  async deletePendingEmail({ userId, trx }: { userId: number; trx: RepoTrx }) {
-    const key = UserAttributeKey.not_comfirmed_email
-
-    const attribute = await trx.userAttribute.delete({ where: { userId_key: { userId, key } } })
-    return attribute.value
+  async findByKeyAndValue({
+    key,
+    value,
+    trx = this.prisma,
+  }: ValueParams): Promise<UserAttribute | null> {
+    return await trx.userAttribute.findFirst({ where: { key, value: { equals: value } } })
   }
 
-  async upsert({ userId, key, value, trx = this.prisma }: UpsertParams): Promise<UserAttribute> {
+  async createIfAbsent({ userId, key, value, trx = this.prisma }: WriteParams): Promise<boolean> {
+    const result = await trx.userAttribute.createMany({
+      data: [{ userId, key, value }],
+      skipDuplicates: true,
+    })
+
+    return result.count === 1
+  }
+
+  async delete({ userId, key, trx = this.prisma }: FindParams): Promise<UserAttribute> {
+    return await trx.userAttribute.delete({ where: { userId_key: { userId, key } } })
+  }
+
+  async upsert({ userId, key, value, trx = this.prisma }: WriteParams): Promise<UserAttribute> {
     return await trx.userAttribute.upsert({
       where: { userId_key: { userId, key } },
       create: { userId, key, value },

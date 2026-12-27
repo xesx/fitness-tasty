@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 
-import { UserAttributeRepo, UserRepo } from '@ft/repo'
+import { USER_ATTRIBUTE_DEFAULTS, UserAttributeKey, UserAttributeRepo, UserRepo } from '@ft/repo'
 
 import { userAttributeSchema, userProfileSchema } from '../schemas'
 
@@ -13,7 +13,13 @@ export class UserService {
 
   async findAttributes(userId: number) {
     const attributes = await this.userAttributeRepo.findAllByUserId({ userId })
-    return userAttributeSchema.array().parse(attributes)
+    const byKey = new Map(attributes.map((attribute) => [attribute.key, attribute]))
+
+    const result = Object.values(UserAttributeKey).map(
+      (key) => byKey.get(key) ?? { key, value: USER_ATTRIBUTE_DEFAULTS[key], updatedAt: null },
+    )
+
+    return userAttributeSchema.array().parse(result)
   }
 
   async findById(id: number) {
@@ -23,6 +29,21 @@ export class UserService {
 
   async findByEmail(email: string) {
     const user = await this.userRepo.findByEmail({ email })
-    return userProfileSchema.nullable().parse(user)
+
+    if (user) {
+      return userProfileSchema.parse(user)
+    }
+
+    const pending = await this.userAttributeRepo.findByKeyAndValue({
+      key: UserAttributeKey.not_comfirmed_email,
+      value: email,
+    })
+
+    if (!pending) {
+      return null
+    }
+
+    const profile = await this.userRepo.findById({ id: pending.userId })
+    return profile?.email === null ? userProfileSchema.parse(profile) : null
   }
 }

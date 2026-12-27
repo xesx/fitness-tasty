@@ -1,9 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import { Injectable, type OnModuleInit, UnauthorizedException } from '@nestjs/common'
+import type { OnModuleInit } from '@nestjs/common'
+import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { Algorithm, hash, verify } from '@node-rs/argon2'
 
-import { AuthRepo, RepoTransaction, type UserProfile } from '@ft/repo'
+import type { UserProfile } from '@ft/repo'
+import { AuthRepo, RepoTransaction } from '@ft/repo'
 
 import type { LoginDto } from '../schemas'
 import { UserService } from './user.service'
@@ -45,7 +47,7 @@ export class AuthService implements OnModuleInit {
     const token = randomBytes(32).toString('base64url')
     const lifetimeDays = rememberMe ? 30 : 7
     const expiresAt = new Date(Date.now() + lifetimeDays * dayMs)
-    return { token, session: { tokenHash: hashToken(token), expiresAt } }
+    return { token, tokenHash: hashToken(token), expiresAt }
   }
 
   async login({ email, password, rememberMe }: LoginDto) {
@@ -62,20 +64,20 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException('Invalid email or password')
     }
 
-    const { token, session } = this.generateSession(rememberMe)
+    const { token, tokenHash, expiresAt } = this.generateSession(rememberMe)
 
     await this.transaction.run(async (trx) => {
-      await this.authRepo.deleteExpiredSessions({ userId: user.id, trx })
-      await this.authRepo.createSession({ userId: user.id, session, trx })
+      await this.authRepo.deleteSessions({ userId: user.id, expiresAtLte: new Date(), trx })
+      await this.authRepo.createSession({ userId: user.id, tokenHash, expiresAt, trx })
     })
 
-    return { user, token, expiresAt: session.expiresAt }
+    return { user, token, expiresAt }
   }
 
   async authenticate(token: string): Promise<AuthSession | null> {
-    const session = await this.authRepo.findActiveSession({ tokenHash: hashToken(token) })
+    const session = await this.authRepo.findSessionByTokenHash({ tokenHash: hashToken(token) })
 
-    if (!session) {
+    if (!session || session.expiresAt <= new Date()) {
       return null
     }
 
@@ -84,6 +86,6 @@ export class AuthService implements OnModuleInit {
   }
 
   async logout(tokenHash: string) {
-    return await this.authRepo.deleteSession({ tokenHash })
+    return await this.authRepo.deleteSessions({ tokenHash })
   }
 }

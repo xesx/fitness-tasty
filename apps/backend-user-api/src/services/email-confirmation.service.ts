@@ -37,7 +37,7 @@ export class EmailConfirmationService {
   private async sendPending(userId: number) {
     const pending = await this.attributes.findByKey({ userId, key: pendingKey })
 
-    if (typeof pending.value !== 'string') {
+    if (typeof pending?.value !== 'string') {
       return false
     }
 
@@ -74,7 +74,7 @@ export class EmailConfirmationService {
       domain: lib.env.required('SMTP_DOMAIN'),
     })
 
-    await this.authRepo.saveEmailConfirmation({
+    await this.authRepo.upsertEmailConfirmation({
       userId,
       tokenHash: hashConfirmation(token),
       expiresAt,
@@ -93,19 +93,24 @@ export class EmailConfirmationService {
     const tokenHash = hashConfirmation(token)
 
     await this.transaction.run(async (trx) => {
-      const userId = await this.authRepo.consumeEmailConfirmation({ tokenHash, trx })
+      const confirmation = await this.authRepo.deleteEmailConfirmation({
+        tokenHash,
+        expiresAtGt: new Date(),
+        trx,
+      })
 
-      if (userId === null) {
+      if (!confirmation) {
         throw new BadRequestException('Invalid or expired confirmation link')
       }
 
-      const email = await this.attributes.deletePendingEmail({ userId, trx })
+      const { userId } = confirmation
+      const { value: email } = await this.attributes.delete({ userId, key: pendingKey, trx })
 
       if (typeof email !== 'string') {
         throw new BadRequestException('Invalid pending email')
       }
 
-      const _awaitedUser = await this.users.update({ id: userId, data: { email }, trx })
+      const _awaitedUser = await this.users.update({ id: userId, email, trx })
     })
 
     return { confirmed: true }

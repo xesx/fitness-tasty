@@ -4,6 +4,20 @@
 собственной директории и экспортируется через NestJS-модуль. Все репозитории
 получают общий `PrismaLibService` через DI.
 
+## Модели репозиториев
+
+В каждом файле `*.repo.ts` перечисли модели в локальном типе `Client`. Например, в `AuthRepo`:
+
+```ts
+import type { RepoTrx } from '@ft/repo'
+
+type Client = Pick<RepoTrx, 'userPassword' | 'userAuthSession' | 'userEmailConfirmation'>
+```
+
+Используй этот тип для внедрённого клиента и параметра `trx`. TypeScript проверяет прямые
+обращения к моделям. При ревью проверь, что каждая модель закреплена только за одним
+репозиторием и что запросы по связям остаются в пределах его моделей.
+
 ## Сборка
 
 Из корня монорепозитория:
@@ -14,13 +28,12 @@ pnpm --filter @ft/repo... build
 
 ## UserRepo
 
-- `create({ data })` — создание пользователя.
-- `isEmailRegistered({ email })` — проверка занятости email.
-- `createIfEmailAvailable({ data, trx })` — создаёт профиль с пустым `email` и резервирует адрес в атрибуте `not_comfirmed_email` внутри транзакции. При конфликте вызывающий код должен откатить транзакцию.
-- `findById({ id })` и `findByEmail({ email })` — поиск пользователя, возвращают `null`, если запись не найдена.
-- `findMany({ options })` — список пользователей с фильтрацией, сортировкой и пагинацией.
-- `update({ id, data })` — изменение пользователя.
-- `delete({ id })` — удаление пользователя.
+Работает только с таблицей `users`.
+
+- `create({ firstName, phone })` — создание пользователя.
+- `findById({ id })` — поиск по идентификатору.
+- `findByEmail({ email })` — точный поиск по адресу. Передай `ignoreCase: true` для поиска без учёта регистра.
+- `update({ id, email })` — изменение пользователя.
 
 Пример подключения в NestJS-приложении:
 
@@ -48,26 +61,32 @@ export class AppModule {}
 Допустимые ключи перечислены в `UserAttributeKey`. Для `not_comfirmed_email` значение по умолчанию
 равно `null`. Для `agree_to_proc_personal_data` и `agree_to_receive_promo` оно равно `false`.
 
-- `findByKey({ userId, key })` — возвращает атрибут с сохранённым или стандартным значением.
-- `findAllByUserId({ userId })` — возвращает все допустимые атрибуты за один запрос.
+- `findByKey({ userId, key })` — возвращает сохранённый атрибут или `null`.
+- `findAllByUserId({ userId })` — возвращает все сохранённые атрибуты пользователя.
 - `upsert({ userId, key, value })` — при первой записи создаёт атрибут, затем обновляет его.
   Принимает адрес для `not_comfirmed_email` и логические значения для согласий.
+- `findByKeyAndValue({ key, value })` — возвращает первую подходящую запись или `null`.
+- `createIfAbsent({ userId, key, value })` — создаёт атрибут и возвращает `false` при конфликте уникальности.
+- `delete({ userId, key })` — удаляет атрибут и возвращает удалённую запись.
 
-При регистрации пользовательский API записывает переданные согласия через `upsert`.
-Методы чтения возвращают значения по умолчанию для отсутствующих строк.
-До первой записи оба метода чтения возвращают `updatedAt: null`.
+При регистрации API создаёт профиль, резервирует адрес и проверяет его в `users` в одной транзакции.
+Если адрес занят, сервис откатывает транзакцию. Согласия записываются через `upsert`.
+При формировании ответа `UserService` дополняет список отсутствующими атрибутами
+со стандартными значениями и `updatedAt: null`.
 
 ## AuthRepo
 
-Подключается через `AuthRepoModule`. Отвечает за хранение учётных данных
-пользователя и его сессий.
+Подключается через `AuthRepoModule`. Работает с таблицами `user_passwords`,
+`user_auth_sessions` и `user_email_confirmations`.
 
 - `createPassword({ userId, passwordHash })` — сохранение хеша пароля.
 - `findPasswordHash({ userId })` — поиск хеша пароля.
-- `createSession({ userId, session })` — создание сессии.
-- `deleteExpiredSessions({ userId })` — удаление истёкших сессий пользователя.
-- `findActiveSession({ tokenHash })` — поиск действующей сессии.
-- `deleteSession({ tokenHash })` — удаление сессии.
+- `createSession({ userId, tokenHash, expiresAt })` — создание сессии.
+- `findSessionByTokenHash({ tokenHash })` — поиск сессии по хешу токена.
+- `deleteSessions({ tokenHash })` — удаление сессии по хешу токена.
+- `deleteSessions({ userId, expiresAtLte })` — удаление сессий пользователя, срок которых истёк к указанной дате включительно.
+- `upsertEmailConfirmation({ userId, tokenHash, expiresAt })` — создание или замена записи подтверждения.
+- `deleteEmailConfirmation({ tokenHash, expiresAtGt })` — возвращает удалённую запись или `null`, если совпадений нет.
 
 ## RepoTransaction
 
@@ -77,7 +96,7 @@ export class AppModule {}
 
 ```ts
 await transaction.run(async (trx) => {
-  const user = await userRepo.create({ data: { email, firstName }, trx })
+  const user = await userRepo.create({ email, firstName, trx })
   await authRepo.createPassword({ userId: user.id, passwordHash, trx })
 })
 ```

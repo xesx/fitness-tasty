@@ -1,20 +1,25 @@
-import { Injectable } from '@nestjs/common'
+import { Inject, Injectable } from '@nestjs/common'
 
-import { PrismaLibService } from '@ft/prisma'
+import { Prisma, PrismaLibService } from '@ft/prisma'
+import type { RepoTrx } from '@ft/repo'
 
-import type { RepoTrx } from '../../transaction/src/repo-transaction.js'
+type Client = Pick<RepoTrx, 'userPassword' | 'userAuthSession' | 'userEmailConfirmation'>
 
-type SessionData = { tokenHash: string; expiresAt: Date }
+type TokenData = { tokenHash: string; expiresAt: Date }
 
 type PasswordParams = UserParams & { passwordHash: string }
-type UserParams = { userId: number; trx?: RepoTrx }
-type SessionParams = UserParams & { session: SessionData }
-type TokenParams = { tokenHash: string; trx?: RepoTrx }
-type Session = { tokenHash: string; userId: number }
+type UserParams = { userId: number; trx?: Client }
+type TokenWriteParams = UserParams & TokenData
+type TokenParams = { tokenHash: string; trx?: Client }
+type DeleteConfirmationParams = TokenParams & { expiresAtGt: Date }
+type DeleteSessionsParams = { trx?: Client } & (
+  | { tokenHash: string; userId?: never; expiresAtLte?: never }
+  | { tokenHash?: never; userId: number; expiresAtLte: Date }
+)
 
 @Injectable()
 export class AuthRepo {
-  constructor(private readonly prisma: PrismaLibService) {}
+  constructor(@Inject(PrismaLibService) private readonly prisma: Client) {}
 
   async createPassword({ userId, passwordHash, trx = this.prisma }: PasswordParams): Promise<void> {
     const _awaitedPassword = await trx.userPassword.create({ data: { userId, passwordHash } })
@@ -28,12 +33,12 @@ export class AuthRepo {
     return password?.passwordHash ?? null
   }
 
-  async saveEmailConfirmation({
+  async upsertEmailConfirmation({
     userId,
     tokenHash,
     expiresAt,
     trx = this.prisma,
-  }: UserParams & SessionData): Promise<void> {
+  }: TokenWriteParams): Promise<void> {
     const _awaitedConfirmation = await trx.userEmailConfirmation.upsert({
       where: { userId },
       create: { userId, tokenHash, expiresAt },
@@ -41,33 +46,51 @@ export class AuthRepo {
     })
   }
 
-  async consumeEmailConfirmation({ tokenHash, trx }: { tokenHash: string; trx: RepoTrx }) {
-    const [confirmation] = await trx.$queryRaw<{ userId: number }[]>`
-      DELETE FROM "user_email_confirmations"
-      WHERE "token_hash" = ${tokenHash} AND "expires_at" > CURRENT_TIMESTAMP
-      RETURNING "user_id" AS "userId"
-    `
-    return confirmation?.userId ?? null
+  async deleteEmailConfirmation({
+    tokenHash,
+    expiresAtGt,
+    trx = this.prisma,
+  }: DeleteConfirmationParams) {
+    try {
+      return await trx.userEmailConfirmation.delete({
+        where: { tokenHash, expiresAt: { gt: expiresAtGt } },
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return null
+      }
+
+      throw error
+    }
   }
 
-  async createSession({ userId, session, trx = this.prisma }: SessionParams): Promise<void> {
-    const _awaitedSession = await trx.userAuthSession.create({ data: { ...session, userId } })
-  }
-
-  async deleteExpiredSessions({ userId, trx = this.prisma }: UserParams): Promise<void> {
-    const _awaitedDeletion = await trx.userAuthSession.deleteMany({
-      where: { userId, expiresAt: { lte: new Date() } },
+  async createSession({
+    userId,
+    tokenHash,
+    expiresAt,
+    trx = this.prisma,
+  }: TokenWriteParams): Promise<void> {
+    const _awaitedSession = await trx.userAuthSession.create({
+      data: { userId, tokenHash, expiresAt },
     })
   }
 
-  async findActiveSession({ tokenHash, trx = this.prisma }: TokenParams): Promise<Session | null> {
-    return await trx.userAuthSession.findUnique({
-      where: { tokenHash, expiresAt: { gt: new Date() } },
-      select: { tokenHash: true, userId: true },
-    })
+  async findSessionByTokenHash({ tokenHash, trx = this.prisma }: TokenParams) {
+    return await trx.userAuthSession.findUnique({ where: { tokenHash } })
   }
 
-  async deleteSession({ tokenHash, trx = this.prisma }: TokenParams): Promise<void> {
-    const _awaitedDeletion = await trx.userAuthSession.deleteMany({ where: { tokenHash } })
+  async deleteSessions({
+    tokenHash,
+    userId,
+    expiresAtLte,
+    trx = this.prisma,
+  }: DeleteSessionsParams): Promise<void> {
+    if (tokenHash === undefined && (userId === undefined || expiresAtLte === undefined)) {
+      throw new TypeError('Expected tokenHash or both userId and expiresAtLte')
+    }
+
+    const where =
+      tokenHash !== undefined ? { tokenHash } : { userId, expiresAt: { lte: expiresAtLte } }
+    const _awaitedDeletion = await trx.userAuthSession.deleteMany({ where })
   }
 }
