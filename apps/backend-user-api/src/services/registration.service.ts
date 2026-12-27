@@ -19,6 +19,7 @@ export class RegistrationService {
   ) {}
 
   async registration({
+    username,
     email,
     password,
     firstName,
@@ -28,55 +29,53 @@ export class RegistrationService {
   }: RegistrationDto) {
     const existing = await this.userRepo.findByEmail({ email, ignoreCase: true })
 
-    const pending = await this.userAttributeRepo.findByKeyAndValue({
-      key: UserAttributeKey.not_comfirmed_email,
-      value: email,
-    })
-
-    if (existing || pending) {
+    if (existing) {
       throw new ConflictException('Email is already registered')
     }
 
     const passwordHash = await this.auth.hashPassword(password)
     const { token, tokenHash, expiresAt } = this.auth.generateSession()
 
-    const user = await this.transaction.run(async (trx) => {
-      const created = await this.userRepo.create({ firstName, phone: phone || null, trx })
+    let user
 
-      const reserved = await this.userAttributeRepo.createIfAbsent({
-        userId: created.id,
-        key: UserAttributeKey.not_comfirmed_email,
-        value: email,
-        trx,
-      })
+    try {
+      user = await this.transaction.run(async (trx) => {
+        const created = await this.userRepo.create({ username, firstName, phone: phone || null, trx })
 
-      // Пока ждали уникальный индекс, другой пользователь мог подтвердить адрес.
-      const confirmed = await this.userRepo.findByEmail({ email, trx })
-
-      if (!reserved || confirmed) {
-        throw new ConflictException('Email is already registered')
-      }
-
-      const _awaitedConsent = await this.userAttributeRepo.upsert({
-        userId: created.id,
-        key: UserAttributeKey.agree_to_proc_personal_data,
-        value: agreeToProcPersonalData,
-        trx,
-      })
-
-      if (agreeToReceivePromo !== undefined) {
-        const _awaitedPromo = await this.userAttributeRepo.upsert({
+        const _awaitedEmail = await this.userAttributeRepo.upsert({
           userId: created.id,
-          key: UserAttributeKey.agree_to_receive_promo,
-          value: agreeToReceivePromo,
+          key: UserAttributeKey.not_comfirmed_email,
+          value: email,
           trx,
         })
+
+        const _awaitedConsent = await this.userAttributeRepo.upsert({
+          userId: created.id,
+          key: UserAttributeKey.agree_to_proc_personal_data,
+          value: agreeToProcPersonalData,
+          trx,
+        })
+
+        if (agreeToReceivePromo !== undefined) {
+          const _awaitedPromo = await this.userAttributeRepo.upsert({
+            userId: created.id,
+            key: UserAttributeKey.agree_to_receive_promo,
+            value: agreeToReceivePromo,
+            trx,
+          })
+        }
+
+        await this.authRepo.createPassword({ userId: created.id, passwordHash, trx })
+        await this.authRepo.createSession({ userId: created.id, tokenHash, expiresAt, trx })
+        return created
+      })
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Username is already registered')
       }
 
-      await this.authRepo.createPassword({ userId: created.id, passwordHash, trx })
-      await this.authRepo.createSession({ userId: created.id, tokenHash, expiresAt, trx })
-      return created
-    })
+      throw error
+    }
 
     const confirmationSent = await this.confirmation.send(user.id)
     return { user: userProfileSchema.parse(user), token, expiresAt, confirmationSent }

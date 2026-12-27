@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import { BadRequestException, Injectable, Logger } from '@nestjs/common'
+import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common'
 
 import lib from '@ft/lib'
 import { AuthRepo, RepoTransaction, UserAttributeKey, UserAttributeRepo, UserRepo } from '@ft/repo'
@@ -92,26 +92,34 @@ export class EmailConfirmationService {
   async confirm(token: string) {
     const tokenHash = hashConfirmation(token)
 
-    await this.transaction.run(async (trx) => {
-      const confirmation = await this.authRepo.deleteEmailConfirmation({
-        tokenHash,
-        expiresAtGt: new Date(),
-        trx,
+    try {
+      await this.transaction.run(async (trx) => {
+        const confirmation = await this.authRepo.deleteEmailConfirmation({
+          tokenHash,
+          expiresAtGt: new Date(),
+          trx,
+        })
+
+        if (!confirmation) {
+          throw new BadRequestException('Invalid or expired confirmation link')
+        }
+
+        const { userId } = confirmation
+        const { value: email } = await this.attributes.delete({ userId, key: pendingKey, trx })
+
+        if (typeof email !== 'string') {
+          throw new BadRequestException('Invalid pending email')
+        }
+
+        const _awaitedUser = await this.users.update({ id: userId, email, trx })
       })
-
-      if (!confirmation) {
-        throw new BadRequestException('Invalid or expired confirmation link')
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Email is already registered')
       }
 
-      const { userId } = confirmation
-      const { value: email } = await this.attributes.delete({ userId, key: pendingKey, trx })
-
-      if (typeof email !== 'string') {
-        throw new BadRequestException('Invalid pending email')
-      }
-
-      const _awaitedUser = await this.users.update({ id: userId, email, trx })
-    })
+      throw error
+    }
 
     return { confirmed: true }
   }

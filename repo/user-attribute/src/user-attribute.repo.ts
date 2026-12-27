@@ -26,21 +26,17 @@ export class UserAttributeRepo {
     return await trx.userAttribute.findMany({ where: { userId } })
   }
 
-  async findByKeyAndValue({
+  async findUniqueByKeyAndValue({
     key,
     value,
     trx = this.prisma,
   }: ValueParams): Promise<UserAttribute | null> {
-    return await trx.userAttribute.findFirst({ where: { key, value: { equals: value } } })
-  }
-
-  async createIfAbsent({ userId, key, value, trx = this.prisma }: WriteParams): Promise<boolean> {
-    const result = await trx.userAttribute.createMany({
-      data: [{ userId, key, value }],
-      skipDuplicates: true,
+    const matches = await trx.userAttribute.findMany({
+      where: { key, value: { equals: value } },
+      take: 2,
     })
 
-    return result.count === 1
+    return matches.length === 1 ? matches[0] : null
   }
 
   async delete({ userId, key, trx = this.prisma }: FindParams): Promise<UserAttribute> {

@@ -4,7 +4,7 @@ const apiUrl = (
 ).replace(/\/$/, '')
 const sessionKey = 'ft.user.token'
 
-export type User = { id: number; firstName: string; email: string | null }
+export type User = { id: number; username: string; firstName: string; email: string | null }
 export type Session = { user: User; token: string; expiresAt: string; confirmationSent?: boolean }
 
 type RequestOptions = { path: string; body?: object; token?: string; signal?: AbortSignal }
@@ -41,9 +41,9 @@ export function authError(error: unknown) {
       case 400:
         return 'Проверьте правильность заполнения полей.'
       case 401:
-        return 'Неверная электронная почта или пароль.'
+        return 'Проверьте логин или почту и пароль.'
       case 409:
-        return 'Эта почта уже зарегистрирована. Войдите в кабинет.'
+        return 'Логин или почта уже заняты.'
       case 429:
         return 'Слишком много попыток. Попробуйте позже.'
     }
@@ -69,19 +69,21 @@ export function clearSession(token: string) {
 }
 
 export async function authenticate(data: FormData) {
-  const email = String(data.get('email')).trim()
+  const username = String(data.get('username')).trim()
+  const identifier = username.includes('@') ? { email: username } : { username }
   const password = data.get('password')
   const registering = data.has('firstName')
   const body = registering
     ? {
-        email,
+        username,
+        email: String(data.get('email')).trim(),
         password,
         firstName: String(data.get('firstName')).trim(),
         phone: String(data.get('phone')).trim(),
         agreeToProcPersonalData: data.has('agreeToProcPersonalData'),
         agreeToReceivePromo: data.has('agreeToReceivePromo'),
       }
-    : { email, password, rememberMe: data.has('rememberMe') }
+    : { ...identifier, password, rememberMe: data.has('rememberMe') }
 
   const response = await post({ path: registering ? '/registration' : '/auth/login', body })
   const session: Session = await response.json()

@@ -27,6 +27,16 @@ export class UserService {
     return userProfileSchema.nullable().parse(user)
   }
 
+  async findForLogin(identifier: { username: string } | { email: string }) {
+    if ('email' in identifier) {
+      return await this.findByEmail(identifier.email)
+    }
+
+    const { username } = identifier
+    const user = await this.userRepo.findByUsername({ username })
+    return userProfileSchema.nullable().parse(user)
+  }
+
   async findByEmail(email: string) {
     const user = await this.userRepo.findByEmail({ email })
 
@@ -34,7 +44,7 @@ export class UserService {
       return userProfileSchema.parse(user)
     }
 
-    const pending = await this.userAttributeRepo.findByKeyAndValue({
+    const pending = await this.userAttributeRepo.findUniqueByKeyAndValue({
       key: UserAttributeKey.not_comfirmed_email,
       value: email,
     })

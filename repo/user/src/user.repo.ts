@@ -6,7 +6,7 @@ import type { RepoTrx } from '@ft/repo'
 
 type Client = Pick<RepoTrx, 'user'>
 
-export type UserProfile = Pick<User, 'id' | 'email' | 'firstName'>
+export type UserProfile = Pick<User, 'id' | 'username' | 'email' | 'firstName'>
 
 type UserData = Partial<
   Pick<
@@ -22,7 +22,8 @@ type UserData = Partial<
     | 'birthDate'
   >
 >
-type CreateParams = UserData & { firstName: string; trx?: Client }
+type CreateParams = UserData & { username: string; firstName: string; trx?: Client }
+type UsernameParams = { username: string; trx?: Client }
 type EmailParams = { email: string; ignoreCase?: boolean; trx?: Client }
 type UpdateParams = UserData & { id: number; trx?: Client }
 
@@ -31,6 +32,7 @@ export class UserRepo {
   constructor(@Inject(PrismaLibService) private readonly prisma: Client) {}
 
   async create({
+    username,
     email,
     firstName,
     lastName,
@@ -43,12 +45,27 @@ export class UserRepo {
     trx = this.prisma,
   }: CreateParams): Promise<User> {
     return await trx.user.create({
-      data: { email, firstName, lastName, middleName, photo, phone, telegramId, maxId, birthDate },
+      data: {
+        username,
+        email,
+        firstName,
+        lastName,
+        middleName,
+        photo,
+        phone,
+        telegramId,
+        maxId,
+        birthDate,
+      },
     })
   }
 
   async findById({ id, trx = this.prisma }: { id: number; trx?: Client }): Promise<User | null> {
     return await trx.user.findUnique({ where: { id } })
+  }
+
+  async findByUsername({ username, trx = this.prisma }: UsernameParams): Promise<User | null> {
+    return await trx.user.findUnique({ where: { username } })
   }
 
   async findByEmail({

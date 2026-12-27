@@ -1,3 +1,9 @@
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
+
+-- CreateEnum
+CREATE TYPE "EnumUserAttributeKey" AS ENUM ('not_comfirmed_email', 'agree_to_proc_personal_data', 'agree_to_receive_promo');
+
 -- CreateEnum
 CREATE TYPE "EnumDiaryEntryType" AS ENUM ('MEAL', 'HUNGER', 'THOUGHT');
 
@@ -22,7 +28,8 @@ CREATE TABLE "admins" (
 -- CreateTable
 CREATE TABLE "users" (
     "id" SERIAL NOT NULL,
-    "email" TEXT NOT NULL,
+    "username" TEXT NOT NULL,
+    "email" TEXT,
     "first_name" TEXT NOT NULL,
     "last_name" TEXT,
     "middle_name" TEXT,
@@ -35,6 +42,42 @@ CREATE TABLE "users" (
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "user_attributes" (
+    "user_id" INTEGER NOT NULL,
+    "key" "EnumUserAttributeKey" NOT NULL,
+    "value" JSONB NOT NULL,
+    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "user_attributes_pkey" PRIMARY KEY ("user_id","key")
+);
+
+-- CreateTable
+CREATE TABLE "user_email_confirmations" (
+    "user_id" INTEGER NOT NULL,
+    "token_hash" TEXT NOT NULL,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "user_email_confirmations_pkey" PRIMARY KEY ("user_id")
+);
+
+-- CreateTable
+CREATE TABLE "user_passwords" (
+    "user_id" INTEGER NOT NULL,
+    "password_hash" TEXT NOT NULL,
+
+    CONSTRAINT "user_passwords_pkey" PRIMARY KEY ("user_id")
+);
+
+-- CreateTable
+CREATE TABLE "user_auth_sessions" (
+    "token_hash" TEXT NOT NULL,
+    "user_id" INTEGER NOT NULL,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "user_auth_sessions_pkey" PRIMARY KEY ("token_hash")
 );
 
 -- CreateTable
@@ -96,13 +139,34 @@ CREATE TABLE "user_diary_thoughts" (
 );
 
 -- CreateIndex
+CREATE UNIQUE INDEX "users_username_key" ON "users"("username");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "user_email_confirmations_token_hash_key" ON "user_email_confirmations"("token_hash");
+
+-- CreateIndex
+CREATE INDEX "user_auth_sessions_user_id_expires_at_idx" ON "user_auth_sessions"("user_id", "expires_at");
 
 -- CreateIndex
 CREATE INDEX "user_indicators_user_id_type_created_at_idx" ON "user_indicators"("user_id", "type", "created_at");
 
 -- CreateIndex
 CREATE INDEX "user_diary_entries_user_id_datetime_idx" ON "user_diary_entries"("user_id", "datetime");
+
+-- AddForeignKey
+ALTER TABLE "user_attributes" ADD CONSTRAINT "user_attributes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "user_email_confirmations" ADD CONSTRAINT "user_email_confirmations_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "user_passwords" ADD CONSTRAINT "user_passwords_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "user_auth_sessions" ADD CONSTRAINT "user_auth_sessions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "user_indicators" ADD CONSTRAINT "user_indicators_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

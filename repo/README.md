@@ -30,8 +30,9 @@ pnpm --filter @ft/repo... build
 
 Работает только с таблицей `users`.
 
-- `create({ firstName, phone })` — создание пользователя.
+- `create({ username, firstName, phone })` — создание пользователя.
 - `findById({ id })` — поиск по идентификатору.
+- `findByUsername({ username })` — поиск по логину в нижнем регистре.
 - `findByEmail({ email })` — точный поиск по адресу. Передай `ignoreCase: true` для поиска без учёта регистра.
 - `update({ id, email })` — изменение пользователя.
 
@@ -65,8 +66,8 @@ export class AppModule {}
 - `findAllByUserId({ userId })` — возвращает все сохранённые атрибуты пользователя.
 - `upsert({ userId, key, value })` — при первой записи создаёт атрибут, затем обновляет его.
   Принимает адрес для `not_comfirmed_email` и логические значения для согласий.
-- `findByKeyAndValue({ key, value })` — возвращает первую подходящую запись или `null`.
-- `createIfAbsent({ userId, key, value })` — создаёт атрибут и возвращает `false` при конфликте уникальности.
+- `findUniqueByKeyAndValue({ key, value })` — возвращает единственную подходящую запись.
+  Если совпадений нет или их несколько, возвращает `null`.
 - `delete({ userId, key })` — удаляет атрибут и возвращает удалённую запись.
 
 При регистрации API создаёт профиль, резервирует адрес и проверяет его в `users` в одной транзакции.
@@ -96,7 +97,7 @@ export class AppModule {}
 
 ```ts
 await transaction.run(async (trx) => {
-  const user = await userRepo.create({ email, firstName, trx })
+  const user = await userRepo.create({ username, email, firstName, trx })
   await authRepo.createPassword({ userId: user.id, passwordHash, trx })
 })
 ```

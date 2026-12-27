@@ -29,7 +29,7 @@ export class AuthController {
   @Post('login')
   @ApiOperation({ summary: 'Войти' })
   @apiCredentials(loginSchema)
-  @ApiUnauthorizedResponse({ description: 'Неверный email или пароль' })
+  @ApiUnauthorizedResponse({ description: 'Неверный логин, адрес почты или пароль' })
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   @UseGuards(ThrottlerGuard)

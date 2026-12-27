@@ -50,8 +50,9 @@ export class AuthService implements OnModuleInit {
     return { token, tokenHash: hashToken(token), expiresAt }
   }
 
-  async login({ email, password, rememberMe }: LoginDto) {
-    const user = await this.users.findByEmail(email)
+  async login(credentials: LoginDto) {
+    const { password, rememberMe } = credentials
+    const user = await this.users.findForLogin(credentials)
     let passwordHash: string | null = null
 
     if (user) {
@@ -61,7 +62,7 @@ export class AuthService implements OnModuleInit {
     const valid = await verify(passwordHash ?? this.dummyPasswordHash, password)
 
     if (!user || !passwordHash || !valid) {
-      throw new UnauthorizedException('Invalid email or password')
+      throw new UnauthorizedException('Invalid login or password')
     }
 
     const { token, tokenHash, expiresAt } = this.generateSession(rememberMe)

@@ -67,6 +67,7 @@ export function AuthDialog({ onClose, session }: AuthDialogProps) {
           {user && (
             <div className="auth-profile">
               <p>{user.firstName}</p>
+              <p>Логин: {user.username}</p>
               {user.email && <p>{user.email}</p>}
             </div>
           )}
@@ -214,17 +215,40 @@ function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {
             />
           </label>
         )}
-        <label>
-          Электронная почта
-          <input
-            type="email"
-            name="email"
-            autoComplete="email"
-            placeholder="maria.ivanova@yandex.ru"
-            required
-            maxLength={254}
-          />
-        </label>
+        {mode !== 'recovery' && (
+          <label>
+            {registering ? 'Логин' : 'Логин или электронная почта'}
+            <input
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder={registering ? 'maria.ivanova' : 'maria.ivanova или maria@example.ru'}
+              required
+              minLength={registering ? 3 : 1}
+              maxLength={registering ? 32 : 254}
+              pattern={registering ? '[a-zA-Z0-9._\\-]+' : undefined}
+              title={
+                registering
+                  ? 'От 3 до 32 символов: латинские буквы, цифры, точка, дефис и подчёркивание'
+                  : undefined
+              }
+            />
+          </label>
+        )}
+        {mode !== 'login' && (
+          <label>
+            Электронная почта
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              placeholder="maria.ivanova@yandex.ru"
+              required
+              maxLength={254}
+            />
+          </label>
+        )}
         {registering && (
           <label>
             <span className="auth-row">

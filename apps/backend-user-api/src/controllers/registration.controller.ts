@@ -33,7 +33,7 @@ export class RegistrationController {
   @Post()
   @ApiOperation({ summary: 'Зарегистрироваться' })
   @apiCredentials(registrationSchema)
-  @ApiConflictResponse({ description: 'Email уже зарегистрирован' })
+  @ApiConflictResponse({ description: 'Логин или почта уже заняты' })
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { ttl: minutes(1), limit: 10 } })

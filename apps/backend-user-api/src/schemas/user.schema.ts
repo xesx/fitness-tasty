@@ -25,6 +25,7 @@ export const userAttributeResponseSchema = attributeSchema(z.iso.datetime().null
 
 export const userProfileSchema = z.object({
   id: z.number().int(),
+  username: z.string(),
   email: z.string().nullable(),
   firstName: z.string(),
 })
