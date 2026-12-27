@@ -1,5 +1,5 @@
 enum EnumUserAttributeKey {
-  is_email_confirmed
+  not_comfirmed_email
   agree_to_proc_personal_data
   agree_to_receive_promo
 }

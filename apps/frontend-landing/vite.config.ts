@@ -35,7 +35,11 @@ export default defineConfig({
     {
       name: 'yandex-metrika',
       apply: 'build',
-      transformIndexHtml() {
+      transformIndexHtml(...[html, context]) {
+        if (context.path === '/confirm-email/index.html') {
+          return html
+        }
+
         return [
           { tag: 'script', injectTo: 'head-prepend', children: metrikaScript },
           {
@@ -51,6 +55,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         landing: resolve(import.meta.dirname, 'index.html'),
+        confirmEmail: resolve(import.meta.dirname, 'confirm-email/index.html'),
         diary: resolve(import.meta.dirname, 'diary/index.html'),
         offer: resolve(import.meta.dirname, 'offer/index.html'),
         privacy: resolve(import.meta.dirname, 'privacy/index.html'),

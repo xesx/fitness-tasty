@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "EnumUserAttributeKey" AS ENUM ('is_email_confirmed', 'agree_to_proc_personal_data', 'agree_to_receive_promo');
+CREATE TYPE "EnumUserAttributeKey" AS ENUM ('not_comfirmed_email', 'agree_to_proc_personal_data', 'agree_to_receive_promo');
 
 -- CreateTable
 CREATE TABLE "user_attributes" (

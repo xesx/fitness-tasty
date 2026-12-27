@@ -16,7 +16,7 @@ pnpm --filter @ft/repo... build
 
 - `create({ data })` — создание пользователя.
 - `isEmailRegistered({ email })` — проверка занятости email.
-- `createIfEmailAvailable({ data })` — создание пользователя, возвращает `null` при конфликте уникальности.
+- `createIfEmailAvailable({ data, trx })` — создаёт профиль с пустым `email` и резервирует адрес в атрибуте `not_comfirmed_email` внутри транзакции. При конфликте вызывающий код должен откатить транзакцию.
 - `findById({ id })` и `findByEmail({ email })` — поиск пользователя, возвращают `null`, если запись не найдена.
 - `findMany({ options })` — список пользователей с фильтрацией, сортировкой и пагинацией.
 - `update({ id, data })` — изменение пользователя.
@@ -45,14 +45,13 @@ export class AppModule {}
 
 Подключается через `UserAttributeRepoModule`. Ключ атрибута уникален для каждого пользователя.
 
-Допустимые ключи перечислены в `UserAttributeKey`. Для `is_email_confirmed`,
-`agree_to_proc_personal_data` и `agree_to_receive_promo` в `USER_ATTRIBUTE_DEFAULTS`
-задано значение `false`.
+Допустимые ключи перечислены в `UserAttributeKey`. Для `not_comfirmed_email` значение по умолчанию
+равно `null`. Для `agree_to_proc_personal_data` и `agree_to_receive_promo` оно равно `false`.
 
 - `findByKey({ userId, key })` — возвращает атрибут с сохранённым или стандартным значением.
 - `findAllByUserId({ userId })` — возвращает все допустимые атрибуты за один запрос.
 - `upsert({ userId, key, value })` — при первой записи создаёт атрибут, затем обновляет его.
-  Принимает логическое значение и возвращает сохранённую запись.
+  Принимает адрес для `not_comfirmed_email` и логические значения для согласий.
 
 При регистрации пользовательский API записывает переданные согласия через `upsert`.
 Методы чтения возвращают значения по умолчанию для отсутствующих строк.

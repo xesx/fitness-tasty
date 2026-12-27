@@ -19,3 +19,6 @@ export const registrationSchema = z.strictObject({
 
 export type LoginDto = z.infer<typeof loginSchema>
 export type RegistrationDto = z.infer<typeof registrationSchema>
+
+export const confirmEmailSchema = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) })
+export type ConfirmEmailDto = z.infer<typeof confirmEmailSchema>

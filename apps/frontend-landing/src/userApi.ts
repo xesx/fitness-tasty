@@ -4,8 +4,8 @@ const apiUrl = (
 ).replace(/\/$/, '')
 const sessionKey = 'ft.user.token'
 
-export type User = { id: number; firstName: string; email: string }
-type Session = { user: User; token: string; expiresAt: string }
+export type User = { id: number; firstName: string; email: string | null }
+export type Session = { user: User; token: string; expiresAt: string; confirmationSent?: boolean }
 
 type RequestOptions = { path: string; body?: object; token?: string; signal?: AbortSignal }
 
@@ -86,7 +86,7 @@ export async function authenticate(data: FormData) {
   const response = await post({ path: registering ? '/registration' : '/auth/login', body })
   const session: Session = await response.json()
 
-  if (!session.token || !session.user?.email || !(Date.parse(session.expiresAt) > Date.now())) {
+  if (!session.token || !session.user?.id || !(Date.parse(session.expiresAt) > Date.now())) {
     throw new Error('Invalid session')
   }
 
@@ -101,7 +101,7 @@ export async function getProfile({ token, signal }: ProfileRequest): Promise<Use
   const response = await post({ path: '/user/me', token, signal })
   const profile: User = await response.json()
 
-  if (!profile?.email) {
+  if (!profile?.id) {
     throw new Error('Invalid profile')
   }
 
@@ -110,4 +110,16 @@ export async function getProfile({ token, signal }: ProfileRequest): Promise<Use
 
 export async function logout(token: string) {
   return await post({ path: '/auth/logout', token })
+}
+
+export async function confirmEmail(token: string) {
+  const response = await post({ path: '/registration/confirm-email', body: { token } })
+  const result: { confirmed: boolean } = await response.json()
+  return result.confirmed
+}
+
+export async function resendConfirmation(token: string) {
+  const response = await post({ path: '/registration/resend-email', token })
+  const result: { sent: boolean } = await response.json()
+  return result.sent
 }

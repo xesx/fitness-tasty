@@ -4,11 +4,13 @@ import { AuthRepo, RepoTransaction, UserAttributeKey, UserAttributeRepo, UserRep
 
 import { type RegistrationDto, userProfileSchema } from '../schemas'
 import { AuthService } from './auth.service'
+import { EmailConfirmationService } from './email-confirmation.service'
 
 @Injectable()
 export class RegistrationService {
   constructor(
     private readonly auth: AuthService,
+    private readonly confirmation: EmailConfirmationService,
     private readonly authRepo: AuthRepo,
     private readonly userRepo: UserRepo,
     private readonly userAttributeRepo: UserAttributeRepo,
@@ -39,7 +41,7 @@ export class RegistrationService {
       })
 
       if (!created) {
-        return null
+        throw new ConflictException('Email is already registered')
       }
 
       const _awaitedConsent = await this.userAttributeRepo.upsert({
@@ -63,10 +65,12 @@ export class RegistrationService {
       return created
     })
 
-    if (!user) {
-      throw new ConflictException('Email is already registered')
+    const confirmationSent = await this.confirmation.send(user.id)
+    return {
+      user: userProfileSchema.parse(user),
+      token,
+      expiresAt: session.expiresAt,
+      confirmationSent,
     }
-
-    return { user: userProfileSchema.parse(user), token, expiresAt: session.expiresAt }
   }
 }

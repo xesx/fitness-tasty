@@ -75,6 +75,9 @@ importers:
 
   apps/backend-user-api:
     dependencies:
+      '@ft/lib':
+        specifier: workspace:*
+        version: link:../../lib
       '@ft/repo':
         specifier: workspace:*
         version: link:../../repo

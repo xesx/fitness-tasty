@@ -28,6 +28,28 @@ export class AuthRepo {
     return password?.passwordHash ?? null
   }
 
+  async saveEmailConfirmation({
+    userId,
+    tokenHash,
+    expiresAt,
+    trx = this.prisma,
+  }: UserParams & SessionData): Promise<void> {
+    const _awaitedConfirmation = await trx.userEmailConfirmation.upsert({
+      where: { userId },
+      create: { userId, tokenHash, expiresAt },
+      update: { tokenHash, expiresAt },
+    })
+  }
+
+  async consumeEmailConfirmation({ tokenHash, trx }: { tokenHash: string; trx: RepoTrx }) {
+    const [confirmation] = await trx.$queryRaw<{ userId: number }[]>`
+      DELETE FROM "user_email_confirmations"
+      WHERE "token_hash" = ${tokenHash} AND "expires_at" > CURRENT_TIMESTAMP
+      RETURNING "user_id" AS "userId"
+    `
+    return confirmation?.userId ?? null
+  }
+
   async createSession({ userId, session, trx = this.prisma }: SessionParams): Promise<void> {
     const _awaitedSession = await trx.userAuthSession.create({ data: { ...session, userId } })
   }

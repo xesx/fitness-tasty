@@ -14,6 +14,10 @@ const sessionSchema = z.object({
   user: userProfileSchema,
   token: z.string(),
   expiresAt: z.iso.datetime(),
+  confirmationSent: z
+    .boolean()
+    .optional()
+    .meta({ description: 'Результат отправки письма при регистрации' }),
 })
 
 function openApiSchema({ schema, io }: { schema: z.ZodType; io: 'input' | 'output' }) {
@@ -24,11 +28,14 @@ export function apiResponse(schema: z.ZodType) {
   return ApiOkResponse({ schema: openApiSchema({ schema, io: 'output' }) })
 }
 
-export function apiCredentials(schema: z.ZodType) {
+export function apiRequest(schema: z.ZodType) {
   return applyDecorators(
     ApiBody({ schema: openApiSchema({ schema, io: 'input' }) }),
-    apiResponse(sessionSchema),
-    ApiBadRequestResponse({ description: 'Ошибка валидации запроса' }),
+    ApiBadRequestResponse({ description: 'Ошибка валидации запроса или недействительная ссылка' }),
     ApiTooManyRequestsResponse({ description: 'Превышен лимит запросов' }),
   )
+}
+
+export function apiCredentials(schema: z.ZodType) {
+  return applyDecorators(apiRequest(schema), apiResponse(sessionSchema))
 }

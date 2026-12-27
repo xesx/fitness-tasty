@@ -10,7 +10,9 @@ export type UserAttributeResult = Omit<UserAttribute, 'updatedAt'> & { updatedAt
 type AttributeKey = { userId: number; key: UserAttributeKey }
 type FindParams = AttributeKey & { trx?: RepoTrx }
 type UserParams = { userId: number; trx?: RepoTrx }
-type UpsertParams = FindParams & { value: boolean }
+type EmailKey = typeof UserAttributeKey.not_comfirmed_email
+type UpsertParams = UserParams &
+  ({ key: EmailKey; value: string } | { key: Exclude<UserAttributeKey, EmailKey>; value: boolean })
 
 function defaultAttribute({ userId, key }: AttributeKey): UserAttributeResult {
   return { userId, key, value: USER_ATTRIBUTE_DEFAULTS[key], updatedAt: null }
@@ -32,6 +34,13 @@ export class UserAttributeRepo {
     return Object.values(UserAttributeKey).map(
       (key) => byKey.get(key) ?? defaultAttribute({ userId, key }),
     )
+  }
+
+  async deletePendingEmail({ userId, trx }: { userId: number; trx: RepoTrx }) {
+    const key = UserAttributeKey.not_comfirmed_email
+
+    const attribute = await trx.userAttribute.delete({ where: { userId_key: { userId, key } } })
+    return attribute.value
   }
 
   async upsert({ userId, key, value, trx = this.prisma }: UpsertParams): Promise<UserAttribute> {

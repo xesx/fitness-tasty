@@ -3,7 +3,7 @@ import './AuthDialog.css'
 import { type FormEvent, useLayoutEffect, useRef, useState } from 'react'
 
 import type { useAuthSession } from './useAuthSession'
-import { authenticate, authError, type User } from './userApi'
+import { authenticate, authError, resendConfirmation, type Session } from './userApi'
 
 const home = import.meta.env.BASE_URL
 const minPasswordLength = 6
@@ -36,6 +36,8 @@ export function AuthDialog({ onClose, session }: AuthDialogProps) {
   const [mode, setMode] = useState<AuthMode>('login')
   const { token, user, error, pending, signIn, handleLogout } = session
 
+  const [delivery, setDelivery] = useState<boolean>()
+
   useLayoutEffect(() => {
     const dialog = dialogRef.current
 
@@ -65,9 +67,10 @@ export function AuthDialog({ onClose, session }: AuthDialogProps) {
           {user && (
             <div className="auth-profile">
               <p>{user.firstName}</p>
-              <p>{user.email}</p>
+              {user.email && <p>{user.email}</p>}
             </div>
           )}
+          {user && user.email === null && <PendingEmail token={token} delivery={delivery} />}
           {error && <p role="alert">{error}</p>}
           {user || error ? (
             <button
@@ -88,10 +91,44 @@ export function AuthDialog({ onClose, session }: AuthDialogProps) {
           mode={mode}
           onDismiss={() => dialogRef.current?.close()}
           onSwitch={setMode}
-          onSuccess={signIn}
+          onSuccess={(session) => {
+            setDelivery(session.confirmationSent)
+            signIn(session)
+          }}
         />
       )}
     </dialog>
+  )
+}
+
+function PendingEmail({ token, delivery }: { token: string; delivery?: boolean }) {
+  const [sent, setSent] = useState(delivery)
+  const [sending, setSending] = useState(false)
+
+  async function resend() {
+    setSending(true)
+
+    try {
+      const delivered = await resendConfirmation(token)
+      setSent(delivered)
+    } catch {
+      setSent(false)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <div>
+      <p role="status">
+        {sent === false
+          ? 'Не удалось отправить письмо. Попробуйте ещё раз позже.'
+          : 'Подтвердите почту по ссылке из письма. Ссылка действует 24 часа.'}
+      </p>
+      <button className="text-link" type="button" disabled={sending} onClick={resend}>
+        {sending ? 'Отправляем…' : 'Отправить письмо повторно'}
+      </button>
+    </div>
   )
 }
 
@@ -117,7 +154,7 @@ type AuthFormProps = {
   mode: AuthMode
   onDismiss: () => void
   onSwitch: (mode: AuthMode) => void
-  onSuccess: (session: { user: User; token: string }) => void
+  onSuccess: (session: Session) => void
 }
 
 function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {

@@ -15,7 +15,7 @@ import {
   UserController,
 } from './controllers'
 import { SessionGuard } from './guards'
-import { AuthService, RegistrationService, UserService } from './services'
+import { AuthService, EmailConfirmationService, RegistrationService, UserService } from './services'
 
 @Module({
   imports: [
@@ -26,6 +26,12 @@ import { AuthService, RegistrationService, UserService } from './services'
     RepoTransactionModule,
   ],
   controllers: [AppController, AuthController, RegistrationController, UserController],
-  providers: [AuthService, RegistrationService, UserService, SessionGuard],
+  providers: [
+    AuthService,
+    EmailConfirmationService,
+    RegistrationService,
+    UserService,
+    SessionGuard,
+  ],
 })
 export class AppModule {}

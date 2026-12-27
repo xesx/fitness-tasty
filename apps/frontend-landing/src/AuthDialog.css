@@ -149,3 +149,18 @@
     gap: 16px;
   }
 }
+
+.confirmation {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 12px;
+}
+
+.confirmation .auth-card {
+  width: min(100%, 480px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-white);
+}
