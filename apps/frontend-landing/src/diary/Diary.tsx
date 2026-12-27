@@ -3,7 +3,7 @@ import './Diary.css'
 import { type ReactNode, type SubmitEvent, useEffect, useId, useRef, useState } from 'react'
 
 import { DiaryFoodField } from './DiaryFoodField'
-import { type DiaryEntries, type DiaryEntry, useDiaryEntries } from './useDiaryEntries'
+import { type DiaryEntries, type DiaryEntry, mealNames } from './useDiaryEntries'
 
 const entryKinds = [
   { value: 'meal', label: 'Приём пищи' },
@@ -33,7 +33,7 @@ const dayTimes = [
   { value: 'night', label: 'Ночью', yesterdayLabel: 'Ночь', time: '03:00' },
 ] as const
 
-const mealTypes = ['Завтрак', 'Обед', 'Ужин', 'Перекус']
+const mealTypes = Object.values(mealNames)
 const mealContexts = [
   'Спокойно',
   'В спешке',
@@ -88,11 +88,20 @@ type ChoicesProps = {
   name: string
   options: string[]
   multiple?: boolean
+  initial?: string[]
   value?: string
   onChange?: (value: string) => void
 }
 
-function DiaryChoices({ title, name, options, multiple = false, value, onChange }: ChoicesProps) {
+function DiaryChoices({
+  title,
+  name,
+  options,
+  multiple = false,
+  initial,
+  value,
+  onChange,
+}: ChoicesProps) {
   return (
     <fieldset className="diary-demo__choice-group">
       <legend>{title}</legend>
@@ -103,6 +112,7 @@ function DiaryChoices({ title, name, options, multiple = false, value, onChange 
               type={multiple ? 'checkbox' : 'radio'}
               name={name}
               value={option}
+              defaultChecked={initial?.includes(option)}
               checked={value === undefined ? undefined : value === option}
               onChange={onChange && (() => onChange(option))}
             />
@@ -120,9 +130,10 @@ type DiaryRatingProps = {
   labels: string[]
   value: number | null
   onChange: (value: number) => void
+  onClear?: () => void
 }
 
-function DiaryRating({ title, name, labels, value, onChange }: DiaryRatingProps) {
+function DiaryRating({ title, name, labels, value, onChange, onClear }: DiaryRatingProps) {
   return (
     <fieldset className="diary-demo__choice-group">
       <legend>{title}</legend>
@@ -146,6 +157,11 @@ function DiaryRating({ title, name, labels, value, onChange }: DiaryRatingProps)
       </div>
       <p className="diary-demo__rating-description" aria-live="polite">
         {value === null ? 'Не выбрано' : labels[value - 1]}
+        {value !== null && onClear && (
+          <button type="button" className="diary-demo__text-button" onClick={onClear}>
+            Сбросить
+          </button>
+        )}
       </p>
     </fieldset>
   )
@@ -171,6 +187,112 @@ function DiaryPhoto({ file, alt, onLoad, onError }: DiaryPhotoProps) {
   )
 }
 
+function EntryPhoto({ photo, alt }: { photo: File | string; alt: string }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
+  const image =
+    typeof photo === 'string' ? (
+      <img className="diary-demo__photo" src={photo} alt={alt} />
+    ) : (
+      <DiaryPhoto file={photo} alt={alt} />
+    )
+
+  return (
+    <>
+      <button
+        type="button"
+        className="diary-demo__thumbnail"
+        aria-label={`Увеличить фото · ${alt}`}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setOpen(true)
+          dialog.current?.showModal()
+        }}
+      >
+        {image}
+      </button>
+      <dialog
+        ref={dialog}
+        className="diary-demo__viewer"
+        aria-label={alt}
+        onClose={() => setOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            event.currentTarget.close()
+          }
+        }}
+      >
+        <button type="button" aria-label="Закрыть фото" onClick={() => dialog.current?.close()}>
+          ×
+        </button>
+        {open && image}
+      </dialog>
+    </>
+  )
+}
+
+type EntryContentProps = { entry: DiaryEntry; datetime?: string; actions?: ReactNode }
+
+export function EntryContent({ entry, datetime, actions }: EntryContentProps) {
+  const { time, day, comment } = entry
+  let title: string
+  let body = ''
+  let detail = ''
+
+  switch (entry.type) {
+    case 'MEAL': {
+      title = mealNames[entry.mealType]
+      body = entry.food
+      const ratings = [
+        entry.hungerLevelBefore && `До еды — ${hungerLabels[entry.hungerLevelBefore - 1]}`,
+        entry.fullnessLevelAfter && `После еды — ${fullnessLabels[entry.fullnessLevelAfter - 1]}`,
+      ]
+        .filter(Boolean)
+        .join(' → ')
+      detail = [ratings, ...entry.context].filter(Boolean).join(' · ')
+      break
+    }
+
+    case 'HUNGER':
+      title = `Уровень голода · ${entry.hungerLevel}/${hungerLabels.length}`
+      body = entry.reasons.join(' · ')
+      detail = hungerLabels[entry.hungerLevel - 1]
+      break
+
+    case 'THOUGHT':
+      title = entry.mood ? `Мысли · ${entry.mood}` : 'Мысли'
+      break
+  }
+
+  const photo = entry.type === 'MEAL' && entry.photo
+  return (
+    <li>
+      <div className="diary-demo__entry-content">
+        <div className="diary-demo__entry-heading">
+          <strong>{title}</strong>
+          <time dateTime={datetime ?? time}>
+            {datetime &&
+              new Date(datetime).toLocaleDateString('ru-RU', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              }) + ' · '}
+            {day === 'yesterday' && 'Вчера · '}
+            {time}
+          </time>
+        </div>
+        {body && <p>{body}</p>}
+        {detail && <p className="diary-demo__hint">{detail}</p>}
+        {comment && (
+          <p className={entry.type === 'THOUGHT' ? undefined : 'diary-demo__hint'}>{comment}</p>
+        )}
+        {photo && <EntryPhoto photo={photo} alt={`Фото еды · ${title}`} />}
+      </div>
+      {actions}
+    </li>
+  )
+}
+
 type DiaryProps = {
   id?: string
   title?: string
@@ -179,7 +301,7 @@ type DiaryProps = {
   actions?: ReactNode
   sidebar?: ReactNode
   showForm?: boolean
-  journal?: DiaryEntries
+  journal: DiaryEntries
 }
 
 export function Diary({
@@ -197,20 +319,86 @@ export function Diary({
   const formTitleId = `${instanceId}-form-title`
   const feedTitleId = `${instanceId}-feed-title`
   const CardHeading = cardHeadings[Heading]
-  const ownJournal = useDiaryEntries()
-  const { entries, addEntry } = journal ?? ownJournal
+  const { entries, addEntry } = journal
+  return (
+    <section className="diary-demo" id={id} aria-labelledby={titleId}>
+      <header className="diary-demo__heading">
+        <p>Демо · вымышленные данные</p>
+        <Heading className="diary-demo__title" id={titleId}>
+          {title}
+        </Heading>
+        {description && <p className="diary-demo__description">{description}</p>}
+        {actions}
+      </header>
+
+      <div
+        className="diary-demo__workspace ym-hide-content ym-disable-clickmap"
+        data-show-form={showForm}
+      >
+        <div hidden={!showForm}>
+          {showForm && (
+            <section className="diary-demo__card" aria-labelledby={formTitleId}>
+              <CardHeading className="diary-demo__card-title" id={formTitleId}>
+                Новая запись
+              </CardHeading>
+              <DiaryForm addEntry={addEntry} />
+            </section>
+          )}
+        </div>
+
+        <aside className="diary-demo__sidebar" aria-label="Лента дневника">
+          <section className="diary-demo__card" aria-labelledby={feedTitleId}>
+            <div className="diary-demo__feed-heading">
+              <CardHeading className="diary-demo__card-title" id={feedTitleId}>
+                Записи дневника
+              </CardHeading>
+              <span aria-label={`Всего записей — ${entries.length}`}>{entries.length}</span>
+            </div>
+            <ul className="diary-demo__entries" aria-labelledby={feedTitleId} role="list">
+              {entries.map((entry, index) => (
+                <EntryContent entry={entry} key={index} />
+              ))}
+            </ul>
+          </section>
+          {sidebar}
+        </aside>
+      </div>
+    </section>
+  )
+}
+
+type DiaryFormProps = {
+  addEntry: DiaryEntries['addEntry']
+  initial?: DiaryEntry
+  date?: { value: string; today: string; onChange: (value: string) => void }
+}
+
+export function DiaryForm({ addEntry, date, initial }: DiaryFormProps) {
+  const [saving, setSaving] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const photoButtonRef = useRef<HTMLButtonElement>(null)
-  const [kind, setKind] = useState<EntryKind>('meal')
+  const initialMeal = initial?.type === 'MEAL' ? initial : undefined
+  const initialHunger = initial?.type === 'HUNGER' ? initial : undefined
+  const initialThought = initial?.type === 'THOUGHT' ? initial : undefined
+  const [kind, setKind] = useState<EntryKind>(
+    initialThought ? 'thought' : initialHunger ? 'hunger' : 'meal',
+  )
+  const [mood, setMood] = useState(initialThought?.mood ?? '')
   const [day, setDay] = useState<'today' | 'yesterday'>('today')
   const [timePreset, setTimePreset] = useState<TimePreset>('now')
-  const [exactTime, setExactTime] = useState(formatTime)
-  const [meal, setMeal] = useState(getDefaultMeal)
-  const [ratings, setRatings] = useState(emptyRatings)
+  const [exactTime, setExactTime] = useState(() => initial?.time ?? formatTime())
+  const [meal, setMeal] = useState(() =>
+    initialMeal ? mealNames[initialMeal.mealType] : getDefaultMeal(),
+  )
+  const [ratings, setRatings] = useState<typeof emptyRatings>({
+    beforeMeal: initialMeal?.hungerLevelBefore ?? null,
+    afterMeal: initialMeal?.fullnessLevelAfter ?? null,
+    hunger: initialHunger?.hungerLevel ?? null,
+  })
   const [status, setStatus] = useState('')
-  const [photo, setPhoto] = useState<File>()
-  const [photoReady, setPhotoReady] = useState(false)
+  const [photo, setPhoto] = useState(initialMeal?.photo)
+  const [photoReady, setPhotoReady] = useState(typeof initialMeal?.photo === 'string')
   const [photoError, setPhotoError] = useState('')
   const timeOptions = [
     ...(day === 'today' || relativeTimes.some(({ value }) => value === timePreset)
@@ -289,7 +477,7 @@ export function Diary({
       form.removeEventListener('focusout', cancelScroll)
       viewport?.removeEventListener('resize', handleViewportResize)
     }
-  }, [showForm])
+  }, [])
 
   function changeDay(nextDay: 'today' | 'yesterday') {
     setDay(nextDay)
@@ -316,16 +504,16 @@ export function Diary({
     }
   }
 
-  function submitEntry(event: SubmitEvent<HTMLFormElement>) {
+  async function submitEntry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (kind === 'meal' && photo && !photoReady) {
+    if (saving || (kind === 'meal' && photo && !photoReady)) {
       return
     }
 
     const form = event.currentTarget
     const data = new FormData(form)
-    const entryTime = { time: exactTime, exact: true, day }
+    const entryTime = { time: exactTime, day: date ? undefined : day }
     const note = String(data.get('diaryNote') ?? '').trim()
     const textField = kind === 'thought' ? 'diaryObservation' : 'search'
     const input = String(data.get(textField) ?? '').trim()
@@ -343,18 +531,23 @@ export function Diary({
 
     switch (kind) {
       case 'meal': {
-        const ratingSummary = [
-          ratings.beforeMeal !== null && `До еды — ${hungerLabels[ratings.beforeMeal - 1]}`,
-          ratings.afterMeal !== null && `После еды — ${fullnessLabels[ratings.afterMeal - 1]}`,
-        ]
-          .filter(Boolean)
-          .join(' → ')
+        const mealType = (Object.keys(mealNames) as (keyof typeof mealNames)[]).find(
+          (key) => mealNames[key] === meal,
+        )
+
+        if (!mealType) {
+          return
+        }
+
         entry = {
           ...entryTime,
-          title: meal,
-          body: text,
-          detail: [ratingSummary, ...data.getAll('context')].filter(Boolean).join(' · '),
-          note,
+          type: 'MEAL',
+          mealType,
+          food: text,
+          context: data.getAll('context').map(String),
+          hungerLevelBefore: ratings.beforeMeal ?? undefined,
+          fullnessLevelAfter: ratings.afterMeal ?? undefined,
+          comment: note || undefined,
           photo,
         }
         break
@@ -369,307 +562,318 @@ export function Diary({
 
         entry = {
           ...entryTime,
-          title: `Уровень голода · ${ratings.hunger}/${hungerLabels.length}`,
-          body: String(data.get('hungerKind') ?? ''),
-          detail: hungerLabels[ratings.hunger - 1],
-          note,
+          type: 'HUNGER',
+          hungerLevel: ratings.hunger,
+          reasons: data.getAll('hungerKind').map(String),
+          comment: note || undefined,
         }
         break
 
       case 'thought': {
-        const mood = data.get('mood')
-        entry = { ...entryTime, title: mood ? `Мысли · ${mood}` : 'Мысли', body: text }
+        entry = { ...entryTime, type: 'THOUGHT', mood: mood || undefined, comment: text }
         break
       }
     }
 
-    addEntry(entry)
+    setSaving(true)
+    setStatus('')
+
+    try {
+      await addEntry(entry)
+    } catch (error) {
+      setStatus(
+        error instanceof Error && !(error instanceof TypeError)
+          ? error.message
+          : 'Не удалось сохранить запись. Попробуйте ещё раз.',
+      )
+      return
+    } finally {
+      setSaving(false)
+    }
+
+    if (date) {
+      return
+    }
+
     form.reset()
     changeDay('today')
     setMeal(getDefaultMeal())
     setRatings(emptyRatings)
+    setMood('')
     setPhoto(undefined)
     setPhotoError('')
     setStatus('Запись добавлена в ленту.')
   }
 
   return (
-    <section className="diary-demo" id={id} aria-labelledby={titleId}>
-      <header className="diary-demo__heading">
-        <p>Демо · вымышленные данные</p>
-        <Heading className="diary-demo__title" id={titleId}>
-          {title}
-        </Heading>
-        {description && <p className="diary-demo__description">{description}</p>}
-        {actions}
-      </header>
+    <form
+      ref={formRef}
+      inert={saving}
+      className="diary-demo__form ym-disable-submit"
+      autoComplete="off"
+      onSubmit={submitEntry}
+      onInput={() => setStatus('')}
+    >
+      <fieldset className="diary-demo__kinds" aria-label="Тип записи">
+        {entryKinds.map(({ value, label }) => (
+          <label className="diary-demo__choice" key={value}>
+            <input
+              type="radio"
+              name="kind"
+              value={value}
+              checked={value === kind}
+              onChange={() => setKind(value)}
+            />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
 
-      <div
-        className="diary-demo__workspace ym-hide-content ym-disable-clickmap"
-        data-show-form={showForm}
-      >
-        <div hidden={!showForm}>
-          {showForm && (
-            <section className="diary-demo__card" aria-labelledby={formTitleId}>
-              <CardHeading className="diary-demo__card-title" id={formTitleId}>
-                Новая запись
-              </CardHeading>
-              <form
-                ref={formRef}
-                className="diary-demo__form ym-disable-submit"
-                autoComplete="off"
-                onSubmit={submitEntry}
-                onInput={() => setStatus('')}
+      <div className="diary-demo__time-fields">
+        {date ? (
+          <>
+            <label className="diary-demo__field">
+              Дата
+              <input
+                type="date"
+                name="entryDate"
+                required
+                value={date.value}
+                max={date.today}
+                onChange={(event) => date.onChange(event.currentTarget.value)}
+              />
+            </label>
+            <label className="diary-demo__field">
+              Время
+              <input
+                type="time"
+                name="exactTime"
+                required
+                value={exactTime}
+                onChange={(event) => setExactTime(event.currentTarget.value)}
+              />
+            </label>
+          </>
+        ) : (
+          <>
+            <label className="diary-demo__field diary-demo__select-field">
+              День
+              <select
+                name="day"
+                value={day}
+                onChange={(event) =>
+                  changeDay(event.currentTarget.value === 'yesterday' ? 'yesterday' : 'today')
+                }
               >
-                <fieldset className="diary-demo__kinds" aria-label="Тип записи">
-                  {entryKinds.map(({ value, label }) => (
-                    <label className="diary-demo__choice" key={value}>
-                      <input
-                        type="radio"
-                        name="kind"
-                        value={value}
-                        checked={value === kind}
-                        onChange={() => setKind(value)}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                </fieldset>
-
-                <div className="diary-demo__time-fields">
-                  <label className="diary-demo__field diary-demo__select-field">
-                    День
-                    <select
-                      name="day"
-                      value={day}
-                      onChange={(event) =>
-                        changeDay(event.currentTarget.value === 'yesterday' ? 'yesterday' : 'today')
-                      }
-                    >
-                      <option value="today">Сегодня</option>
-                      <option value="yesterday">Вчера</option>
-                    </select>
-                  </label>
-                  <fieldset className="diary-demo__time-group">
-                    <legend>Время</legend>
-                    <div className="diary-demo__time-inputs">
-                      <div className="diary-demo__field diary-demo__select-field">
-                        <select
-                          name="time"
-                          aria-label="Относительное время"
-                          value={timePreset}
-                          onChange={(event) => changeTimePreset(event.currentTarget.value)}
-                        >
-                          {timeOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {day === 'yesterday' && 'yesterdayLabel' in option
-                                ? option.yesterdayLabel
-                                : option.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="diary-demo__field diary-demo__exact-time">
-                        <input
-                          type="time"
-                          name="exactTime"
-                          aria-label="Точное время"
-                          required
-                          value={exactTime}
-                          onChange={(event) => setExactTime(event.currentTarget.value)}
-                        />
-                      </div>
-                    </div>
-                  </fieldset>
-                </div>
-
-                <fieldset
-                  className="diary-demo__fields"
-                  disabled={kind !== 'meal'}
-                  hidden={kind !== 'meal'}
-                >
-                  <DiaryChoices
-                    title="Вид приёма пищи"
-                    name="meal"
-                    options={mealTypes}
-                    value={meal}
-                    onChange={setMeal}
-                  />
-                  <DiaryFoodField />
-                  <div className="diary-demo__photo-field">
-                    <input
-                      ref={photoInputRef}
-                      type="file"
-                      accept="image/*"
-                      hidden
-                      onChange={(event) => {
-                        const file = event.currentTarget.files?.[0]
-                        event.currentTarget.value = ''
-
-                        if (!file) {
-                          return
-                        }
-
-                        setPhotoReady(false)
-                        setPhotoError('')
-                        setPhoto(file)
-                      }}
-                    />
-                    <div className="diary-demo__photo-actions">
-                      <button
-                        ref={photoButtonRef}
-                        className="diary-demo__button diary-demo__button--secondary"
-                        type="button"
-                        onClick={() => photoInputRef.current?.click()}
-                      >
-                        {photo ? 'Заменить фото' : 'Добавить фото'}
-                      </button>
-                      {photo && (
-                        <button
-                          className="diary-demo__text-button"
-                          type="button"
-                          onClick={() => {
-                            setPhoto(undefined)
-                            photoButtonRef.current?.focus()
-                          }}
-                        >
-                          Убрать фото
-                        </button>
-                      )}
-                    </div>
-                    {photo && (
-                      <DiaryPhoto
-                        file={photo}
-                        alt="Предпросмотр фото еды"
-                        onLoad={() => setPhotoReady(true)}
-                        onError={() => {
-                          setPhoto(undefined)
-                          setPhotoError('Не удалось открыть фото. Выберите другое изображение.')
-                        }}
-                      />
-                    )}
-                    {photoError && <p role="alert">{photoError}</p>}
-                  </div>
-                  <DiaryRating
-                    title="Голод перед едой"
-                    name="beforeMeal"
-                    labels={hungerLabels}
-                    value={ratings.beforeMeal}
-                    onChange={(value) =>
-                      setRatings((current) => ({ ...current, beforeMeal: value }))
-                    }
-                  />
-                  <DiaryRating
-                    title="Сытость после еды"
-                    name="afterMeal"
-                    labels={fullnessLabels}
-                    value={ratings.afterMeal}
-                    onChange={(value) =>
-                      setRatings((current) => ({ ...current, afterMeal: value }))
-                    }
-                  />
-                  <DiaryChoices
-                    title="Как проходил приём пищи"
-                    name="context"
-                    options={mealContexts}
-                    multiple
-                  />
-                  <label className="diary-demo__field">
-                    Комментарий (необязательно)
-                    <input name="diaryNote" autoComplete="off" maxLength={160} />
-                  </label>
-                </fieldset>
-
-                <fieldset
-                  className="diary-demo__fields"
-                  disabled={kind !== 'hunger'}
-                  hidden={kind !== 'hunger'}
-                >
-                  <DiaryRating
-                    title="Уровень голода сейчас"
-                    name="hunger"
-                    labels={hungerLabels}
-                    value={ratings.hunger}
-                    onChange={(value) => setRatings((current) => ({ ...current, hunger: value }))}
-                  />
-                  <DiaryChoices
-                    title="На что это больше похоже"
-                    name="hungerKind"
-                    options={hungerKinds}
-                  />
-                  <label className="diary-demo__field">
-                    Комментарий (необязательно)
-                    <input name="diaryNote" autoComplete="off" maxLength={160} />
-                  </label>
-                </fieldset>
-
-                <fieldset
-                  className="diary-demo__fields"
-                  disabled={kind !== 'thought'}
-                  hidden={kind !== 'thought'}
-                >
-                  <DiaryChoices title="Состояние и эмоции" name="mood" options={moods} />
-                  <label className="diary-demo__field">
-                    Мысли и наблюдения
-                    <textarea
-                      name="diaryObservation"
-                      autoComplete="off"
-                      rows={4}
-                      maxLength={400}
-                      required
-                    />
-                  </label>
-                </fieldset>
-
-                <p className="diary-demo__hint">Записи хранятся до обновления страницы.</p>
-                <div className="diary-demo__submit">
-                  <button
-                    className="diary-demo__button diary-demo__button--primary"
-                    type="submit"
-                    disabled={kind === 'meal' && !!photo && !photoReady}
+                <option value="today">Сегодня</option>
+                <option value="yesterday">Вчера</option>
+              </select>
+            </label>
+            <fieldset className="diary-demo__time-group">
+              <legend>Время</legend>
+              <div className="diary-demo__time-inputs">
+                <div className="diary-demo__field diary-demo__select-field">
+                  <select
+                    name="time"
+                    aria-label="Относительное время"
+                    value={timePreset}
+                    onChange={(event) => changeTimePreset(event.currentTarget.value)}
                   >
-                    Сохранить запись
-                  </button>
-                  <p role="status">{status}</p>
+                    {timeOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {day === 'yesterday' && 'yesterdayLabel' in option
+                          ? option.yesterdayLabel
+                          : option.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </form>
-            </section>
-          )}
-        </div>
-
-        <aside className="diary-demo__sidebar" aria-label="Лента дневника">
-          <section className="diary-demo__card" aria-labelledby={feedTitleId}>
-            <div className="diary-demo__feed-heading">
-              <CardHeading className="diary-demo__card-title" id={feedTitleId}>
-                Записи дневника
-              </CardHeading>
-              <span aria-label={`Всего записей — ${entries.length}`}>{entries.length}</span>
-            </div>
-            <ul className="diary-demo__entries" aria-labelledby={feedTitleId} role="list">
-              {entries.map(({ time, exact, day, title, body, detail, note, photo }, index) => (
-                <li key={index}>
-                  <div className="diary-demo__entry-heading">
-                    <strong>{title}</strong>
-                    {exact ? (
-                      <time dateTime={time}>
-                        {day === 'yesterday' && 'Вчера · '}
-                        {time}
-                      </time>
-                    ) : (
-                      <span>{time}</span>
-                    )}
-                  </div>
-                  {body && <p>{body}</p>}
-                  {detail && <p className="diary-demo__hint">{detail}</p>}
-                  {note && <p className="diary-demo__hint">{note}</p>}
-                  {photo && <DiaryPhoto file={photo} alt={`Фото еды · ${title}`} />}
-                </li>
-              ))}
-            </ul>
-          </section>
-          {sidebar}
-        </aside>
+                <div className="diary-demo__field diary-demo__exact-time">
+                  <input
+                    type="time"
+                    name="exactTime"
+                    aria-label="Точное время"
+                    required
+                    value={exactTime}
+                    onChange={(event) => setExactTime(event.currentTarget.value)}
+                  />
+                </div>
+              </div>
+            </fieldset>
+          </>
+        )}
       </div>
-    </section>
+
+      <fieldset className="diary-demo__fields" disabled={kind !== 'meal'} hidden={kind !== 'meal'}>
+        <DiaryChoices
+          title="Вид приёма пищи"
+          name="meal"
+          options={mealTypes}
+          value={meal}
+          onChange={setMeal}
+        />
+        <DiaryFoodField defaultValue={initialMeal?.food} />
+        <div className="diary-demo__photo-field">
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0]
+              event.currentTarget.value = ''
+
+              if (!file) {
+                return
+              }
+
+              setPhotoReady(false)
+              setPhotoError('')
+              setPhoto(file)
+            }}
+          />
+          <div className="diary-demo__photo-actions">
+            <button
+              ref={photoButtonRef}
+              className="diary-demo__button diary-demo__button--secondary"
+              type="button"
+              onClick={() => photoInputRef.current?.click()}
+            >
+              {photo ? 'Заменить фото' : 'Добавить фото'}
+            </button>
+            {photo && (
+              <button
+                className="diary-demo__text-button"
+                type="button"
+                onClick={() => {
+                  setPhoto(undefined)
+                  photoButtonRef.current?.focus()
+                }}
+              >
+                Убрать фото
+              </button>
+            )}
+          </div>
+          {typeof photo === 'string' ? (
+            <img className="diary-demo__photo" src={photo} alt="Фото еды" />
+          ) : (
+            photo && (
+              <DiaryPhoto
+                file={photo}
+                alt="Предпросмотр фото еды"
+                onLoad={() => setPhotoReady(true)}
+                onError={() => {
+                  setPhoto(undefined)
+                  setPhotoError('Не удалось открыть фото. Выберите другое изображение.')
+                }}
+              />
+            )
+          )}
+          {photoError && <p role="alert">{photoError}</p>}
+        </div>
+        <DiaryRating
+          title="Голод перед едой"
+          name="beforeMeal"
+          labels={hungerLabels}
+          value={ratings.beforeMeal}
+          onClear={() => setRatings((current) => ({ ...current, beforeMeal: null }))}
+          onChange={(value) => setRatings((current) => ({ ...current, beforeMeal: value }))}
+        />
+        <DiaryRating
+          title="Сытость после еды"
+          name="afterMeal"
+          labels={fullnessLabels}
+          value={ratings.afterMeal}
+          onClear={() => setRatings((current) => ({ ...current, afterMeal: null }))}
+          onChange={(value) => setRatings((current) => ({ ...current, afterMeal: value }))}
+        />
+        <DiaryChoices
+          title="Как проходил приём пищи"
+          name="context"
+          initial={initialMeal?.context}
+          options={mealContexts}
+          multiple
+        />
+        <label className="diary-demo__field">
+          Комментарий (необязательно)
+          <input
+            name="diaryNote"
+            defaultValue={initialMeal?.comment}
+            autoComplete="off"
+            maxLength={160}
+          />
+        </label>
+      </fieldset>
+
+      <fieldset
+        className="diary-demo__fields"
+        disabled={kind !== 'hunger'}
+        hidden={kind !== 'hunger'}
+      >
+        <DiaryRating
+          title="Уровень голода сейчас"
+          name="hunger"
+          labels={hungerLabels}
+          value={ratings.hunger}
+          onChange={(value) => setRatings((current) => ({ ...current, hunger: value }))}
+        />
+        <DiaryChoices
+          title="На что это больше похоже"
+          name="hungerKind"
+          initial={initialHunger?.reasons}
+          options={hungerKinds}
+        />
+        <label className="diary-demo__field">
+          Комментарий (необязательно)
+          <input
+            name="diaryNote"
+            defaultValue={initialHunger?.comment}
+            autoComplete="off"
+            maxLength={160}
+          />
+        </label>
+      </fieldset>
+
+      <fieldset
+        className="diary-demo__fields"
+        disabled={kind !== 'thought'}
+        hidden={kind !== 'thought'}
+      >
+        <DiaryChoices
+          title="Состояние и эмоции"
+          name="mood"
+          value={mood}
+          onChange={setMood}
+          options={moods}
+        />
+        {mood && (
+          <button type="button" className="diary-demo__text-button" onClick={() => setMood('')}>
+            Сбросить эмоцию
+          </button>
+        )}
+        <label className="diary-demo__field">
+          Мысли и наблюдения
+          <textarea
+            name="diaryObservation"
+            defaultValue={initialThought?.comment}
+            autoComplete="off"
+            rows={4}
+            maxLength={400}
+            required
+          />
+        </label>
+      </fieldset>
+      {!date && <p className="diary-demo__hint">Записи хранятся до обновления страницы.</p>}
+      <div className="diary-demo__submit">
+        <button
+          className="diary-demo__button diary-demo__button--primary"
+          type="submit"
+          disabled={saving || (kind === 'meal' && !!photo && !photoReady)}
+        >
+          {saving ? 'Сохраняем…' : initial ? 'Сохранить изменения' : 'Сохранить запись'}
+        </button>
+        <p role="status">{status}</p>
+      </div>
+    </form>
   )
 }

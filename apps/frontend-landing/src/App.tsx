@@ -3,6 +3,7 @@ import './App.css'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { About } from './About'
+import { AccountLinks } from './AccountNavigation'
 import { AuthDialog } from './AuthDialog'
 import { BookingDialog, type BookingTopic, ContactSection, SiteFooter } from './Contact'
 import { consultationDurationMinutes, navigation, services } from './content'
@@ -76,21 +77,7 @@ function AccountMenu({ firstName, onOpen }: AccountMenuProps) {
         </svg>
       </button>
       <ul className="account-menu__list" id={listId} hidden={!open}>
-        <li>
-          <a href={`${import.meta.env.BASE_URL}profile/`} onClick={() => setOpen(false)}>
-            Профайл
-          </a>
-        </li>
-        <li>
-          <a href={`${import.meta.env.BASE_URL}diary/`} onClick={() => setOpen(false)}>
-            Дневник
-          </a>
-        </li>
-        <li>
-          <button type="button" disabled>
-            Прогресс
-          </button>
-        </li>
+        <AccountLinks onNavigate={() => setOpen(false)} />
       </ul>
     </div>
   )

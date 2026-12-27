@@ -1,9 +1,230 @@
 .diary-page {
-  display: grid;
-  gap: 16px;
-  padding-block: 16px 40px;
+  max-width: 1080px;
+  padding-block: clamp(24px, 5vw, 64px);
+  color: var(--brand);
 }
 
-.diary-page > a {
-  justify-self: start;
+.diary-page .diary-demo {
+  gap: 24px;
+}
+
+.diary-page .diary-demo__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.diary-page h1 {
+  color: var(--brand);
+  font-size: clamp(40px, 5vw, 60px);
+  line-height: 1.1;
+}
+
+.diary-filters {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.5fr) repeat(2, minmax(160px, 1fr)) auto;
+  align-items: end;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-white);
+}
+
+.diary-filters label {
+  font-size: 14px;
+}
+
+.diary-filters :is(input, select) {
+  font-size: 16px;
+  color-scheme: light;
+}
+
+.diary-filters button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.diary-dialog {
+  width: min(680px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overscroll-behavior: contain;
+  color: var(--ink);
+}
+
+.diary-dialog::backdrop {
+  background: rgb(0 19 46 / 55%);
+}
+
+.diary-dialog .diary-demo__feed-heading {
+  align-items: center;
+}
+
+.diary-dialog__close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--brand);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.diary-dialog__close:hover {
+  background: var(--surface-alt);
+}
+
+body:has(.diary-dialog[open]) {
+  overflow: hidden;
+}
+
+.diary-empty {
+  color: var(--muted);
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.diary-page .diary-demo__entries:empty {
+  display: none;
+}
+
+.diary-page .diary-demo__card-title {
+  color: var(--brand);
+  font-size: 32px;
+}
+
+.diary-page .diary-demo__entries li {
+  padding: 14px 16px;
+  background: var(--surface-white);
+  gap: 4px;
+  border-radius: 12px;
+}
+
+@container (min-width: 736px) {
+  .diary-page .diary-demo__entries li:has(.diary-entry-actions) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 16px 12px 20px;
+  }
+}
+
+.diary-page .diary-demo__entry-heading time {
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.diary-page .diary-demo__photo-field {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.diary-dialog .diary-demo__time-fields > .diary-demo__field {
+  flex: 1 1 150px;
+}
+
+.diary-page .diary-demo__photo-field .diary-demo__photo {
+  max-height: 280px;
+  object-fit: contain;
+}
+
+@container (max-width: 735px) {
+  .diary-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .diary-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .diary-filters button {
+    justify-self: start;
+  }
+}
+
+.diary-more {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.diary-more button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.diary-entry-actions {
+  display: flex;
+  justify-self: end;
+  gap: 4px;
+}
+
+.diary-entry-actions button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.diary-entry-actions button:enabled:hover {
+  background: var(--surface-alt);
+}
+
+.diary-entry-actions .diary-delete {
+  color: #922e29;
+}
+
+.diary-entry-actions .diary-delete:enabled:hover {
+  background: #fbecea;
+}
+
+.diary-entry-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (pointer: coarse) {
+  .diary-entry-actions button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.diary-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.diary-confirm__delete {
+  background: #922e29;
+  color: var(--surface-white);
+}
+
+.diary-confirm__delete:hover {
+  background: #77231f;
+}
+
+.diary-dialog:has(.diary-confirm) {
+  width: min(480px, calc(100% - 24px));
 }

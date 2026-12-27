@@ -1,18 +1,16 @@
 import './index.css'
-import './DiaryPage.css'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { Diary } from './diary/Diary'
+import { AccountHeader } from './AccountNavigation'
+import { DiaryPage } from './DiaryPage'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <AccountHeader current="diary" />
     <main className="container diary-page">
-      <a className="text-link" href={`${import.meta.env.BASE_URL}#diary-demo`}>
-        Вернуться на сайт
-      </a>
-      <Diary headingAs="h1" title="Дневник питания" />
+      <DiaryPage />
     </main>
   </StrictMode>,
 )

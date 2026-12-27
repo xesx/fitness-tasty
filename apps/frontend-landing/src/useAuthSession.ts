@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { authError, clearSession, getProfile, getToken, logout, type User } from './userApi'
 
@@ -74,7 +74,7 @@ export function useAuthSession() {
     }
   }, [token, user])
 
-  function signOut() {
+  const signOut = useCallback(() => {
     if (token) {
       clearSession(token)
     }
@@ -82,7 +82,7 @@ export function useAuthSession() {
     setToken(null)
     setUser(null)
     setError('')
-  }
+  }, [token])
 
   async function handleLogout() {
     if (!token) {

@@ -19,7 +19,7 @@ export type Session = { user: User; token: string; expiresAt: string; confirmati
 
 type RequestOptions = { path: string; body?: object; token?: string; signal?: AbortSignal }
 
-async function post({ path, body, token, signal }: RequestOptions) {
+export async function post({ path, body, token, signal }: RequestOptions) {
   const headers = new Headers()
 
   if (token) {

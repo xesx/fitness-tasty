@@ -63,7 +63,7 @@ function findSuggestions({ text, caret, maxLength }: SuggestionParams): Suggesti
   return null
 }
 
-export function DiaryFoodField() {
+export function DiaryFoodField({ defaultValue }: { defaultValue?: string }) {
   const fieldId = useId()
   const hintId = `${fieldId}-hint`
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -137,6 +137,7 @@ export function DiaryFoodField() {
         <textarea
           id={fieldId}
           name="search"
+          defaultValue={defaultValue}
           autoComplete="off"
           ref={textarea}
           rows={3}

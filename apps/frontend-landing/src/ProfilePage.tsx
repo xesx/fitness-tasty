@@ -2,6 +2,7 @@ import './ProfilePage.css'
 
 import { type FormEvent, useEffect, useState } from 'react'
 
+import { AccountHeader } from './AccountNavigation'
 import { AuthDialog, PendingEmail } from './AuthDialog'
 import { useAuthSession } from './useAuthSession'
 import {
@@ -13,7 +14,6 @@ import {
   type User,
 } from './userApi'
 
-const home = import.meta.env.BASE_URL
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC' })
 const genderLabels = { female: 'Женский', male: 'Мужской' }
 
@@ -248,12 +248,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <header className="profile-header">
-        <div className="container">
-          <a href={home}>Анна Алехина</a>
-          <a href={home}>На главную</a>
-        </div>
-      </header>
+      <AccountHeader current="profile" />
       <main className="container profile-page">
         <h1>Профайл</h1>
         {error && <p role="alert">{error}</p>}
