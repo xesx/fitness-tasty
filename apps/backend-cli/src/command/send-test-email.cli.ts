@@ -36,7 +36,7 @@ export class SendTestEmailCli {
         }
         const html = await lib.templater.renderTemplate({ name: 'confirm-email.html', data })
 
-        const _awaitedDelivery = await mailer.sendMail({
+        await mailer.sendMail({
           to,
           subject: 'Anna Alekhina — email confirmation',
           html,

@@ -16,7 +16,7 @@ const passwordOptions = {
   timeCost: 2,
   parallelism: 1,
 }
-const dayMs = 24 * 60 * 60 * 1000
+const hourMs = 60 * 60 * 1000
 
 export type AuthSession = { tokenHash: string; user: UserProfile }
 
@@ -45,8 +45,8 @@ export class AuthService implements OnModuleInit {
 
   generateSession(rememberMe = false) {
     const token = randomBytes(32).toString('base64url')
-    const lifetimeDays = rememberMe ? 30 : 7
-    const expiresAt = new Date(Date.now() + lifetimeDays * dayMs)
+    const lifetimeHours = rememberMe ? 30 * 24 : 12
+    const expiresAt = new Date(Date.now() + lifetimeHours * hourMs)
     return { token, tokenHash: hashToken(token), expiresAt }
   }
 

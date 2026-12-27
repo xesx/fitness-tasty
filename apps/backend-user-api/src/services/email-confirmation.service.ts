@@ -3,9 +3,11 @@ import { createHash, randomBytes } from 'node:crypto'
 import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common'
 
 import lib from '@ft/lib'
-import { AuthRepo, RepoTransaction, UserAttributeKey, UserAttributeRepo, UserRepo } from '@ft/repo'
+import * as repo from '@ft/repo'
 
-const pendingKey = UserAttributeKey.not_comfirmed_email
+import { MailerService } from './mailer.service'
+
+const pendingKey = repo.UserAttributeKey.not_comfirmed_email
 const lifetimeMs = 24 * 60 * 60 * 1000
 
 function hashConfirmation(token: string) {
@@ -15,10 +17,11 @@ function hashConfirmation(token: string) {
 @Injectable()
 export class EmailConfirmationService {
   constructor(
-    private readonly authRepo: AuthRepo,
-    private readonly attributes: UserAttributeRepo,
-    private readonly users: UserRepo,
-    private readonly transaction: RepoTransaction,
+    private readonly mailer: MailerService,
+    private readonly confirmations: repo.UserConfirmationRepo,
+    private readonly attributes: repo.UserAttributeRepo,
+    private readonly users: repo.UserRepo,
+    private readonly transaction: repo.RepoTransaction,
   ) {}
 
   async send(userId: number): Promise<boolean> {
@@ -59,32 +62,19 @@ export class EmailConfirmationService {
     }
 
     link.hash = token
-    const data = { recipient: email, confirmationUrl: link.href }
 
-    const [html, text] = await Promise.all([
-      lib.templater.renderTemplate({ name: 'confirm-email.html', data }),
-      lib.templater.renderTemplate({ name: 'confirm-email.txt', data }),
-    ])
-    const mailer = lib.mailer.createMailer({
-      host: lib.env.required('SMTP_HOST'),
-      port: Number(lib.env.required('SMTP_PORT')),
-      user: lib.env.required('SMTP_USER'),
-      password: lib.env.required('SMTP_PASSWORD'),
-      from: lib.env.required('SMTP_FROM'),
-      domain: lib.env.required('SMTP_DOMAIN'),
-    })
-
-    await this.authRepo.upsertEmailConfirmation({
+    await this.confirmations.upsert({
+      type: repo.UserConfirmationType.email,
       userId,
       tokenHash: hashConfirmation(token),
       expiresAt,
     })
 
-    const _awaitedDelivery = await mailer.sendMail({
+    await this.mailer.send({
       to: email,
       subject: 'Anna Alekhina — подтверждение почты',
-      html,
-      text,
+      template: 'confirm-email',
+      data: { recipient: email, confirmationUrl: link.href },
     })
     return true
   }
@@ -94,7 +84,8 @@ export class EmailConfirmationService {
 
     try {
       await this.transaction.run(async (trx) => {
-        const confirmation = await this.authRepo.deleteEmailConfirmation({
+        const confirmation = await this.confirmations.delete({
+          type: repo.UserConfirmationType.email,
           tokenHash,
           expiresAtGt: new Date(),
           trx,
@@ -111,7 +102,7 @@ export class EmailConfirmationService {
           throw new BadRequestException('Invalid pending email')
         }
 
-        const _awaitedUser = await this.users.update({ id: userId, email, trx })
+        await this.users.update({ id: userId, email, trx })
       })
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'P2002') {

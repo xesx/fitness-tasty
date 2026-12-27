@@ -40,16 +40,21 @@ export class RegistrationService {
 
     try {
       user = await this.transaction.run(async (trx) => {
-        const created = await this.userRepo.create({ username, firstName, phone: phone || null, trx })
+        const created = await this.userRepo.create({
+          username,
+          firstName,
+          phone: phone || null,
+          trx,
+        })
 
-        const _awaitedEmail = await this.userAttributeRepo.upsert({
+        await this.userAttributeRepo.upsert({
           userId: created.id,
           key: UserAttributeKey.not_comfirmed_email,
           value: email,
           trx,
         })
 
-        const _awaitedConsent = await this.userAttributeRepo.upsert({
+        await this.userAttributeRepo.upsert({
           userId: created.id,
           key: UserAttributeKey.agree_to_proc_personal_data,
           value: agreeToProcPersonalData,
@@ -57,7 +62,7 @@ export class RegistrationService {
         })
 
         if (agreeToReceivePromo !== undefined) {
-          const _awaitedPromo = await this.userAttributeRepo.upsert({
+          await this.userAttributeRepo.upsert({
             userId: created.id,
             key: UserAttributeKey.agree_to_receive_promo,
             value: agreeToReceivePromo,

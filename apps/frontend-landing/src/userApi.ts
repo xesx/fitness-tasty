@@ -54,17 +54,15 @@ export function authError(error: unknown) {
 
 export function getToken() {
   try {
-    return sessionStorage.getItem(sessionKey) ?? localStorage.getItem(sessionKey)
+    return localStorage.getItem(sessionKey)
   } catch {
     return null
   }
 }
 
 export function clearSession(token: string) {
-  for (const storage of [sessionStorage, localStorage]) {
-    if (storage.getItem(sessionKey) === token) {
-      storage.removeItem(sessionKey)
-    }
+  if (getToken() === token) {
+    localStorage.removeItem(sessionKey)
   }
 }
 
@@ -92,8 +90,7 @@ export async function authenticate(data: FormData) {
     throw new Error('Invalid session')
   }
 
-  const storage = data.has('rememberMe') ? localStorage : sessionStorage
-  storage.setItem(sessionKey, session.token)
+  localStorage.setItem(sessionKey, session.token)
   return session
 }
 

@@ -7,7 +7,6 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-import awaitResult from './eslint-rules/await-result.js'
 import compactObjects from './eslint-rules/compact-objects.js'
 import namedArguments from './eslint-rules/named-arguments.js'
 
@@ -28,7 +27,6 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/promise-function-async': 'error',
       '@typescript-eslint/return-await': ['error', 'always'],
-      'local/await-result': 'error',
     },
   },
   {
@@ -81,13 +79,7 @@ export default tseslint.config(
     extends: [tseslint.configs.base],
     plugins: {
       '@stylistic': stylistic,
-      local: {
-        rules: {
-          'await-result': awaitResult,
-          'compact-objects': compactObjects,
-          'named-arguments': namedArguments,
-        },
-      },
+      local: { rules: { 'compact-objects': compactObjects, 'named-arguments': namedArguments } },
       'simple-import-sort': simpleImportSort,
     },
     rules: {

@@ -11,7 +11,7 @@
 ```ts
 import type { RepoTrx } from '@ft/repo'
 
-type Client = Pick<RepoTrx, 'userPassword' | 'userAuthSession' | 'userEmailConfirmation'>
+type Client = Pick<RepoTrx, 'userPassword' | 'userAuthSession'>
 ```
 
 Используй этот тип для внедрённого клиента и параметра `trx`. TypeScript проверяет прямые
@@ -77,8 +77,7 @@ export class AppModule {}
 
 ## AuthRepo
 
-Подключается через `AuthRepoModule`. Работает с таблицами `user_passwords`,
-`user_auth_sessions` и `user_email_confirmations`.
+Подключается через `AuthRepoModule`. Работает с таблицами `user_passwords` и `user_auth_sessions`.
 
 - `createPassword({ userId, passwordHash })` — сохранение хеша пароля.
 - `findPasswordHash({ userId })` — поиск хеша пароля.
@@ -86,8 +85,14 @@ export class AppModule {}
 - `findSessionByTokenHash({ tokenHash })` — поиск сессии по хешу токена.
 - `deleteSessions({ tokenHash })` — удаление сессии по хешу токена.
 - `deleteSessions({ userId, expiresAtLte })` — удаление сессий пользователя, срок которых истёк к указанной дате включительно.
-- `upsertEmailConfirmation({ userId, tokenHash, expiresAt })` — создание или замена записи подтверждения.
-- `deleteEmailConfirmation({ tokenHash, expiresAtGt })` — возвращает удалённую запись или `null`, если совпадений нет.
+
+## UserConfirmationRepo
+
+Подключается через `UserConfirmationRepoModule`. В таблице `user_confirmations` хранится
+одна запись на пару `userId` и `type`. Для подтверждения почты используй `UserConfirmationType.email`.
+
+- `upsert({ userId, type, tokenHash, expiresAt })` создаёт подтверждение или заменяет токен и срок действия для указанного типа.
+- `delete({ type, tokenHash, expiresAtGt })` удаляет и возвращает запись, если тип и хеш совпадают, а срок действия истекает позже указанной даты. Если совпадений нет, возвращает `null`.
 
 ## RepoTransaction
 

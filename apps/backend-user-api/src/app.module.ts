@@ -5,6 +5,7 @@ import {
   AuthRepoModule,
   RepoTransactionModule,
   UserAttributeRepoModule,
+  UserConfirmationRepoModule,
   UserRepoModule,
 } from '@ft/repo'
 
@@ -15,13 +16,20 @@ import {
   UserController,
 } from './controllers'
 import { SessionGuard } from './guards'
-import { AuthService, EmailConfirmationService, RegistrationService, UserService } from './services'
+import {
+  AuthService,
+  EmailConfirmationService,
+  MailerService,
+  RegistrationService,
+  UserService,
+} from './services'
 
 @Module({
   imports: [
     ThrottlerModule.forRoot([{ ttl: minutes(1), limit: 1000 }]),
     AuthRepoModule,
     UserAttributeRepoModule,
+    UserConfirmationRepoModule,
     UserRepoModule,
     RepoTransactionModule,
   ],
@@ -29,6 +37,7 @@ import { AuthService, EmailConfirmationService, RegistrationService, UserService
   providers: [
     AuthService,
     EmailConfirmationService,
+    MailerService,
     RegistrationService,
     UserService,
     SessionGuard,

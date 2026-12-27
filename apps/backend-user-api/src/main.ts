@@ -42,7 +42,7 @@ async function bootstrap() {
 
   app.enableShutdownHooks()
 
-  const _awaitedServer = await app.listen(Number(process.env.USER_API_PORT ?? 3000))
+  await app.listen(Number(process.env.USER_API_PORT ?? 3000))
   const serverUrl = await app.getUrl()
   const url = serverUrl.replace('://[::1]', '://localhost')
   Logger.log(`Listening on ${url}`, 'UserAPI')

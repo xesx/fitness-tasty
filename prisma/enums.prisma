@@ -4,6 +4,10 @@ enum EnumUserAttributeKey {
   agree_to_receive_promo
 }
 
+enum EnumUserConfirmationType {
+  email
+}
+
 enum EnumDiaryEntryType {
   MEAL
   HUNGER

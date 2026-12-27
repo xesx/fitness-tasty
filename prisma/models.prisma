@@ -27,12 +27,12 @@ model User {
   createdAt  DateTime  @default(now()) @map("created_at")
   updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at")
 
-  attributes        UserAttribute[]
-  indicators        UserIndicator[]
-  diaryEntries      UserDiaryEntry[]
-  password          UserPassword?
-  authSessions      UserAuthSession[]
-  emailConfirmation UserEmailConfirmation?
+  attributes    UserAttribute[]
+  indicators    UserIndicator[]
+  diaryEntries  UserDiaryEntry[]
+  password      UserPassword?
+  authSessions  UserAuthSession[]
+  confirmations UserConfirmation[]
 
   @@map("users")
 }
@@ -49,13 +49,15 @@ model UserAttribute {
   @@map("user_attributes")
 }
 
-model UserEmailConfirmation {
-  userId    Int      @id @map("user_id")
-  tokenHash String   @unique @map("token_hash")
-  expiresAt DateTime @map("expires_at")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+model UserConfirmation {
+  userId    Int                      @map("user_id")
+  type      EnumUserConfirmationType
+  tokenHash String                   @unique @map("token_hash")
+  expiresAt DateTime                 @map("expires_at")
+  user      User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("user_email_confirmations")
+  @@id([userId, type])
+  @@map("user_confirmations")
 }
 
 model UserPassword {
