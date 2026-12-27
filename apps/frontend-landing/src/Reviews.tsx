@@ -2,7 +2,7 @@ import './Reviews.css'
 
 import { useEffect, useRef, useState } from 'react'
 
-import { reviewExamples } from './content'
+import { reviews } from './content'
 
 export function ReviewsSection() {
   const trackRef = useRef<HTMLUListElement>(null)
@@ -56,35 +56,29 @@ export function ReviewsSection() {
             <h2 className="section-heading" id="reviews-title">
               Отзывы о работе
             </h2>
-            <p>
-              Истории о том, с каким запросом приходили клиенты, что делали на встречах и что стало
-              проще в повседневной жизни.
-            </p>
+            <p>Из сообщений клиентов Анне о питании, тренировках и жизни после сопровождения.</p>
           </div>
-          <div className="reviews__toolbar">
-            <p className="reviews__notice">Вымышленные примеры для согласования</p>
-            <div className="reviews__controls" role="group" aria-label="Листать отзывы">
-              <button
-                className="button button--secondary"
-                type="button"
-                aria-label="Предыдущий отзыв"
-                aria-controls="reviews-track"
-                aria-disabled={atStart}
-                onClick={() => moveByOneCard(-1)}
-              >
-                <span aria-hidden="true">←</span>
-              </button>
-              <button
-                className="button button--secondary"
-                type="button"
-                aria-label="Следующий отзыв"
-                aria-controls="reviews-track"
-                aria-disabled={atEnd}
-                onClick={() => moveByOneCard(1)}
-              >
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
+          <div className="reviews__controls" role="group" aria-label="Листать отзывы">
+            <button
+              className="button button--secondary"
+              type="button"
+              aria-label="Предыдущий отзыв"
+              aria-controls="reviews-track"
+              aria-disabled={atStart}
+              onClick={() => moveByOneCard(-1)}
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <button
+              className="button button--secondary"
+              type="button"
+              aria-label="Следующий отзыв"
+              aria-controls="reviews-track"
+              aria-disabled={atEnd}
+              onClick={() => moveByOneCard(1)}
+            >
+              <span aria-hidden="true">→</span>
+            </button>
           </div>
         </header>
         <ul
@@ -95,32 +89,16 @@ export function ReviewsSection() {
           role="list"
           aria-labelledby="reviews-title"
         >
-          {reviewExamples.map(({ author, service, arrival, request, approach, outcome }) => (
-            <li key={author}>
+          {reviews.map(({ title, quote }) => (
+            <li key={title}>
               <article className="review-card">
                 <header className="review-card__header">
-                  <div className="review-card__byline">
-                    <h3>{author}</h3>
-                    <p>{service}</p>
-                  </div>
+                  <h3>{title}</h3>
                   <span className="review-card__quote-mark" aria-hidden="true">
                     ”
                   </span>
                 </header>
-                <dl className="review-card__details">
-                  <div>
-                    <dt>С каким запросом {arrival}</dt>
-                    <dd>{request}</dd>
-                  </div>
-                  <div>
-                    <dt>Что делали на встречах</dt>
-                    <dd>{approach}</dd>
-                  </div>
-                  <div className="review-card__outcome">
-                    <dt>Что стало проще</dt>
-                    <dd>{outcome}</dd>
-                  </div>
-                </dl>
+                <blockquote>{quote}</blockquote>
               </article>
             </li>
           ))}
