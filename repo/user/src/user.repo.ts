@@ -8,7 +8,15 @@ type Client = Pick<RepoTrx, 'user'>
 
 export type UserProfile = Pick<
   User,
-  'id' | 'username' | 'email' | 'firstName' | 'gender' | 'lastName' | 'middleName' | 'phone'
+  | 'id'
+  | 'username'
+  | 'email'
+  | 'firstName'
+  | 'gender'
+  | 'height'
+  | 'lastName'
+  | 'middleName'
+  | 'phone'
 > & { birthDate: string | null }
 
 type UserData = Partial<
@@ -23,6 +31,7 @@ type UserData = Partial<
     | 'phone'
     | 'telegramId'
     | 'maxId'
+    | 'height'
     | 'birthDate'
   >
 >
@@ -46,6 +55,7 @@ export class UserRepo {
     phone,
     telegramId,
     maxId,
+    height,
     birthDate,
     trx = this.prisma,
   }: CreateParams): Promise<User> {
@@ -61,6 +71,7 @@ export class UserRepo {
         phone,
         telegramId,
         maxId,
+        height,
         birthDate,
       },
     })
@@ -100,6 +111,7 @@ export class UserRepo {
     phone,
     telegramId,
     maxId,
+    height,
     birthDate,
     trx = this.prisma,
   }: UpdateParams): Promise<User> {
@@ -115,6 +127,7 @@ export class UserRepo {
         phone,
         telegramId,
         maxId,
+        height,
         birthDate,
       },
     })

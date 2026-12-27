@@ -1,0 +1,43 @@
+.entry-actions {
+  display: inline-flex;
+  vertical-align: middle;
+  justify-self: end;
+  gap: 4px;
+}
+
+.entry-actions button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.entry-actions button:enabled:hover {
+  background: var(--surface-alt);
+}
+
+.entry-actions .entry-actions__delete {
+  color: #922e29;
+}
+
+.entry-actions .entry-actions__delete:enabled:hover {
+  background: #fbecea;
+}
+
+.entry-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (pointer: coarse) {
+  .entry-actions button {
+    width: 44px;
+    height: 44px;
+  }
+}

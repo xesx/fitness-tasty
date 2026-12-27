@@ -11,6 +11,8 @@ export type User = {
   lastName: string | null
   middleName: string | null
   birthDate: string | null
+  height: number | null
+  weight: number | null
   phone: string | null
   email: string | null
   gender: 'male' | 'female' | null
@@ -87,7 +89,7 @@ export async function authenticate(data: FormData) {
         email: String(data.get('email')).trim(),
         password,
         firstName: String(data.get('firstName')).trim(),
-        gender: data.get('gender') || null,
+        gender: data.get('gender'),
         phone: String(data.get('phone')).trim(),
         agreeToProcPersonalData: data.has('agreeToProcPersonalData'),
         agreeToReceivePromo: data.has('agreeToReceivePromo'),
@@ -126,7 +128,7 @@ export async function getProfile({ token, signal }: ProfileRequest): Promise<Use
 
 export type ProfileFields = Pick<
   User,
-  'firstName' | 'lastName' | 'middleName' | 'gender' | 'phone' | 'birthDate'
+  'firstName' | 'lastName' | 'middleName' | 'gender' | 'phone' | 'birthDate' | 'height'
 >
 
 type UpdateProfileParams = { token: string; changes: Partial<ProfileFields> }

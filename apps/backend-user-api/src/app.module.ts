@@ -7,6 +7,7 @@ import {
   RepoTransactionModule,
   UserAttributeRepoModule,
   UserConfirmationRepoModule,
+  UserIndicatorRepoModule,
   UserRepoModule,
 } from '@ft/repo'
 
@@ -37,6 +38,7 @@ import {
     DiaryRepoModule,
     UserAttributeRepoModule,
     UserConfirmationRepoModule,
+    UserIndicatorRepoModule,
     UserRepoModule,
     RepoTransactionModule,
   ],

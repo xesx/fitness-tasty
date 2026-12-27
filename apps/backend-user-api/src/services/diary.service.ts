@@ -10,11 +10,37 @@ import {
 
 import { type DiaryRecord, DiaryRepo } from '@ft/repo'
 
-import type { DiaryCreate, DiaryList, DiaryUpdate } from '../schemas'
+import { type DiaryCreate, type DiaryList, type DiaryUpdate, maxPhotoBytes } from '../schemas'
 import { PublicS3erService } from './public-s3er.service'
 
 type SaveParams = (DiaryCreate | DiaryUpdate) & { userId: number }
-const jpegPrefix = 'data:image/jpeg;base64,'
+
+function decodePhoto(photo: string) {
+  const [header, encoded] = photo.split(';base64,')
+  const contentType = header.slice('data:'.length)
+  const body = Buffer.from(encoded, 'base64')
+
+  if (body.length > maxPhotoBytes) {
+    throw new BadRequestException('Размер фото превышает 1 МБ')
+  }
+
+  const signature = body.toString('latin1', 0, 12)
+  const formats: Record<string, boolean> = {
+    'image/jpeg': signature.startsWith('\xff\xd8\xff') && body.includes('\xff\xd9', 3, 'latin1'),
+    'image/png': signature.startsWith('\x89PNG\r\n\x1a\n'),
+    'image/webp': signature.startsWith('RIFF') && signature.endsWith('WEBP'),
+    'image/gif': signature.startsWith('GIF87a') || signature.startsWith('GIF89a'),
+    'image/avif': signature.slice(4) === 'ftypavif' || signature.slice(4) === 'ftypavis',
+    'image/bmp': signature.startsWith('BM'),
+  }
+
+  if (!formats[contentType]) {
+    throw new BadRequestException('Некорректное фото')
+  }
+
+  const extension = contentType === 'image/jpeg' ? 'jpg' : contentType.slice('image/'.length)
+  return { body, contentType, extension }
+}
 
 function labels(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : []
@@ -30,7 +56,9 @@ export class DiaryService {
   ) {}
 
   private async removePhoto(photo: string) {
-    const key = photo.match(/(?:^|\/)(diary\/[a-f0-9-]{36}\.jpg)$/)?.[1]
+    const key = photo.match(
+      /(?:^|\/)(diary\/(?:\d{4}\/\d{4}\/)?[a-f0-9-]{36}\.(?:jpg|png|webp|gif|avif|bmp))$/,
+    )?.[1]
 
     if (!key) {
       return
@@ -66,16 +94,14 @@ export class DiaryService {
     let photo = params.type === 'MEAL' ? params.photo : undefined
     let uploadedKey: string | undefined
 
-    if (photo?.startsWith(jpegPrefix)) {
-      const body = Buffer.from(photo.slice(jpegPrefix.length), 'base64')
+    if (photo?.startsWith('data:')) {
+      const { body, contentType, extension } = decodePhoto(photo)
+      const date = new Date(datetime).toISOString()
 
-      if (body.length < 4 || body.at(-2) !== 0xff || body.at(-1) !== 0xd9) {
-        throw new BadRequestException('Некорректное фото')
-      }
-
-      uploadedKey = `diary/${randomUUID()}.jpg`
+      uploadedKey = `diary/${date.slice(0, 4)}/${date.slice(5, 7)}${date.slice(8, 10)}/${randomUUID()}.${extension}`
       photo = await this.storage.getUrl({ key: uploadedKey })
-      await this.storage.upload({ key: uploadedKey, body, contentType: 'image/jpeg' })
+
+      await this.storage.upload({ key: uploadedKey, body, contentType })
     } else if (photo && photo !== previous) {
       throw new BadRequestException('Ссылка не соответствует фото записи')
     }

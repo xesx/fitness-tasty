@@ -6,6 +6,7 @@ import { loadEnvFile } from 'node:process'
 
 import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
+import type { NestExpressApplication } from '@nestjs/platform-express'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 
 import { AppModule } from './app.module'
@@ -17,7 +18,11 @@ async function bootstrap() {
     loadEnvFile(envFile)
   }
 
-  const app = await NestFactory.create(AppModule)
+  const app = await NestFactory.create<NestExpressApplication>(AppModule)
+
+  // Фото до 1 МБ занимает около 1,4 МБ в JSON после кодирования в Base64.
+  app.useBodyParser('json', { limit: '2mb' })
+
   const allowedOrigins = (process.env.USER_API_CORS_ORIGINS ?? '')
     .split(',')
     .map((origin) => origin.trim())

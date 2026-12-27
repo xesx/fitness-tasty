@@ -69,110 +69,6 @@
   gap: 12px;
 }
 
-.account-button {
-  min-height: 44px;
-  padding: 10px 16px;
-  border-color: rgb(214 227 255 / 45%);
-  color: var(--surface-white);
-  background: transparent;
-  font-size: 14px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-
-.account-menu {
-  position: relative;
-}
-
-.account-menu__list {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 176px;
-  padding: 6px;
-  list-style: none;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-white);
-  box-shadow: 0 8px 24px rgb(0 19 46 / 16%);
-  color: var(--brand);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.account-menu__list :is(button, a) {
-  display: block;
-  width: 100%;
-  padding: 10px 14px;
-  text-align: left;
-  color: inherit;
-  text-decoration: none;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.account-menu__list :is(a, button:enabled):hover,
-.account-menu__list :focus-visible {
-  background: var(--surface-alt);
-  outline-color: var(--brand);
-}
-
-.account-menu__list button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.account-button--signed-in {
-  padding: 6px 12px 6px 8px;
-  background: rgb(214 227 255 / 8%);
-}
-
-.account-button[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-
-.account-button__avatar {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--brand-tint);
-  color: var(--brand);
-  font-size: 15px;
-}
-
-.account-button__avatar::after {
-  content: '';
-  position: absolute;
-  right: -1px;
-  bottom: 0;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--brand-panel);
-  border-radius: 50%;
-  background: #73d6ab;
-}
-
-.account-button--signed-in .account-button__label {
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.account-button:hover {
-  border-color: var(--brand-tint);
-  background: rgb(214 227 255 / 10%);
-}
-
-.account-button:active {
-  background: var(--brand);
-}
-
 .site-header__mobile {
   display: none;
   gap: 8px;
@@ -416,8 +312,8 @@
     padding: 0;
   }
 
-  .account-button--signed-in svg,
-  .account-button__label {
+  .site-header .account-button--signed-in svg,
+  .site-header .account-button__label {
     display: none;
   }
 }
@@ -431,7 +327,7 @@
     padding-inline: 16px;
   }
 
-  .account-menu__list {
+  .site-header .account-menu__list {
     right: auto;
     left: 50%;
     transform: translateX(-50%);

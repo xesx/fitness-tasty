@@ -717,7 +717,7 @@ export function DiaryForm({ addEntry, date, initial }: DiaryFormProps) {
           <input
             ref={photoInputRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp"
             hidden
             onChange={(event) => {
               const file = event.currentTarget.files?.[0]

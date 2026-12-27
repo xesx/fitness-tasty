@@ -1,87 +1,15 @@
 import './App.css'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { About } from './About'
-import { AccountLinks } from './AccountNavigation'
+import { AccountMenu } from './AccountNavigation'
 import { AuthDialog } from './AuthDialog'
 import { BookingDialog, type BookingTopic, ContactSection, SiteFooter } from './Contact'
 import { consultationDurationMinutes, navigation, services } from './content'
 import { SystemSection, WorkSection } from './Method'
 import { ReviewsSection } from './Reviews'
 import { useAuthSession } from './useAuthSession'
-
-type AccountMenuProps = { firstName: string; onOpen: () => void }
-
-function AccountMenu({ firstName, onOpen }: AccountMenuProps) {
-  const [open, setOpen] = useState(false)
-  const container = useRef<HTMLDivElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const listId = useId()
-
-  useEffect(() => {
-    if (!open) {
-      return
-    }
-
-    function closeOutside(event: Event) {
-      if (event.target instanceof Node && !container.current?.contains(event.target)) {
-        setOpen(false)
-      }
-    }
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setOpen(false)
-        trigger.current?.focus()
-      }
-    }
-
-    document.addEventListener('pointerdown', closeOutside)
-    document.addEventListener('focusin', closeOutside)
-    document.addEventListener('keydown', handleEscape)
-
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside)
-      document.removeEventListener('focusin', closeOutside)
-      document.removeEventListener('keydown', handleEscape)
-    }
-  }, [open])
-
-  return (
-    <div className="account-menu" ref={container}>
-      <button
-        type="button"
-        className="button account-button account-button--signed-in"
-        ref={trigger}
-        aria-label={`Меню пользователя: ${firstName}`}
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => {
-          onOpen()
-          setOpen(!open)
-        }}
-      >
-        <span className="account-button__avatar" aria-hidden="true">
-          {Array.from(firstName)[0].toUpperCase()}
-        </span>
-        <span className="account-button__label">{firstName}</span>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path
-            d="m3 6 5 5 5-5"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-      <ul className="account-menu__list" id={listId} hidden={!open}>
-        <AccountLinks onNavigate={() => setOpen(false)} />
-      </ul>
-    </div>
-  )
-}
 
 type HeaderProps = { onBook: () => void; onAccount: () => void; firstName?: string }
 

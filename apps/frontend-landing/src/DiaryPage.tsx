@@ -2,16 +2,14 @@ import './DiaryPage.css'
 
 import { useEffect, useRef, useState } from 'react'
 
+import { AccountHeader } from './AccountNavigation'
 import { AuthDialog } from './AuthDialog'
 import { DiaryForm, EntryContent } from './diary/Diary'
 import type { DiaryEntry } from './diary/useDiaryEntries'
+import { EntryActions } from './EntryActions'
+import { localDate } from './localDate'
 import { useAuthSession } from './useAuthSession'
 import { post } from './userApi'
-
-function localDate(date = new Date()) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-  return local.toISOString().slice(0, 10)
-}
 
 function dayBoundary({ date, nextDay = false }: { date: string; nextDay?: boolean }) {
   const boundary = new Date(`${date}T00:00`)
@@ -25,25 +23,54 @@ function dayBoundary({ date, nextDay = false }: { date: string; nextDay?: boolea
 
 const emptyFilters = { from: '', to: '', type: '' }
 
+const maxPhotoBytes = 1024 * 1024
+
+async function readPhoto(blob: Blob): Promise<string> {
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+}
+
 async function encodePhoto(file: File) {
+  if (file.size <= maxPhotoBytes) {
+    return await readPhoto(file)
+  }
+
   const image = await createImageBitmap(file)
 
   try {
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d')
 
-    if (context) {
-      for (const size of [800, 600, 400, 300]) {
-        const scale = Math.min(1, size / Math.max(image.width, image.height))
-        canvas.width = Math.max(1, Math.round(image.width * scale))
-        canvas.height = Math.max(1, Math.round(image.height * scale))
-        context.drawImage(image, 0, 0, canvas.width, canvas.height)
-        const photo = canvas.toDataURL('image/jpeg', 0.76)
+    if (!context) {
+      throw new Error('Canvas unavailable')
+    }
 
-        if (photo.length <= 80000) {
-          return photo
-        }
+    let scale = Math.min(1, 4096 / Math.max(image.width, image.height))
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      canvas.width = Math.max(1, Math.round(image.width * scale))
+      canvas.height = Math.max(1, Math.round(image.height * scale))
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+      const blob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, 'image/jpeg', 0.9)
+      })
+
+      if (!blob) {
+        throw new Error('Image encoding failed')
       }
+
+      if (blob.size <= maxPhotoBytes) {
+        return await readPhoto(blob)
+      }
+
+      scale *= Math.min(0.95, Math.sqrt(maxPhotoBytes / blob.size) * 0.98)
     }
   } finally {
     image.close()
@@ -351,53 +378,11 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
             entry={entry}
             datetime={entry.datetime}
             actions={
-              <div className="diary-entry-actions">
-                <button
-                  aria-label="Редактировать"
-                  title="Редактировать"
-                  type="button"
-                  aria-haspopup="dialog"
-                  disabled={loading}
-                  onClick={() => openDialog({ mode: 'edit', entry })}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="m4 16 12-12a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
-                  </svg>
-                </button>
-                <button
-                  aria-label="Удалить"
-                  title="Удалить"
-                  type="button"
-                  aria-haspopup="dialog"
-                  disabled={loading}
-                  className="diary-delete"
-                  onClick={() => openDialog({ mode: 'delete', entry })}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 6h18M9 6V3h6v3M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7" />
-                  </svg>
-                </button>
-              </div>
+              <EntryActions
+                disabled={loading}
+                onEdit={() => openDialog({ mode: 'edit', entry })}
+                onDelete={() => openDialog({ mode: 'delete', entry })}
+              />
             }
           />
         ))}
@@ -494,8 +479,7 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
   )
 }
 
-export function DiaryPage() {
-  const session = useAuthSession()
+function DiaryContent({ session }: { session: ReturnType<typeof useAuthSession> }) {
   const { token, user, error, signOut } = session
   const [loginOpen, setLoginOpen] = useState(false)
 
@@ -530,6 +514,19 @@ export function DiaryPage() {
           {loginOpen && <AuthDialog session={session} onClose={() => setLoginOpen(false)} />}
         </div>
       )}
+    </>
+  )
+}
+
+export function DiaryPage() {
+  const session = useAuthSession()
+
+  return (
+    <>
+      <AccountHeader current="diary" firstName={session.user?.firstName} />
+      <main className="container diary-page">
+        <DiaryContent session={session} />
+      </main>
     </>
   )
 }

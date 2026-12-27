@@ -24,6 +24,7 @@ model User {
   phone      String?
   telegramId String?         @map("telegram_id")
   maxId      String?         @map("max_id")
+  height     Int?
   birthDate  DateTime?       @map("birth_date") @db.Date
   createdAt  DateTime        @default(now()) @map("created_at")
   updatedAt  DateTime        @default(now()) @updatedAt @map("updated_at")

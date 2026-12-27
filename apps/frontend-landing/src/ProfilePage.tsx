@@ -24,6 +24,7 @@ const fields = [
   { key: 'birthDate', title: 'Дата рождения', autoComplete: 'bday' },
   { key: 'gender', title: 'Пол', autoComplete: 'sex' },
   { key: 'phone', title: 'Телефон', autoComplete: 'tel' },
+  { key: 'height', title: 'Рост, см', autoComplete: 'off' },
 ] as const
 
 function formatField({ user, key }: { user: User; key: keyof ProfileFields }) {
@@ -63,7 +64,8 @@ function PersonalDetails({ user, token, session }: ProfileProps) {
     const changes: Partial<ProfileFields> = {}
 
     for (const { key } of fields) {
-      const value = String(data.get(key)).trim() || null
+      const raw = String(data.get(key)).trim()
+      const value = key === 'height' && raw ? Number(raw) : raw || null
 
       if (value !== draft[key]) {
         Object.assign(changes, { [key]: value })
@@ -98,6 +100,8 @@ function PersonalDetails({ user, token, session }: ProfileProps) {
     }
   }
 
+  const weight = user.weight?.toLocaleString('ru-RU') ?? '—'
+
   return (
     <section className="profile-details" aria-labelledby="personal-title">
       <div className="profile-details__heading">
@@ -127,11 +131,21 @@ function PersonalDetails({ user, token, session }: ProfileProps) {
               <label key={key}>
                 {title}
                 {key === 'gender' ? (
-                  <select name={key} defaultValue={draft.gender || ''}>
-                    <option value="">Не указывать</option>
+                  <select name={key} defaultValue={draft.gender ?? ''} required>
+                    <option value="" disabled>
+                      Выберите пол
+                    </option>
                     <option value="female">Женский</option>
                     <option value="male">Мужской</option>
                   </select>
+                ) : key === 'height' ? (
+                  <input
+                    type="number"
+                    name={key}
+                    min="1"
+                    max="300"
+                    defaultValue={draft.height ?? ''}
+                  />
                 ) : key === 'birthDate' ? (
                   <input
                     type="date"
@@ -155,6 +169,10 @@ function PersonalDetails({ user, token, session }: ProfileProps) {
                 )}
               </label>
             ))}
+            <label>
+              Вес, кг
+              <input disabled value={weight} />
+            </label>
           </fieldset>
           {error && <p role="alert">{error}</p>}
           <div className="profile-actions">
@@ -179,6 +197,10 @@ function PersonalDetails({ user, token, session }: ProfileProps) {
               <dd>{formatField({ user, key })}</dd>
             </div>
           ))}
+          <div>
+            <dt>Вес, кг</dt>
+            <dd>{weight}</dd>
+          </div>
         </dl>
       )}
       <p role="status">{message}</p>
@@ -248,7 +270,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <AccountHeader current="profile" />
+      <AccountHeader current="profile" firstName={user?.firstName} />
       <main className="container profile-page">
         <h1>Профайл</h1>
         {error && <p role="alert">{error}</p>}

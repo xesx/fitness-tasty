@@ -27,7 +27,7 @@ export const registrationSchema = z.strictObject({
   email,
   password: newPassword,
   firstName: z.string().trim().min(1).max(100),
-  gender: z.enum(UserGender).nullish(),
+  gender: z.enum(UserGender),
   phone: z.string().trim().max(32).optional(),
   agreeToProcPersonalData: z.literal(true),
   agreeToReceivePromo: z.boolean().optional(),

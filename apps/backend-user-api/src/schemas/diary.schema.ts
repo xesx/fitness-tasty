@@ -4,16 +4,17 @@ const level = z.int().min(1).max(4)
 const labels = z.array(z.string().trim().min(1).max(100)).max(10)
 const text = z.string().trim().min(1).max(10000)
 const datetime = z.iso.datetime({ precision: 3 })
-const jpeg = z
+export const maxPhotoBytes = 1024 * 1024
+const image = z
   .string()
-  .max(80000)
-  .regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/)
-const photo = z.union([jpeg, z.url({ protocol: /^https?$/ }).max(2048)])
+  .max(4 * Math.ceil(maxPhotoBytes / 3) + 32)
+  .regex(/^data:image\/(jpeg|png|webp|gif|avif|bmp);base64,[A-Za-z0-9+/]+={0,2}$/)
+const photo = z.union([image, z.url({ protocol: /^https?$/ }).max(2048)])
 const meal = z.object({
   type: z.literal('MEAL'),
   mealType: z.enum(['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK']),
   food: text,
-  photo: jpeg.optional(),
+  photo: image.optional(),
   hungerLevelBefore: level.optional(),
   fullnessLevelAfter: level.optional(),
   context: labels,

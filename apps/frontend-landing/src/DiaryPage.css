@@ -110,7 +110,7 @@ body:has(.diary-dialog[open]) {
 }
 
 @container (min-width: 736px) {
-  .diary-page .diary-demo__entries li:has(.diary-entry-actions) {
+  .diary-page .diary-demo__entries li:has(.entry-actions) {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 20px;
@@ -163,49 +163,6 @@ body:has(.diary-dialog[open]) {
 .diary-more button:disabled {
   cursor: wait;
   opacity: 0.65;
-}
-
-.diary-entry-actions {
-  display: flex;
-  justify-self: end;
-  gap: 4px;
-}
-
-.diary-entry-actions button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: var(--brand);
-  cursor: pointer;
-}
-
-.diary-entry-actions button:enabled:hover {
-  background: var(--surface-alt);
-}
-
-.diary-entry-actions .diary-delete {
-  color: #922e29;
-}
-
-.diary-entry-actions .diary-delete:enabled:hover {
-  background: #fbecea;
-}
-
-.diary-entry-actions button:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-
-@media (pointer: coarse) {
-  .diary-entry-actions button {
-    width: 44px;
-    height: 44px;
-  }
 }
 
 .diary-confirm {

@@ -25,12 +25,47 @@ export const userAttributeResponseSchema = attributeSchema(z.iso.datetime().null
 
 const optionalName = z.string().trim().min(1).max(100).nullable()
 
+const heightSchema = z.int().positive().max(300).nullable().describe('Рост в сантиметрах')
+export const weightSchema = z.number().positive().describe('Вес в килограммах')
+
+const measurementDate = z.iso.date().refine((date) => date >= '0001-01-01')
+const circumference = z.number().positive().describe('Обхват в сантиметрах')
+const measurements = {
+  weight: weightSchema,
+  waist: circumference,
+  hips: circumference,
+  chest: circumference,
+}
+
+export const measurementTypes = Object.keys(measurements) as (keyof typeof measurements)[]
+
+export const measurementSchema = z
+  .strictObject(measurements)
+  .partial()
+  .extend({ date: measurementDate })
+  .refine(
+    (data) => measurementTypes.some((type) => data[type] !== undefined),
+    'Укажите хотя бы один показатель',
+  )
+
+export const editMeasurementsSchema = z.strictObject({
+  original: measurementSchema,
+  measurement: measurementSchema,
+})
+
+export type Measurement = z.infer<typeof measurementSchema>
+
+export const recordWeightSchema = z.strictObject({ date: measurementDate, weight: weightSchema })
+
+export type RecordWeightDto = z.infer<typeof recordWeightSchema>
+
 export const updateProfileSchema = z
   .strictObject({
     firstName: z.string().trim().min(1).max(100),
     lastName: optionalName,
     middleName: optionalName,
-    gender: z.enum(UserGender).nullable(),
+    gender: z.enum(UserGender),
+    height: heightSchema,
     birthDate: z.iso
       .date()
       .refine(
@@ -45,8 +80,9 @@ export const updateProfileSchema = z
 
 export type UpdateProfileDto = z.infer<typeof updateProfileSchema>
 
-export const userProfileSchema = z.object({
+export const userDetailsSchema = z.object({
   id: z.number().int(),
+  height: heightSchema,
   username: z.string(),
   email: z.string().nullable(),
   firstName: z.string(),
@@ -59,3 +95,5 @@ export const userProfileSchema = z.object({
   ),
   gender: z.enum(UserGender).nullable(),
 })
+
+export const userProfileSchema = userDetailsSchema.extend({ weight: weightSchema.nullable() })

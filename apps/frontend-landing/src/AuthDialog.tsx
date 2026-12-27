@@ -232,8 +232,10 @@ function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {
         {registering && (
           <label>
             Пол
-            <select name="gender" defaultValue="">
-              <option value="">Не указывать</option>
+            <select name="gender" defaultValue="" required>
+              <option value="" disabled>
+                Выберите пол
+              </option>
               <option value="female">Женский</option>
               <option value="male">Мужской</option>
             </select>

@@ -1,13 +1,35 @@
-import { Injectable } from '@nestjs/common'
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 
-import { USER_ATTRIBUTE_DEFAULTS, UserAttributeKey, UserAttributeRepo, UserRepo } from '@ft/repo'
+import {
+  RepoTransaction,
+  type RepoTrx,
+  USER_ATTRIBUTE_DEFAULTS,
+  UserAttributeKey,
+  UserAttributeRepo,
+  UserIndicatorRepo,
+  type UserProfile,
+  UserRepo,
+} from '@ft/repo'
 
-import { type UpdateProfileDto, userAttributeSchema, userProfileSchema } from '../schemas'
+import {
+  type Measurement,
+  measurementTypes,
+  type RecordWeightDto,
+  type UpdateProfileDto,
+  userAttributeSchema,
+  userDetailsSchema,
+  userProfileSchema,
+  weightSchema,
+} from '../schemas'
+
+type HistoryParams = { userId: number; original: Measurement }
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly userRepo: UserRepo,
+    private readonly transaction: RepoTransaction,
+    private readonly indicators: UserIndicatorRepo,
     private readonly userAttributeRepo: UserAttributeRepo,
   ) {}
 
@@ -17,6 +39,7 @@ export class UserService {
     lastName,
     middleName,
     gender,
+    height,
     birthDate,
     phone,
   }: UpdateProfileDto & { id: number }) {
@@ -26,10 +49,154 @@ export class UserService {
       lastName,
       middleName,
       gender,
+      height,
       birthDate: typeof birthDate === 'string' ? new Date(birthDate) : birthDate,
       phone,
     })
-    return userProfileSchema.parse(user)
+    return await this.withWeight(userDetailsSchema.parse(user))
+  }
+
+  async withWeight(user: UserProfile) {
+    const latest = await this.indicators.findLatest({ userId: user.id, type: 'weight' })
+    const weight = weightSchema.safeParse(latest?.value)
+    return userProfileSchema.parse({ ...user, weight: weight.data ?? null })
+  }
+
+  async recordWeight({ userId, date, weight }: RecordWeightDto & { userId: number }) {
+    await this.recordMeasurements({ userId, measurement: { date, weight } })
+    return { date, weight }
+  }
+
+  async recordMeasurements({ userId, measurement }: { userId: number; measurement: Measurement }) {
+    const date = new Date(measurement.date)
+
+    await this.transaction.run(async (trx) => {
+      for (const type of measurementTypes) {
+        const value = measurement[type]
+
+        if (value !== undefined) {
+          await this.indicators.create({ userId, type, date, value, trx })
+        }
+      }
+    })
+
+    return measurement
+  }
+
+  private async getDayRows({ userId, original, trx }: HistoryParams & { trx: RepoTrx }) {
+    const date = new Date(original.date)
+    const rows = await this.indicators.findAllByUserId({
+      userId,
+      date,
+      types: measurementTypes,
+      trx,
+    })
+
+    if (!rows.length) {
+      throw new NotFoundException('Измерения за эту дату не найдены')
+    }
+
+    for (const type of measurementTypes) {
+      const latest = rows.find((row) => row.type === type)
+
+      if (latest?.value !== original[type]) {
+        throw new ConflictException('Измерения изменились. Обновите страницу.')
+      }
+    }
+
+    return rows
+  }
+
+  async updateMeasurements({
+    userId,
+    original,
+    measurement,
+  }: HistoryParams & { measurement: Measurement }) {
+    const date = new Date(measurement.date)
+    const moving = original.date !== measurement.date
+
+    await this.transaction.run(async (trx) => {
+      const rows = await this.getDayRows({ userId, original, trx })
+
+      if (moving) {
+        const existing = await this.indicators.findAllByUserId({
+          userId,
+          date,
+          types: measurementTypes,
+          trx,
+        })
+
+        if (existing.length) {
+          throw new ConflictException('За эту дату уже есть измерения')
+        }
+      }
+
+      const previousDate = new Date(original.date)
+      const removed = measurementTypes.filter(
+        (type) => original[type] !== undefined && measurement[type] === undefined,
+      )
+
+      if (removed.length) {
+        await this.indicators.deleteByDate({ userId, date: previousDate, types: removed, trx })
+      }
+
+      if (moving) {
+        await this.indicators.moveByDate({
+          userId,
+          date: previousDate,
+          newDate: date,
+          types: measurementTypes,
+          trx,
+        })
+      }
+
+      for (const type of measurementTypes) {
+        const value = measurement[type]
+
+        if (value === undefined || value === original[type]) {
+          continue
+        }
+
+        const latest = rows.find((row) => row.type === type)
+
+        if (latest) {
+          await this.indicators.update({ userId, id: latest.id, value, trx })
+        } else {
+          await this.indicators.create({ userId, type, date, value, trx })
+        }
+      }
+    })
+
+    return measurement
+  }
+
+  async deleteMeasurements({ userId, original }: HistoryParams) {
+    const date = new Date(original.date)
+
+    await this.transaction.run(async (trx) => {
+      await this.getDayRows({ userId, original, trx })
+      await this.indicators.deleteByDate({ userId, date, types: measurementTypes, trx })
+    })
+
+    return original
+  }
+
+  async findMeasurements(userId: number) {
+    const rows = await this.indicators.findAllByUserId({ userId, types: measurementTypes })
+    const days = new Map<string, Measurement>()
+
+    for (const row of rows) {
+      const date = row.date.toISOString().slice(0, 10)
+      const day: Measurement = days.get(date) ?? { date }
+      const type = row.type as keyof Omit<Measurement, 'date'>
+
+      if (day[type] === undefined && typeof row.value === 'number' && row.value > 0) {
+        day[type] = row.value
+        days.set(date, day)
+      }
+    }
+
+    return Array.from(days.values())
   }
 
   async findAttributes(userId: number) {
@@ -45,7 +212,7 @@ export class UserService {
 
   async findById(id: number) {
     const user = await this.userRepo.findById({ id })
-    return userProfileSchema.nullable().parse(user)
+    return userDetailsSchema.nullable().parse(user)
   }
 
   async findForLogin(identifier: { username: string } | { email: string }) {
@@ -55,14 +222,14 @@ export class UserService {
 
     const { username } = identifier
     const user = await this.userRepo.findByUsername({ username })
-    return userProfileSchema.nullable().parse(user)
+    return userDetailsSchema.nullable().parse(user)
   }
 
   async findByEmail(email: string) {
     const user = await this.userRepo.findByEmail({ email })
 
     if (user) {
-      return userProfileSchema.parse(user)
+      return userDetailsSchema.parse(user)
     }
 
     const pending = await this.userAttributeRepo.findUniqueByKeyAndValue({
@@ -75,6 +242,6 @@ export class UserService {
     }
 
     const profile = await this.userRepo.findById({ id: pending.userId })
-    return profile?.email === null ? userProfileSchema.parse(profile) : null
+    return profile?.email === null ? userDetailsSchema.parse(profile) : null
   }
 }
