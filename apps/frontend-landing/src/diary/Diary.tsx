@@ -2,6 +2,8 @@ import './Diary.css'
 
 import { type ReactNode, type SubmitEvent, useEffect, useId, useRef, useState } from 'react'
 
+import lib from '@ft/lib/browser'
+
 import { DiaryFoodField } from './DiaryFoodField'
 import { type DiaryEntries, type DiaryEntry, mealNames } from './useDiaryEntries'
 
@@ -80,7 +82,7 @@ function getDefaultMeal(): string {
 }
 
 function formatTime(date = new Date()): string {
-  return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  return lib.date.formatDate({ date, format: 'HH:mm', utc: false })
 }
 
 type ChoicesProps = {

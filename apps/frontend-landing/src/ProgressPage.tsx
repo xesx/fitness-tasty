@@ -2,6 +2,8 @@ import './ProgressPage.css'
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 
+import lib from '@ft/lib/browser'
+
 import { AccountHeader } from './AccountNavigation'
 import { AuthDialog } from './AuthDialog'
 import { EntryActions } from './EntryActions'
@@ -32,10 +34,9 @@ type Editor = { mode: 'create'; day?: never } | { mode: 'update' | 'delete'; day
 type ProgressProps = { token: string; signOut: () => void }
 
 const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 3 })
-const dateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC' })
 
 function formatDate(date: string) {
-  return dateFormat.format(new Date(date))
+  return lib.date.formatDate({ date: new Date(date), format: 'DD.MM.YYYY' })
 }
 
 function periodStart({ period, today }: { period: Period; today: string }) {
@@ -55,7 +56,7 @@ function periodStart({ period, today }: { period: Period; today: string }) {
     start.setUTCDate(Math.min(day, start.getUTCDate()) + 1)
   }
 
-  return start.toISOString().slice(0, 10)
+  return lib.date.formatDate({ date: start, format: 'YYYY-MM-DD' })
 }
 
 function Chart({ points, metric, period }: { points: Point[]; metric: Metric; period: Period }) {

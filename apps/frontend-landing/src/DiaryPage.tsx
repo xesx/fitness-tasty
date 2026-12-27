@@ -2,6 +2,8 @@ import './DiaryPage.css'
 
 import { useEffect, useRef, useState } from 'react'
 
+import lib from '@ft/lib/browser'
+
 import { AccountHeader } from './AccountNavigation'
 import { AuthDialog } from './AuthDialog'
 import { DiaryForm, EntryContent } from './diary/Diary'
@@ -142,7 +144,11 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
         if (!signal.aborted) {
           const rows = page.entries.map((row) => ({
             ...row,
-            time: new Date(row.datetime).toTimeString().slice(0, 5),
+            time: lib.date.formatDate({
+              date: new Date(row.datetime),
+              format: 'HH:mm',
+              utc: false,
+            }),
           }))
           setEntries((current) => (cursor ? [...current, ...rows] : rows))
           setNextCursor(page.nextCursor)

@@ -2,6 +2,8 @@ import './ProfilePage.css'
 
 import { type FormEvent, useEffect, useState } from 'react'
 
+import lib from '@ft/lib/browser'
+
 import { AccountHeader } from './AccountNavigation'
 import { AuthDialog, PendingEmail } from './AuthDialog'
 import { useAuthSession } from './useAuthSession'
@@ -14,7 +16,6 @@ import {
   type User,
 } from './userApi'
 
-const dateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC' })
 const genderLabels = { female: 'Женский', male: 'Мужской' }
 
 const fields = [
@@ -29,7 +30,7 @@ const fields = [
 
 function formatField({ user, key }: { user: User; key: keyof ProfileFields }) {
   if (key === 'birthDate' && user.birthDate) {
-    return dateFormat.format(new Date(user.birthDate))
+    return lib.date.formatDate({ date: new Date(user.birthDate), format: 'DD.MM.YYYY' })
   }
 
   if (key === 'gender' && user.gender) {
@@ -153,7 +154,7 @@ function PersonalDetails({ user, token, session }: ProfileProps) {
                     autoComplete={autoComplete}
                     defaultValue={draft[key] ?? ''}
                     min="0001-01-01"
-                    max={new Date().toISOString().slice(0, 10)}
+                    max={lib.date.formatDate({ format: 'YYYY-MM-DD' })}
                   />
                 ) : (
                   <input

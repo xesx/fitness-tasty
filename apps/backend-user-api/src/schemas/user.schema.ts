@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import lib from '@ft/lib'
 import { UserAttributeKey, UserGender } from '@ft/repo'
 
 function attributeSchema<T extends z.ZodType>(updatedAt: T) {
@@ -69,7 +70,7 @@ export const updateProfileSchema = z
     birthDate: z.iso
       .date()
       .refine(
-        (date) => date >= '0001-01-01' && date <= new Date().toISOString().slice(0, 10),
+        (date) => date >= '0001-01-01' && date <= lib.date.formatDate({ format: 'YYYY-MM-DD' }),
         'Invalid birth date',
       )
       .nullable(),
@@ -90,7 +91,7 @@ export const userDetailsSchema = z.object({
   middleName: z.string().nullable(),
   phone: z.string().nullable(),
   birthDate: z.preprocess(
-    (date) => (date instanceof Date ? date.toISOString().slice(0, 10) : date),
+    (date) => (date instanceof Date ? lib.date.formatDate({ date, format: 'YYYY-MM-DD' }) : date),
     z.iso.date().nullable(),
   ),
   gender: z.enum(UserGender).nullable(),

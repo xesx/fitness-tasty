@@ -8,6 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 
+import lib from '@ft/lib'
 import { type DiaryRecord, DiaryRepo } from '@ft/repo'
 
 import { type DiaryCreate, type DiaryList, type DiaryUpdate, maxPhotoBytes } from '../schemas'
@@ -96,9 +97,9 @@ export class DiaryService {
 
     if (photo?.startsWith('data:')) {
       const { body, contentType, extension } = decodePhoto(photo)
-      const date = new Date(datetime).toISOString()
+      const datePath = lib.date.formatDate({ date: new Date(datetime), format: 'YYYY/MMDD' })
 
-      uploadedKey = `diary/${date.slice(0, 4)}/${date.slice(5, 7)}${date.slice(8, 10)}/${randomUUID()}.${extension}`
+      uploadedKey = `diary/${datePath}/${randomUUID()}.${extension}`
       photo = await this.storage.getUrl({ key: uploadedKey })
 
       await this.storage.upload({ key: uploadedKey, body, contentType })

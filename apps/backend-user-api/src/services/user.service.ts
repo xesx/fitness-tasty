@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 
+import lib from '@ft/lib'
 import {
   RepoTransaction,
   type RepoTrx,
@@ -186,7 +187,7 @@ export class UserService {
     const days = new Map<string, Measurement>()
 
     for (const row of rows) {
-      const date = row.date.toISOString().slice(0, 10)
+      const date = lib.date.formatDate({ date: row.date, format: 'YYYY-MM-DD' })
       const day: Measurement = days.get(date) ?? { date }
       const type = row.type as keyof Omit<Measurement, 'date'>
 
