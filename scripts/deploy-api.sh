@@ -12,8 +12,8 @@ publish_api() {
 }
 
 check_api_https() {
-  check_health "https://$domain"
-  echo "API доступен на https://$domain/api/health"
+  check_health "https://$api_domain"
+  echo "API доступен на https://$api_domain/api/health"
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

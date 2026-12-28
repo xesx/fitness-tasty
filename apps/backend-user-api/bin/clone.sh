@@ -50,7 +50,7 @@ sed -E "1s@^#.*@# Настройки VPS. Заполни параметры вн
   s|^USER_API_SWAGGER_ENABLED=.*|USER_API_SWAGGER_ENABLED=false|
   s@^(USER_API_LANDING_ORIGIN|USER_API_CORS_ORIGINS|VITE_LANDING_SITE_ORIGIN)=.*@\\1='https://$domain'@
   s|^VITE_LANDING_SITE_HOST=.*|VITE_LANDING_SITE_HOST='$domain'|
-  s|^VITE_LANDING_USER_API_URL=.*|VITE_LANDING_USER_API_URL='/api'|" .env.example > "$temp"
+  s|^VITE_LANDING_USER_API_URL=.*|VITE_LANDING_USER_API_URL='https://app.$domain/api'|" .env.example > "$temp"
 
 # Публикуем готовый файл без перезаписи, если .env появился во время подготовки.
 ln "$temp" .env

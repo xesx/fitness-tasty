@@ -4,7 +4,10 @@
 Установку выполняем от `root`, а для работы с проектом и контейнерами используем
 пользователя `deploy`. База PostgreSQL находится на отдельном сервере.
 
-Для подготовки VPS нужны [install.sh](bin/install.sh), [clone.sh](bin/clone.sh) и публичный SSH-ключ.
+Скрипты запускаются последовательно: [install.sh](bin/install.sh) готовит VPS,
+[clone.sh](bin/clone.sh) клонирует проект и создаёт `.env`, [deploy.sh](bin/deploy.sh)
+запускает API, [caddy.sh](bin/caddy.sh) настраивает HTTPS.
+
 Команды запускай **на Mac из корня репозитория**, если не указан другой каталог. Команды в кавычках после
 `ssh ft2` выполняются на VPS.
 
@@ -134,12 +137,12 @@ Host ft2-deploy
 scp -i ~/.ssh/id_ed25519 apps/backend-user-api/bin/clone.sh deploy@ft2:~/
 ```
 
-Замени `example.ru` на домен лендинга в нижнем регистре, без протокола, порта и пути.
+Замени `annaalekhina.ru` на домен лендинга в нижнем регистре, без протокола, порта и пути.
 По умолчанию скрипт клонирует `https://github.com/xesx/fitness-tasty.git`.
 Если репозиторий доступен с VPS по HTTPS, выполни:
 
 ```bash
-ssh -t -i ~/.ssh/id_ed25519 deploy@ft2 'bash ~/clone.sh example.ru'
+ssh -t -i ~/.ssh/id_ed25519 deploy@ft2 'bash ~/clone.sh annaalekhina.ru'
 ```
 
 ### Если репозиторий приватный
@@ -160,7 +163,7 @@ ssh -i ~/.ssh/id_ed25519 deploy@ft2 'cat ~/.ssh/id_ed25519.pub'
 Затем укажи SSH-адрес репозитория вторым аргументом:
 
 ```bash
-ssh -t -i ~/.ssh/id_ed25519 deploy@ft2 'bash ~/clone.sh example.ru git@github.com:xesx/fitness-tasty.git'
+ssh -t -i ~/.ssh/id_ed25519 deploy@ft2 'bash ~/clone.sh annaalekhina.ru git@github.com:xesx/fitness-tasty.git'
 ```
 
 При первом подключении к GitHub проверь отпечаток ключа сервера перед подтверждением.
@@ -170,16 +173,16 @@ ssh -t -i ~/.ssh/id_ed25519 deploy@ft2 'bash ~/clone.sh example.ru git@github.co
 ## 7. Заполни .env на сервере
 
 Скрипт создаёт `/srv/fitness-tasty/.env` из корневого `.env.example` с правами `600`.
-Для домена `example.ru` он задаёт следующие параметры:
+Для домена `annaalekhina.ru` он задаёт следующие параметры:
 
 ```dotenv
 USER_API_PORT=3000
-USER_API_LANDING_ORIGIN='https://example.ru'
-USER_API_CORS_ORIGINS='https://example.ru'
+USER_API_LANDING_ORIGIN='https://annaalekhina.ru'
+USER_API_CORS_ORIGINS='https://annaalekhina.ru'
 USER_API_SWAGGER_ENABLED=false
-VITE_LANDING_SITE_HOST='example.ru'
-VITE_LANDING_SITE_ORIGIN='https://example.ru'
-VITE_LANDING_USER_API_URL='/api'
+VITE_LANDING_SITE_HOST='annaalekhina.ru'
+VITE_LANDING_SITE_ORIGIN='https://annaalekhina.ru'
+VITE_LANDING_USER_API_URL='https://app.annaalekhina.ru/api'
 ```
 
 Открой файл на VPS:
@@ -263,6 +266,113 @@ ssh -i ~/.ssh/id_ed25519 deploy@ft2 'cd /srv/fitness-tasty && docker compose log
 параметры TLS и права пользователя базы. После исправления повтори шаг 8.
 При изменении только `.env` сразу запусти `deploy.sh`. Для обновления кода сначала
 выполни `git pull --ff-only` из шага 8, затем снова запусти скрипт.
+
+## 10. Настрой Caddy и HTTPS
+
+[Скрипт caddy.sh](bin/caddy.sh) читает два адреса из `/srv/fitness-tasty/.env`:
+
+- `VITE_LANDING_SITE_HOST='annaalekhina.ru'` — сайт.
+- `VITE_LANDING_USER_API_URL='https://app.annaalekhina.ru/api'` — API.
+
+Если запускал `clone.sh` раньше, открой существующий `.env` из шага 7 и обнови значения
+вручную. В `USER_API_CORS_ORIGINS` и `USER_API_LANDING_ORIGIN` укажи `https://annaalekhina.ru`.
+Это адрес сайта, с которого браузер отправляет запросы и где пользователь открывает ссылки
+из писем. После изменения настроек повтори деплой API из шага 8.
+Если оставить `VITE_LANDING_USER_API_URL='/api'`, Caddy будет обслуживать оба приложения
+на основном домене.
+
+Лендинг уже работает на отдельном VPS. Сохрани существующие DNS-записи основного
+домена (`@`) и `www`, а также HTTPS на сервере лендинга. В зоне DNS `annaalekhina.ru`
+настрой **только поддомен API**:
+
+| Тип | Имя   | IPv4 сервера API (`ft2`) |
+| --- | ----- | ------------------------ |
+| A   | `app` | `85.198.68.48`           |
+
+Сверь IPv4 с панелью VPS. Если у `app` есть AAAA, она должна указывать на IPv6 сервера API.
+Открой TCP-порты 80 и 443 на `ft2`. Проверь адреса с Mac:
+
+```bash
+dig +short A annaalekhina.ru
+dig +short A app.annaalekhina.ru
+dig +short AAAA app.annaalekhina.ru
+```
+
+Первый запрос покажет адрес сервера лендинга. Дождись, пока второй вернёт IPv4 сервера API.
+
+Скрипт управляет **всем файлом** `/etc/caddy/Caddyfile` на выделенном VPS.
+Перед запуском проверь, что в нём только стандартная конфигурация `:80` или настройки
+этого проекта. Для записи в `/etc/caddy` и перезагрузки службы используй подключение
+`ft2` от `root`. Сама служба продолжит работать от `caddy`, а API — от `deploy`.
+
+```bash
+ssh ft2 'cat /etc/caddy/Caddyfile'
+```
+
+Из корня проекта на Mac передай скрипт через SSH. Домен подставится автоматически на VPS.
+
+```bash
+ssh ft2 'bash -s' < apps/backend-user-api/bin/caddy.sh
+```
+
+Скрипт читает домен с правами `deploy`, проверяет DNS и локальный API, а затем проверяет
+новую конфигурацию командой `caddy validate` от имени `caddy`. Перед заменой он выводит
+путь к резервной копии `/etc/caddy/Caddyfile.bak.*`. Если перезагрузка конфигурации
+завершится ошибкой, скрипт восстановит прежний файл. При повторном запуске с теми же
+настройками он пропускает замену и снова проверяет HTTPS.
+
+Caddy автоматически получает и продлевает сертификат и перенаправляет HTTP на HTTPS.
+Запросы к `app.annaalekhina.ru` идут в NestJS на `127.0.0.1:3000` с сохранением `/api`.
+В режиме с поддоменом скрипт проверяет DNS и сертификат только для `app.annaalekhina.ru`.
+Для лендинга на другом VPS сохрани текущую конфигурацию веб-сервера.
+
+### Проверь доступ с Mac
+
+```bash
+curl -I http://app.annaalekhina.ru/api/health
+curl -i -X POST https://app.annaalekhina.ru/api/health
+curl -i -X OPTIONS https://app.annaalekhina.ru/api/health \
+  -H 'Origin: https://annaalekhina.ru' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: content-type,authorization'
+```
+
+Первый запрос должен вернуть перенаправление на HTTPS, второй — HTTP 200 и
+`{"status":"ok"}`. В ответе на OPTIONS проверь заголовок
+`Access-Control-Allow-Origin: https://annaalekhina.ru`.
+
+Если сертификат ещё не выпущен, Caddy продолжит попытки в фоне. Проверь журнал,
+записи DNS и доступность портов 80 и 443. После исправления повтори запуск `caddy.sh`.
+
+```bash
+ssh ft2 'systemctl status caddy --no-pager'
+ssh ft2 'journalctl -u caddy -n 80 --no-pager'
+ssh ft2 'ufw status'
+```
+
+Подробнее об [автоматическом HTTPS в Caddy](https://caddyserver.com/docs/automatic-https).
+
+### Обнови лендинг на его текущем VPS
+
+В корневом `.env` проекта **на сервере лендинга** задай:
+
+```dotenv
+VITE_LANDING_SITE_HOST='annaalekhina.ru'
+VITE_LANDING_SITE_ORIGIN='https://annaalekhina.ru'
+VITE_LANDING_USER_API_URL='https://app.annaalekhina.ru/api'
+```
+
+Vite подставляет адрес API при сборке. Изменение `.env` на `ft2` не меняет опубликованный
+лендинг. Если на сервере лендинга используется обновлённый `compose.yaml` из корня
+репозитория, выполни там из корня проекта:
+
+```bash
+docker compose up -d --build --no-deps landing
+```
+
+Если лендинг опубликован другим способом, пересобери его с указанными переменными
+и опубликуй сборку привычным способом. Открой `https://annaalekhina.ru/` в браузере.
+Во вкладке Network проверь, что запросы к API уходят на `https://app.annaalekhina.ru/api/`.
 
 ## Ошибки, которые возникли при установке
 

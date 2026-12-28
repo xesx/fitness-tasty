@@ -13,7 +13,8 @@ prepare_deploy() {
   exec 9>/run/fitness-tasty-deploy.lock
   flock -n 9 || { echo 'Деплой уже выполняется.' >&2; exit 1; }
 
-  domain=$(docker run --rm -i --network none --mount "type=bind,src=$PWD/.env,dst=/repo/.env,readonly" \
+  local hosts
+  hosts=$(docker run --rm -i --network none --mount "type=bind,src=$PWD/.env,dst=/repo/.env,readonly" \
     -w /repo node:24-bookworm-slim node - "$target" <<'JS'
 const { parseEnv } = require('node:util')
 const { readFileSync } = require('node:fs')
@@ -22,6 +23,11 @@ const host = env.VITE_LANDING_SITE_HOST
 
 if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host ?? '')) {
   throw new Error('Проверь VITE_LANDING_SITE_HOST в .env')
+}
+
+const apiUrl = env.VITE_LANDING_USER_API_URL ?? '/api'
+if (apiUrl !== '/api' && apiUrl !== `https://app.${host}/api`) {
+  throw new Error(`Проверь VITE_LANDING_USER_API_URL: ожидается https://app.${host}/api или /api`)
 }
 
 const target = process.argv[2]
@@ -49,7 +55,6 @@ if (target !== 'landing') {
 if (target !== 'api') {
   Object.assign(expected, {
     VITE_LANDING_SITE_ORIGIN: `https://${host}`,
-    VITE_LANDING_USER_API_URL: '/api',
   })
 }
 
@@ -59,14 +64,16 @@ for (const [key, value] of Object.entries(expected)) {
   }
 }
 
-console.log(host)
+console.log(host, apiUrl === '/api' ? host : `app.${host}`)
 JS
   )
 
+  read -r domain api_domain <<< "$hosts"
   config=/etc/caddy/Caddyfile
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
-  cat > "$work/Caddyfile" <<EOF
+  if [[ $api_domain == "$domain" ]]; then
+    cat > "$work/Caddyfile" <<EOF
 $domain {
     @api path /api /api/*
     handle @api {
@@ -81,6 +88,21 @@ $domain {
     }
 }
 EOF
+  else
+    cat > "$work/Caddyfile" <<EOF
+$domain {
+    reverse_proxy 127.0.0.1:8080
+}
+
+$api_domain {
+    request_body {
+        max_size 2097152
+    }
+    reverse_proxy 127.0.0.1:3000
+}
+EOF
+  fi
+
   caddy validate --config "$work/Caddyfile"
 }
 
