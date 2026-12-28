@@ -20,13 +20,13 @@ pnpm dev:user-api
 
 Чтобы включить интерактивный клиент, задайте в корневом `.env` значение
 `USER_API_SWAGGER_ENABLED=true` и перезапустите API. По умолчанию документация отключена.
-При стандартном порте откройте [Swagger UI](http://localhost:3000/swagger).
-Спецификация OpenAPI доступна по пути [`/swagger-json`](http://localhost:3000/swagger-json).
+При стандартном порте откройте [Swagger UI](http://localhost:3000/api/swagger).
+Спецификация OpenAPI доступна по пути [`/api/swagger-json`](http://localhost:3000/api/swagger-json).
 Если задан `USER_API_PORT`, подставьте его в ссылки.
 
-Выполните `POST /auth/login` через **Try it out** → **Execute**. Скопируйте значение
+Выполните `POST /api/auth/login` через **Try it out** → **Execute**. Скопируйте значение
 `token` из ответа и вставьте его в **Authorize** без префикса `Bearer`.
-Теперь можно вызвать `POST /user/me` и другие защищённые методы.
+Теперь можно вызвать `POST /api/user/me` и другие защищённые методы.
 
 ## Подтверждение почты
 
@@ -36,7 +36,7 @@ pnpm dev:user-api
 В корневом `.env` укажите настройки `SMTP_*` из `.env.example`. Укажите в
 `USER_API_LANDING_ORIGIN` адрес опубликованного лендинга, например `http://localhost:5173`
 для локального запуска. Если параметр пропущен, используется `VITE_LANDING_SITE_ORIGIN`.
-В `VITE_LANDING_USER_API_URL` укажите адрес API, а в `USER_API_CORS_ORIGINS` разрешите адрес лендинга.
+В `VITE_LANDING_USER_API_URL` укажите адрес API с префиксом `/api`, а в `USER_API_CORS_ORIGINS` разрешите адрес лендинга.
 
 При регистрации API сохраняет адрес в атрибуте `not_comfirmed_email`. До подтверждения
 `user.email` равен `null`. Несколько аккаунтов могут ожидать подтверждения одного адреса.
@@ -49,23 +49,23 @@ pnpm dev:user-api
 письмо. При сбое пользователь может запросить новое письмо в личном кабинете.
 
 Ссылка ведёт на `/confirm-email/#<token>` и действует 24 часа. Страница удаляет токен из адресной
-строки и передаёт его в JSON через `POST /registration/confirm-email`. При успехе API возвращает
+строки и передаёт его в JSON через `POST /api/registration/confirm-email`. При успехе API возвращает
 `200` и `{ confirmed: true }`. В одной транзакции API погашает токен, удаляет атрибут и переносит
 адрес в `users.email`. Для использованной, просроченной или некорректной ссылки возвращается `400`.
 
-Для повторной отправки вызовите `POST /registration/resend-email` с Bearer-токеном.
+Для повторной отправки вызовите `POST /api/registration/resend-email` с Bearer-токеном.
 Новая ссылка заменяет предыдущую. Поле `sent` показывает результат отправки.
 
 ## Восстановление пароля
 
-`POST /auth/forgot-password` принимает `{ "email": "user@example.org" }` и возвращает
+`POST /api/auth/forgot-password` принимает `{ "email": "user@example.org" }` и возвращает
 `{ "accepted": true }` для любого корректного адреса. Письмо отправляется в фоне только
 на подтверждённый адрес из `users.email`. Для отправки нужны оба шаблона
 `template/reset-password.*.liquid` и те же настройки SMTP и сайта, что для подтверждения почты.
 
 Ссылка `/reset-password/#<token>` действует 30 минут. Новый запрос заменяет предыдущую
 ссылку для сброса пароля. Страница убирает токен из адресной строки и при отправке формы
-передаёт `token` и `password` (от 6 до 128 символов) в `POST /auth/reset-password`.
+передаёт `token` и `password` (от 6 до 128 символов) в `POST /api/auth/reset-password`.
 В одной транзакции API удаляет одноразовое подтверждение, обновляет пароль и отзывает
 все сессии пользователя. При успехе возвращает `{ "reset": true }`. Для недействительной,
 просроченной или использованной ссылки возвращает `400`.
@@ -74,12 +74,12 @@ pnpm dev:user-api
 
 | Метод и путь            | Запрос                                                                         | Ответ                                     |
 | ----------------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
-| `POST /registration`    | JSON с `username`, `email`, `firstName`, `password`, `agreeToProcPersonalData` | `200`, идентификатор и токен                    |
-| `POST /auth/login`      | JSON с `username` или `email` и паролем `password`                             | `200`, профиль и новый токен              |
-| `POST /user/me`         | Bearer-токен                                                                   | `200`, профиль                            |
-| `POST /user/update` | Bearer-токен и изменённые поля профиля | `200`, обновлённый профиль |
-| `POST /user/attributes` | Bearer-токен                                                                   | `200`, все атрибуты текущего пользователя |
-| `POST /auth/logout`     | Bearer-токен                                                                   | `200`, текущая сессия отозвана            |
+| `POST /api/registration`    | JSON с `username`, `email`, `firstName`, `password`, `agreeToProcPersonalData` | `200`, идентификатор и токен                    |
+| `POST /api/auth/login`      | JSON с `username` или `email` и паролем `password`                             | `200`, профиль и новый токен              |
+| `POST /api/user/me`         | Bearer-токен                                                                   | `200`, профиль                            |
+| `POST /api/user/update` | Bearer-токен и изменённые поля профиля | `200`, обновлённый профиль |
+| `POST /api/user/attributes` | Bearer-токен                                                                   | `200`, все атрибуты текущего пользователя |
+| `POST /api/auth/logout`     | Bearer-токен                                                                   | `200`, текущая сессия отозвана            |
 
 Для регистрации обязательно согласие на обработку персональных данных
 (`agreeToProcPersonalData: true`). Если поле отсутствует или имеет другое значение,
@@ -102,10 +102,10 @@ API возвращает `400`.
 
 Регистрация возвращает `{ id, token, expiresAt, confirmationSent }`.
 При регистрации можно указать пол в поле `gender` (`male`, `female` или `null`).
-Если поле пропущено, сохраняется `null`. При входе и в ответе `POST /user/me`
+Если поле пропущено, сохраняется `null`. При входе и в ответе `POST /api/user/me`
 профиль содержит `id`, `username`, `email`, `firstName`, `lastName`, `middleName`, `phone`, `birthDate` и `gender`.
 
-В `POST /user/update` передайте хотя бы одно из полей `firstName`, `lastName`, `middleName`,
+В `POST /api/user/update` передайте хотя бы одно из полей `firstName`, `lastName`, `middleName`,
 `phone`, `birthDate`, `gender`. API определяет пользователя по сессии. Пропущенные поля
 сохраняют прежние значения. Для очистки любого поля, кроме обязательного имени, передайте
 `null`. Дата рождения передаётся в формате `ГГГГ-ММ-ДД` без времени. Будущие даты
@@ -118,7 +118,7 @@ API возвращает `400` при ошибке валидации, `401` п�
 недействительной сессии, `409` при занятом логине или адресе и `429` при превышении лимита
 запросов. Для входа пользователей с ранее созданными профилями потребуется отдельно установить пароль.
 
-`POST /user/attributes` определяет пользователя по токену и возвращает массив объектов
+`POST /api/user/attributes` определяет пользователя по токену и возвращает массив объектов
 с полями `key`, `value` и `updatedAt`. До первой записи атрибута API возвращает
 значение по умолчанию и `updatedAt: null`. При регистрации API сохраняет в `not_comfirmed_email`
 адрес из профиля в одной транзакции с созданием пользователя. По умолчанию значение этого
@@ -127,13 +127,13 @@ API возвращает `400` при ошибке валидации, `401` п�
 ## Тестовые маршруты
 
 ```bash
-curl -X POST http://localhost:3000/health
-curl -X POST http://localhost:3000/echo \
+curl -X POST http://localhost:3000/api/health
+curl -X POST http://localhost:3000/api/echo \
   -H 'Content-Type: application/json' \
   -d '{"message":"Привет"}'
 ```
 
-`/health` возвращает `{"status":"ok"}`, а `/echo` возвращает полученные данные в поле `data`.
+`/api/health` возвращает `{"status":"ok"}`, а `/api/echo` возвращает полученные данные в поле `data`.
 
 Оба маршрута возвращают HTTP 200.
 

@@ -20,6 +20,9 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule)
 
+  const apiPrefix = 'api'
+  app.setGlobalPrefix(apiPrefix)
+
   // Фото до 1 МБ занимает около 1,4 МБ в JSON после кодирования в Base64.
   app.useBodyParser('json', { limit: '2mb' })
 
@@ -31,7 +34,7 @@ async function bootstrap() {
   app.enableCors({ origin: allowedOrigins, methods: ['POST'] })
 
   const swaggerEnabled = process.env.USER_API_SWAGGER_ENABLED === 'true'
-  const swaggerPath = '/swagger'
+  const swaggerPath = `/${apiPrefix}/swagger`
 
   if (swaggerEnabled) {
     const config = new DocumentBuilder()
@@ -50,7 +53,7 @@ async function bootstrap() {
   await app.listen(Number(process.env.USER_API_PORT ?? 3000))
   const serverUrl = await app.getUrl()
   const url = serverUrl.replace('://[::1]', '://localhost')
-  Logger.log(`Listening on ${url}`, 'UserAPI')
+  Logger.log(`Listening on ${url}/${apiPrefix}`, 'UserAPI')
 
   if (swaggerEnabled) {
     Logger.log(`Swagger UI: ${url}${swaggerPath}`, 'UserAPI')

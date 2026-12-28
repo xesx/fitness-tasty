@@ -53,7 +53,7 @@ pnpm dev:user-api
 `.env`. Проверьте запущенный сервер из другого терминала:
 
 ```bash
-curl -X POST http://localhost:3000/health
+curl -X POST http://localhost:3000/api/health
 ```
 
 Ожидаемый ответ — `{"status":"ok"}`. Регистрация, вход, получение профиля и завершение

@@ -29,15 +29,17 @@ pnpm --filter @ft/frontend-landing build
 ## Личный кабинет
 
 Для входа и регистрации запустите `pnpm dev:user-api` из корня. По умолчанию при разработке
-лендинг обращается к `http://localhost:3000`. Добавьте адрес лендинга в `USER_API_CORS_ORIGINS`
+лендинг обращается к `http://localhost:3000/api`. Добавьте адрес лендинга в `USER_API_CORS_ORIGINS`
 в корневом `.env` и перезапустите API.
 
-В сборке по умолчанию используется путь `/api`. Настройте проксирование с удалением префикса
-`/api` или задайте `VITE_LANDING_USER_API_URL` в корневом `.env` перед сборкой.
+В сборке по умолчанию используется путь `/api`. Настройте проксирование с сохранением
+префикса `/api`. Для отдельного сервера укажите в корневом `.env` перед сборкой
+`VITE_LANDING_USER_API_URL=https://api.example.ru/api`. Если указан только адрес сервера,
+лендинг добавит `/api` автоматически.
 Для отдельного домена API разрешите адрес лендинга в настройках CORS.
 
-Страница `/profile/` загружает данные через `POST /user/me`. Форма отправляет изменённые
-поля в `POST /user/update`. Оба запроса используют токен текущей сессии.
+Страница `/profile/` загружает данные через `POST /api/user/me`. Форма отправляет изменённые
+поля в `POST /api/user/update`. Оба запроса используют токен текущей сессии.
 
 Для восстановления пароля опубликуйте страницу `/reset-password/` вместе с лендингом.
 Для подтверждения почты опубликуйте страницу `/confirm-email/` из сборки вместе с лендингом.
@@ -48,14 +50,6 @@ pnpm --filter @ft/frontend-landing build
 
 ## Обновление на сервере
 
-Контейнер Nginx раздаёт статические файлы из `dist/`.
-
-```sh
-cd /opt/fitness-tasty &&
-git pull --ff-only &&
-docker build -f apps/frontend-landing/Dockerfile -t fitness-tasty-landing:latest . &&
-docker stop landing-web &&
-docker rm landing-web &&
-docker run -d --name landing-web --restart unless-stopped \
-  --network landing-net fitness-tasty-landing:latest
-```
+Из корня проекта запусти `bash scripts/deploy-landing.sh`. Docker Compose соберёт лендинг
+с публичными параметрами из `.env` и запустит Nginx на `127.0.0.1:8080`.
+Настройка Caddy и команды диагностики описаны в [DEPLOY.md](../../DEPLOY.md).

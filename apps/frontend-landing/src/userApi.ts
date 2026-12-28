@@ -1,7 +1,8 @@
-const apiUrl = (
+const baseUrl = (
   import.meta.env.VITE_LANDING_USER_API_URL ||
   (import.meta.env.DEV ? 'http://localhost:3000' : '/api')
 ).replace(/\/$/, '')
+const apiUrl = baseUrl.endsWith('/api') ? baseUrl : `${baseUrl}/api`
 const sessionKey = 'ft.user.token'
 
 export type User = {
