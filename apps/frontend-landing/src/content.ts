@@ -26,14 +26,14 @@ type Service = {
 
 const consultationTitle = 'Индивидуальная консультация'
 const programTitle = 'Программа «Система веса»'
-const consultationAmount = 6_900
-const activeStageMonthlyAmount = 23_900
-const activeStagePackageAmount = 59_900
+const consultationAmount = 7_000
+const activeStageMonthlyAmount = 24_000
+const activeStagePackageAmount = 60_000
 const activeStagePackageMonths = 3
 const formatRubles = (amount: number) => `${amount.toLocaleString('ru-RU')}\u00a0₽`
 
 export const consultationPrice = formatRubles(consultationAmount)
-export const consultationDurationMinutes = 55
+export const consultationDurationMinutes = 60
 export const activeStageMonthlyPrice = formatRubles(activeStageMonthlyAmount)
 export const activeStageMonthlyConsultations = '4 консультации'
 export const activeStagePackagePrice = formatRubles(activeStagePackageAmount)
