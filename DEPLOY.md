@@ -100,6 +100,11 @@ ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/f
 | Environment secrets   | `SSH_KEY`         | Весь приватный ключ `~/.ssh/fitness-tasty-actions` с первой и последней строками |
 | Environment secrets   | `SSH_KNOWN_HOSTS` | Проверенная строка из `~/.ssh/fitness-tasty-hosts`                               |
 
+Если шаг SSH сообщает о пустом `SSH_KEY`, проверь имя окружения в журнале.
+GitHub показывает имя сохранённого секрета и скрывает его значение.
+На Mac выполни `pbcopy < ~/.ssh/fitness-tasty-actions`, нажми карандаш у `SSH_KEY`
+в этом окружении, вставь ключ и сохрани. Запусти новый workflow из `main`.
+
 Настройки приложений хранятся на VPS в `/srv/fitness-tasty/.env`.
 Параметры `VITE_LANDING_*` попадают в публичную сборку. Подробности в инструкциях
 [API](apps/backend-user-api/INSTALL.md) и [лендинга](apps/frontend-landing/INSTALL.md).

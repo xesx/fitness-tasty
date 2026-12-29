@@ -31,9 +31,16 @@ jobs:
           TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
-          : "${SSH_HOST:?Set SSH_HOST}"
-          : "${SSH_KEY:?Set SSH_KEY}"
-          : "${SSH_KNOWN_HOSTS:?Set SSH_KNOWN_HOSTS}"
+          missing=()
+          for name in SSH_HOST SSH_KEY SSH_KNOWN_HOSTS; do
+            if [[ -z "${!name:-}" ]]; then
+              missing+=("$name")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Settings → Environments → $TARGET-production. Пустые значения: ${missing[*]}"
+            exit 1
+          fi
 
           umask 077
           ssh_dir=$(mktemp -d)
