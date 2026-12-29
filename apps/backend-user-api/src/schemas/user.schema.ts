@@ -98,3 +98,4 @@ export const userDetailsSchema = z.object({
 })
 
 export const userProfileSchema = userDetailsSchema.extend({ weight: weightSchema.nullable() })
+export const meResponseSchema = userProfileSchema.omit({ id: true })

@@ -16,6 +16,7 @@ import { ZodValidationPipe } from '../pipes'
 import {
   editMeasurementsSchema,
   measurementSchema,
+  meResponseSchema,
   recordWeightSchema,
   updateProfileSchema,
   userAttributeResponseSchema,
@@ -37,11 +38,12 @@ export class UserController {
 
   @Post('me')
   @ApiOperation({ summary: 'Получить профиль' })
-  @apiResponse(userProfileSchema)
+  @apiResponse(meResponseSchema)
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   async me(@Req() request: AuthenticatedRequest) {
-    return await this.users.withWeight(request.auth.user)
+    const profile = await this.users.withWeight(request.auth.user)
+    return meResponseSchema.parse(profile)
   }
 
   @Post('update')

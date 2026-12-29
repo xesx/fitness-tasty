@@ -106,8 +106,9 @@ API возвращает `400`.
 
 Регистрация возвращает `{ id, token, expiresAt, confirmationSent }`.
 При регистрации можно указать пол в поле `gender` (`male`, `female` или `null`).
-Если поле пропущено, сохраняется `null`. При входе и в ответе `POST /api/user/me`
-профиль содержит `id`, `username`, `email`, `firstName`, `lastName`, `middleName`, `phone`, `birthDate` и `gender`.
+Если поле пропущено, сохраняется `null`. В ответе `POST /api/user/me` профиль содержит
+`username`, `email`, `firstName`, `lastName`, `middleName`, `phone`, `birthDate`, `gender`, `height` и `weight`.
+При входе профиль дополнительно содержит `id`.
 
 В `POST /api/user/update` передайте хотя бы одно из полей `firstName`, `lastName`, `middleName`,
 `phone`, `birthDate`, `gender`. API определяет пользователя по сессии. Пропущенные поля

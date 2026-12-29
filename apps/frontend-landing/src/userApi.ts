@@ -6,7 +6,6 @@ const apiUrl = baseUrl.endsWith('/api') ? baseUrl : `${baseUrl}/api`
 const sessionKey = 'ft.user.token'
 
 export type User = {
-  id: number
   username: string
   firstName: string
   lastName: string | null
@@ -106,7 +105,7 @@ export async function authenticate(data: FormData) {
 
   const user = 'user' in session ? session.user : await getProfile({ token: session.token })
 
-  if (!user?.id) {
+  if (!user?.username) {
     throw new Error('Invalid profile')
   }
 
@@ -120,7 +119,7 @@ export async function getProfile({ token, signal }: ProfileRequest): Promise<Use
   const response = await post({ path: '/user/me', token, signal })
   const profile: User = await response.json()
 
-  if (!profile?.id) {
+  if (!profile?.username) {
     throw new Error('Invalid profile')
   }
 
