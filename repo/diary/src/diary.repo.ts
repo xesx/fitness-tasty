@@ -5,8 +5,17 @@ import type { RepoTrx } from '@ft/repo'
 
 type Client = Pick<
   RepoTrx,
-  'userDiaryEntry' | 'userDiaryMeal' | 'userDiaryThought' | 'userDiaryHunger'
+  | '$executeRaw'
+  | '$queryRaw'
+  | 'userDiaryUsage'
+  | 'userDiaryEntry'
+  | 'userDiaryMeal'
+  | 'userDiaryThought'
+  | 'userDiaryHunger'
 >
+type ReserveParams = { userId: number; limit: number; trx?: Client }
+type ReleaseParams = { userId: number; reservedAt: Date; trx?: Client }
+
 type ListParams = {
   userId: number
   take: number
@@ -62,6 +71,46 @@ function details(entry: DiaryRecord) {
 @Injectable()
 export class DiaryRepo {
   constructor(@Inject(PrismaLibService) private readonly prisma: Client) {}
+
+  async reserveCreation({ userId, limit, trx = this.prisma }: ReserveParams) {
+    // Новые отметки идут первыми. PostgreSQL проверяет окно под блокировкой строки пользователя.
+    const rows = await trx.$queryRaw<{ reservedAt: Date }[]>`
+      INSERT INTO "user_diary_usage" AS usage ("user_id", "creations")
+      VALUES (${userId}, ARRAY[statement_timestamp()])
+      ON CONFLICT ("user_id") DO UPDATE SET
+        "creations" = array_prepend(
+          GREATEST(EXCLUDED."creations"[1], usage."creations"[1]),
+          usage."creations"[1:(${limit}::int - 1)]
+        )
+      WHERE usage."creations"[${limit}::int] IS NULL
+         OR usage."creations"[${limit}::int] <= statement_timestamp() - INTERVAL '24 hours'
+      RETURNING "creations"[1] AS "reservedAt"
+    `
+
+    return rows[0]?.reservedAt ?? null
+  }
+
+  async findNextCreationAt({ userId, limit, trx = this.prisma }: ReserveParams) {
+    // После отказа читаем свежие данные, включая параллельные создания записей.
+    const rows = await trx.$queryRaw<{ nextAllowedAt: Date | null }[]>`
+      SELECT "creations"[${limit}::int] + INTERVAL '24 hours' AS "nextAllowedAt"
+      FROM "user_diary_usage"
+      WHERE "user_id" = ${userId}
+    `
+
+    return rows[0]?.nextAllowedAt ?? null
+  }
+
+  async releaseCreation({ userId, reservedAt, trx = this.prisma }: ReleaseParams) {
+    // Убираем одну отметку, даже если несколько запросов пришли в одну миллисекунду.
+    return await trx.$executeRaw`
+      UPDATE "user_diary_usage"
+      SET "creations" =
+        "creations"[1:array_position("creations", ${reservedAt}::timestamptz) - 1] ||
+        "creations"[array_position("creations", ${reservedAt}::timestamptz) + 1:]
+      WHERE "user_id" = ${userId} AND ${reservedAt}::timestamptz = ANY("creations")
+    `
+  }
 
   async list({ userId, from, until, type, take, cursor, trx = this.prisma }: ListParams) {
     const older = cursor

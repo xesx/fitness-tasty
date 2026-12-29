@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
@@ -14,6 +16,17 @@ import { type DiaryCreate, type DiaryList, type DiaryUpdate, maxPhotoBytes } fro
 import { PublicS3erService } from './public-s3er.service'
 
 type SaveParams = (DiaryCreate | DiaryUpdate) & { userId: number }
+
+function entryLimit() {
+  // TODO: проверять платную подписку пользователя, когда появятся тарифы.
+  const isPaid = false
+
+  if (isPaid) {
+    return 15
+  }
+
+  return 4
+}
 
 function decodePhoto(photo: string) {
   const [header, encoded] = photo.split(';base64,')
@@ -90,24 +103,47 @@ export class DiaryService {
 
     const previous = current?.meal?.photo
     let photo = params.type === 'MEAL' ? params.photo : undefined
-    let uploadedKey: string | undefined
+    const image = photo?.startsWith('data:') ? decodePhoto(photo) : null
 
-    if (photo?.startsWith('data:')) {
-      const { body, contentType, extension } = decodePhoto(photo)
-      const datePath = lib.date.formatDate({ date: new Date(datetime), format: 'YYYY/MMDD' })
-
-      uploadedKey = `diary/${datePath}/${randomUUID()}.${extension}`
-      photo = await this.storage.getUrl({ key: uploadedKey })
-
-      await this.storage.upload({ key: uploadedKey, body, contentType })
-    } else if (photo && photo !== previous) {
+    if (!image && photo && photo !== previous) {
       throw new BadRequestException('Ссылка не соответствует фото записи')
     }
 
-    const entry = { ...params, datetime: new Date(datetime), photo }
+    let reservedAt: Date | null = null
+
+    if (!current) {
+      const limit = entryLimit()
+      reservedAt = await this.diary.reserveCreation({ userId, limit })
+
+      if (!reservedAt) {
+        const nextAllowedAt = await this.diary.findNextCreationAt({ userId, limit })
+        const message = `За 24 часа можно добавить до ${limit} записей. Лимит исчерпан.`
+        const response = {
+          code: 'DIARY_DAILY_LIMIT',
+          message,
+          nextAllowedAt: nextAllowedAt?.toISOString(),
+        }
+
+        throw new HttpException(response, HttpStatus.TOO_MANY_REQUESTS)
+      }
+    }
+
+    let uploaded = false
     let result: { id: number } | null
 
     try {
+      if (image) {
+        const { body, contentType, extension } = image
+        const datePath = lib.date.formatDate({ date: new Date(datetime), format: 'YYYY/MMDD' })
+        const key = `diary/${datePath}/${randomUUID()}.${extension}`
+        photo = await this.storage.getUrl({ key })
+
+        await this.storage.upload({ key, body, contentType })
+        uploaded = true
+      }
+
+      const entry = { ...params, datetime: new Date(datetime), photo }
+
       result =
         current && id !== undefined
           ? await this.diary.update({
@@ -122,8 +158,12 @@ export class DiaryService {
         throw new ConflictException('Запись изменилась. Обновите страницу.')
       }
     } catch (error) {
-      if (uploadedKey && photo) {
+      if (uploaded && photo) {
         await this.removePhoto(photo)
+      }
+
+      if (reservedAt) {
+        await this.diary.releaseCreation({ userId, reservedAt })
       }
 
       throw error

@@ -265,6 +265,32 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
         throw new Error('Запись уже удалена. Обновите страницу.')
       }
 
+      if (error instanceof Response && error.status === 429) {
+        const details = await error.json().catch(() => null)
+
+        if (details?.code === 'DIARY_DAILY_LIMIT' && typeof details.message === 'string') {
+          const timestamp =
+            typeof details.nextAllowedAt === 'string' ? Date.parse(details.nextAllowedAt) : NaN
+
+          if (Number.isFinite(timestamp)) {
+            // Округляем вверх, чтобы показанное время уже разрешало повторную попытку.
+            const date = new Date(Math.ceil(timestamp / 1000) * 1000)
+            const localTime = lib.date.formatDate({
+              date,
+              format: 'DD.MM.YYYY в HH:mm:ss',
+              utc: false,
+            })
+            throw new Error(
+              `${details.message} Следующую запись можно добавить ${localTime} по местному времени.`,
+            )
+          }
+
+          throw new Error(details.message)
+        }
+
+        throw new Error('Слишком много запросов. Повторите попытку через минуту.')
+      }
+
       throw new Error('Не удалось сохранить запись. Попробуйте ещё раз.')
     } finally {
       setSaving(false)

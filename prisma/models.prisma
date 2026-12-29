@@ -32,6 +32,7 @@ model User {
   attributes    UserAttribute[]
   indicators    UserIndicator[]
   diaryEntries  UserDiaryEntry[]
+  diaryUsage    UserDiaryUsage?
   password      UserPassword?
   authSessions  UserAuthSession[]
   confirmations UserConfirmation[]
@@ -95,6 +96,15 @@ model UserIndicator {
   @@unique([userId, type, date])
   @@index([userId, date])
   @@map("user_indicators")
+}
+
+model UserDiaryUsage {
+  userId    Int        @id @map("user_id")
+  creations DateTime[] @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_diary_usage")
 }
 
 model UserDiaryEntry {
