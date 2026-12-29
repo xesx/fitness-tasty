@@ -25,6 +25,8 @@ nano .env
 - В `USER_API_LANDING_ORIGIN` укажи базовый адрес для ссылок в письмах.
   В `USER_API_CORS_ORIGINS` перечисли разрешённые источники через запятую.
   По умолчанию скрипт задаёт обоим параметрам `https://example.ru` для домена из команды.
+  Чтобы разрешить основной домен и все его поддомены по HTTPS, укажи
+  `USER_API_CORS_ORIGINS='https://example.ru,https://*.example.ru'`.
 - Проверь `USER_API_SWAGGER_ENABLED=false`. Compose задаёт `USER_API_PORT=3000`.
 
 ## 2. Примени миграции и запусти API

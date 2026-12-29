@@ -10,6 +10,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 
 import { AppModule } from './app.module'
+import { parseCorsOrigins } from './cors'
 
 async function bootstrap() {
   const envFile = resolve(__dirname, '../../../.env')
@@ -26,10 +27,7 @@ async function bootstrap() {
   // Фото до 1 МБ занимает около 1,4 МБ в JSON после кодирования в Base64.
   app.useBodyParser('json', { limit: '2mb' })
 
-  const allowedOrigins = (process.env.USER_API_CORS_ORIGINS ?? '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean)
+  const allowedOrigins = parseCorsOrigins(process.env.USER_API_CORS_ORIGINS ?? '')
 
   app.enableCors({ origin: allowedOrigins, methods: ['POST'] })
 
