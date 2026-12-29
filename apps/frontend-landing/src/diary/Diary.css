@@ -546,3 +546,108 @@ body:has(.diary-demo__viewer[open]) {
     gap: 24px;
   }
 }
+
+.diary-demo__meal-time {
+  border: 1px solid var(--line, #c5c6ce);
+  border-radius: 10px;
+  background: var(--canvas, #faf7f2);
+}
+
+.diary-demo__meal-time svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diary-demo__meal-time > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.diary-demo__meal-time > button svg:last-child {
+  margin-left: auto;
+}
+
+.diary-demo__meal-time > div:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 12px 12px;
+}
+
+.diary-demo__meal-time .diary-demo__chips {
+  align-items: end;
+}
+
+.diary-demo__meal-time .diary-demo__chips button,
+.diary-demo__calendar span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line, #c5c6ce);
+  border-radius: 24px;
+  background: var(--surface-white, #fff);
+  color: var(--brand, #00132e);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.diary-demo__meal-time .diary-demo__chips button:hover,
+.diary-demo__calendar:hover span {
+  border-color: var(--brand, #00132e);
+}
+
+.diary-demo__meal-time .diary-demo__chips button[aria-pressed='true'],
+.diary-demo__calendar input[data-selected='true'] + span {
+  border-color: var(--brand, #00132e);
+  background: var(--brand, #00132e);
+  color: var(--surface-white, #fff);
+}
+
+.diary-demo__calendar {
+  position: relative;
+}
+
+.diary-demo__calendar input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.diary-demo__calendar:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 24px;
+}
+
+.diary-demo__meal-time .diary-demo__field {
+  flex: 1 1 130px;
+  max-width: 180px;
+}
+
+.diary-demo__meal-time [role='alert'] {
+  margin: 0;
+  color: var(--danger, #a32222);
+}

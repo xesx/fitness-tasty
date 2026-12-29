@@ -5,6 +5,7 @@ import { type ReactNode, type SubmitEvent, useEffect, useId, useRef, useState } 
 import lib from '@ft/lib/browser'
 
 import { DiaryFoodField } from './DiaryFoodField'
+import { MealTime } from './MealTime'
 import { type DiaryEntries, type DiaryEntry, mealNames } from './useDiaryEntries'
 
 const entryKinds = [
@@ -631,80 +632,89 @@ export function DiaryForm({ addEntry, date, initial }: DiaryFormProps) {
         ))}
       </fieldset>
 
-      <div className="diary-demo__time-fields">
-        {date ? (
-          <>
-            <label className="diary-demo__field">
-              Дата
-              <input
-                type="date"
-                name="entryDate"
-                required
-                value={date.value}
-                max={date.today}
-                onChange={(event) => date.onChange(event.currentTarget.value)}
-              />
-            </label>
-            <label className="diary-demo__field">
-              Время
-              <input
-                type="time"
-                name="exactTime"
-                required
-                value={exactTime}
-                onChange={(event) => setExactTime(event.currentTarget.value)}
-              />
-            </label>
-          </>
-        ) : (
-          <>
-            <label className="diary-demo__field diary-demo__select-field">
-              День
-              <select
-                name="day"
-                value={day}
-                onChange={(event) =>
-                  changeDay(event.currentTarget.value === 'yesterday' ? 'yesterday' : 'today')
-                }
-              >
-                <option value="today">Сегодня</option>
-                <option value="yesterday">Вчера</option>
-              </select>
-            </label>
-            <fieldset className="diary-demo__time-group">
-              <legend>Время</legend>
-              <div className="diary-demo__time-inputs">
-                <div className="diary-demo__field diary-demo__select-field">
-                  <select
-                    name="time"
-                    aria-label="Относительное время"
-                    value={timePreset}
-                    onChange={(event) => changeTimePreset(event.currentTarget.value)}
-                  >
-                    {timeOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {day === 'yesterday' && 'yesterdayLabel' in option
-                          ? option.yesterdayLabel
-                          : option.label}
-                      </option>
-                    ))}
-                  </select>
+      {date && kind === 'meal' ? (
+        <MealTime
+          date={date.value}
+          time={exactTime}
+          onDateChange={date.onChange}
+          onTimeChange={setExactTime}
+        />
+      ) : (
+        <div className="diary-demo__time-fields">
+          {date ? (
+            <>
+              <label className="diary-demo__field">
+                Дата
+                <input
+                  type="date"
+                  name="entryDate"
+                  required
+                  value={date.value}
+                  max={date.today}
+                  onChange={(event) => date.onChange(event.currentTarget.value)}
+                />
+              </label>
+              <label className="diary-demo__field">
+                Время
+                <input
+                  type="time"
+                  name="exactTime"
+                  required
+                  value={exactTime}
+                  onChange={(event) => setExactTime(event.currentTarget.value)}
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="diary-demo__field diary-demo__select-field">
+                День
+                <select
+                  name="day"
+                  value={day}
+                  onChange={(event) =>
+                    changeDay(event.currentTarget.value === 'yesterday' ? 'yesterday' : 'today')
+                  }
+                >
+                  <option value="today">Сегодня</option>
+                  <option value="yesterday">Вчера</option>
+                </select>
+              </label>
+              <fieldset className="diary-demo__time-group">
+                <legend>Время</legend>
+                <div className="diary-demo__time-inputs">
+                  <div className="diary-demo__field diary-demo__select-field">
+                    <select
+                      name="time"
+                      aria-label="Относительное время"
+                      value={timePreset}
+                      onChange={(event) => changeTimePreset(event.currentTarget.value)}
+                    >
+                      {timeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {day === 'yesterday' && 'yesterdayLabel' in option
+                            ? option.yesterdayLabel
+                            : option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="diary-demo__field diary-demo__exact-time">
+                    <input
+                      type="time"
+                      name="exactTime"
+                      aria-label="Точное время"
+                      required
+                      value={exactTime}
+                      onChange={(event) => setExactTime(event.currentTarget.value)}
+                    />
+                  </div>
                 </div>
-                <div className="diary-demo__field diary-demo__exact-time">
-                  <input
-                    type="time"
-                    name="exactTime"
-                    aria-label="Точное время"
-                    required
-                    value={exactTime}
-                    onChange={(event) => setExactTime(event.currentTarget.value)}
-                  />
-                </div>
-              </div>
-            </fieldset>
-          </>
-        )}
-      </div>
+              </fieldset>
+            </>
+          )}
+        </div>
+      )}
 
       <fieldset className="diary-demo__fields" disabled={kind !== 'meal'} hidden={kind !== 'meal'}>
         <DiaryChoices
