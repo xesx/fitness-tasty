@@ -20,8 +20,23 @@ services:
       dockerfile: apps/backend-user-api/Dockerfile
       target: runtime
     env_file: .env
+    init: true
     environment:
       USER_API_PORT: '3000'
+      TINI_KILL_PROCESS_GROUP: '1'
+    volumes:
+      - ./logs/api:/var/log/api
+    command:
+      - /bin/bash
+      - -eo
+      - pipefail
+      - -c
+      - |
+        umask 077
+        chmod 700 /var/log/api
+        # 20 МиБ на файл, текущий журнал и четыре архива.
+        printf 's20971520\nn4\n' > /var/log/api/config
+        node dist/main.js 2>&1 | svlogd /var/log/api
     ports:
       - '127.0.0.1:3000:3000'
     restart: unless-stopped

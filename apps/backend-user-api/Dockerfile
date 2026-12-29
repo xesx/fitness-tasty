@@ -29,6 +29,8 @@ FROM workspace AS production
 RUN pnpm --filter @ft/backend-user-api... install --prod --frozen-lockfile
 
 FROM base AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends runit \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=production /repo/ ./
 COPY --from=builder /repo/lib/dist/ lib/dist/
 COPY --from=builder /repo/prisma/dist/ prisma/dist/

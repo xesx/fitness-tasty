@@ -49,4 +49,4 @@ for attempt in {1..30}; do
 done
 
 compose ps -a api
-fail 'API не ответил. Проверь журнал из /srv/fitness-tasty: docker compose logs --tail 80 api'
+fail 'API не ответил. Проверь журнал из /srv/fitness-tasty: tail -n 80 logs/api/current'
