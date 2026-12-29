@@ -21,7 +21,8 @@
   line-height: 1.1;
 }
 
-.progress-card {
+.progress-card,
+.site-dialog.progress-editor {
   padding: clamp(16px, 3vw, 32px);
   background: var(--surface-white);
   border: 1px solid var(--line);
@@ -263,10 +264,6 @@
     padding: 10px 6px;
     font-size: 14px;
   }
-}
-
-.progress-editor [role='alert'] {
-  color: #a02e21;
 }
 
 .progress-editor label:first-child {

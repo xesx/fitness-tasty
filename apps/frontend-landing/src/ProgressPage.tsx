@@ -19,9 +19,7 @@ const metrics = [
 ] as const
 
 const periods = [
-  { key: 'week', label: 'Неделя' },
   { key: 'month', label: 'Месяц' },
-  { key: 'quarter', label: '3 месяца' },
   { key: 'year', label: 'Год' },
   { key: 'all', label: 'Всё время' },
 ] as const
@@ -46,15 +44,11 @@ function periodStart({ period, today }: { period: Period; today: string }) {
 
   const start = new Date(today)
 
-  if (period === 'week') {
-    start.setUTCDate(start.getUTCDate() - 6)
-  } else {
-    const months = { month: 1, quarter: 3, year: 12 }
-    const day = start.getUTCDate()
-    // Отсчёт со следующего дня после границы периода с учётом длины месяца.
-    start.setUTCMonth(start.getUTCMonth() - months[period] + 1, 0)
-    start.setUTCDate(Math.min(day, start.getUTCDate()) + 1)
-  }
+  const months = { month: 1, year: 12 }
+  const day = start.getUTCDate()
+  // Отсчёт со следующего дня после границы периода с учётом длины месяца.
+  start.setUTCMonth(start.getUTCMonth() - months[period] + 1, 0)
+  start.setUTCDate(Math.min(day, start.getUTCDate()) + 1)
 
   return lib.date.formatDate({ date: start, format: 'YYYY-MM-DD' })
 }
