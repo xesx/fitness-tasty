@@ -84,6 +84,18 @@ export class DiaryService {
     }
   }
 
+  private async creationLimit(userId: number) {
+    const limit = entryLimit()
+    const nextAllowedAt = await this.diary.findNextCreationAt({ userId, limit })
+
+    if (!nextAllowedAt) {
+      return null
+    }
+
+    const message = `За 24 часа можно добавить до ${limit} записей. Лимит исчерпан.`
+    return { message, nextAllowedAt: nextAllowedAt.toISOString() }
+  }
+
   async create(params: DiaryCreate & { userId: number }) {
     return await this.save(params)
   }
@@ -112,17 +124,12 @@ export class DiaryService {
     let reservedAt: Date | null = null
 
     if (!current) {
-      const limit = entryLimit()
-      reservedAt = await this.diary.reserveCreation({ userId, limit })
+      reservedAt = await this.diary.reserveCreation({ userId, limit: entryLimit() })
 
       if (!reservedAt) {
-        const nextAllowedAt = await this.diary.findNextCreationAt({ userId, limit })
-        const message = `За 24 часа можно добавить до ${limit} записей. Лимит исчерпан.`
-        const response = {
-          code: 'DIARY_DAILY_LIMIT',
-          message,
-          nextAllowedAt: nextAllowedAt?.toISOString(),
-        }
+        const limit = await this.creationLimit(userId)
+        const message = 'Лимит записей изменился. Повторите попытку.'
+        const response = { code: 'DIARY_DAILY_LIMIT', message, ...limit }
 
         throw new HttpException(response, HttpStatus.TOO_MANY_REQUESTS)
       }
@@ -246,6 +253,7 @@ export class DiaryService {
     const last = entries.at(-1)
     const nextCursor =
       rows.length > pageSize && last ? { id: last.id, datetime: last.datetime } : null
-    return { entries, nextCursor }
+    const creationLimit = await this.creationLimit(userId)
+    return { entries, nextCursor, creationLimit }
   }
 }

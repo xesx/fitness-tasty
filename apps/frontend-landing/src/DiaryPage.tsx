@@ -84,7 +84,19 @@ async function encodePhoto(file: File) {
 type PersonalDiaryProps = { token: string; signOut: () => void }
 type DiaryCursor = { id: number; datetime: string }
 type StoredEntry = DiaryEntry & DiaryCursor
-type DiaryPageResult = { entries: StoredEntry[]; nextCursor: DiaryCursor | null }
+type CreationLimit = { message: string; nextAllowedAt: string }
+type DiaryPageResult = {
+  entries: StoredEntry[]
+  nextCursor: DiaryCursor | null
+  creationLimit: CreationLimit | null
+}
+
+function formatCreationLimit({ message, nextAllowedAt }: CreationLimit) {
+  // Округляем вверх, чтобы показанное время уже разрешало повторную попытку.
+  const date = new Date(Math.ceil(Date.parse(nextAllowedAt) / 1000) * 1000)
+  const localTime = lib.date.formatDate({ date, format: 'DD.MM.YYYY в HH:mm:ss', utc: false })
+  return `${message} Следующую запись можно добавить ${localTime} по местному времени.`
+}
 
 function isOlder({ entry, boundary }: { entry: DiaryCursor; boundary: DiaryCursor }) {
   return (
@@ -113,6 +125,8 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
   const [entries, setEntries] = useState<StoredEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [creationLimit, setCreationLimit] = useState<CreationLimit | null>(null)
+  const limitMessage = creationLimit ? formatCreationLimit(creationLimit) : ''
   const today = localDate()
 
   function reload() {
@@ -125,6 +139,28 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
     setMessage('')
     setFilters(next)
   }
+
+  useEffect(() => {
+    if (!creationLimit) {
+      return
+    }
+
+    const deadline = Date.parse(creationLimit.nextAllowedAt)
+
+    function unlock() {
+      if (Date.now() >= deadline) {
+        setCreationLimit(null)
+      }
+    }
+
+    const timer = window.setTimeout(unlock, Math.max(0, deadline - Date.now()))
+    document.addEventListener('visibilitychange', unlock)
+
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', unlock)
+    }
+  }, [creationLimit])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -152,6 +188,7 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
           }))
           setEntries((current) => (cursor ? [...current, ...rows] : rows))
           setNextCursor(page.nextCursor)
+          setCreationLimit(page.creationLimit ?? null)
         }
       } catch (error) {
         if (signal.aborted) {
@@ -269,20 +306,12 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
         const details = await error.json().catch(() => null)
 
         if (details?.code === 'DIARY_DAILY_LIMIT' && typeof details.message === 'string') {
-          const timestamp =
-            typeof details.nextAllowedAt === 'string' ? Date.parse(details.nextAllowedAt) : NaN
-
-          if (Number.isFinite(timestamp)) {
-            // Округляем вверх, чтобы показанное время уже разрешало повторную попытку.
-            const date = new Date(Math.ceil(timestamp / 1000) * 1000)
-            const localTime = lib.date.formatDate({
-              date,
-              format: 'DD.MM.YYYY в HH:mm:ss',
-              utc: false,
-            })
-            throw new Error(
-              `${details.message} Следующую запись можно добавить ${localTime} по местному времени.`,
-            )
+          if (
+            typeof details.nextAllowedAt === 'string' &&
+            Number.isFinite(Date.parse(details.nextAllowedAt))
+          ) {
+            setCreationLimit(details)
+            return
           }
 
           throw new Error(details.message)
@@ -338,11 +367,18 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
           type="button"
           className="button button--primary"
           aria-haspopup="dialog"
+          disabled={Boolean(creationLimit) || (loading && !cursor)}
+          aria-describedby={creationLimit ? 'diary-limit' : undefined}
           onClick={() => openDialog({ mode: 'create' })}
         >
           <span aria-hidden="true">＋</span> Добавить запись
         </button>
       </header>
+      {creationLimit && (
+        <p className="diary-limit" id="diary-limit" role="status">
+          {limitMessage}
+        </p>
+      )}
 
       <div className="diary-filters" role="group" aria-label="Фильтры записей">
         <label className="diary-demo__field">
@@ -504,6 +540,7 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
             editor && (
               <DiaryForm
                 addEntry={saveEntry}
+                creationLimitMessage={selected ? undefined : limitMessage}
                 initial={selected}
                 date={{ value: date, today, onChange: setDate }}
               />

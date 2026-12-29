@@ -91,11 +91,11 @@ export class DiaryRepo {
   }
 
   async findNextCreationAt({ userId, limit, trx = this.prisma }: ReserveParams) {
-    // После отказа читаем свежие данные, включая параллельные создания записей.
     const rows = await trx.$queryRaw<{ nextAllowedAt: Date | null }[]>`
       SELECT "creations"[${limit}::int] + INTERVAL '24 hours' AS "nextAllowedAt"
       FROM "user_diary_usage"
       WHERE "user_id" = ${userId}
+        AND "creations"[${limit}::int] > statement_timestamp() - INTERVAL '24 hours'
     `
 
     return rows[0]?.nextAllowedAt ?? null

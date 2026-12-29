@@ -373,11 +373,12 @@ export function Diary({
 
 type DiaryFormProps = {
   addEntry: DiaryEntries['addEntry']
+  creationLimitMessage?: string
   initial?: DiaryEntry
   date?: { value: string; today: string; onChange: (value: string) => void }
 }
 
-export function DiaryForm({ addEntry, date, initial }: DiaryFormProps) {
+export function DiaryForm({ addEntry, date, initial, creationLimitMessage }: DiaryFormProps) {
   const [saving, setSaving] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
@@ -513,7 +514,7 @@ export function DiaryForm({ addEntry, date, initial }: DiaryFormProps) {
   async function submitEntry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (saving || (kind === 'meal' && photo && !photoReady)) {
+    if (saving || creationLimitMessage || (kind === 'meal' && photo && !photoReady)) {
       return
     }
 
@@ -883,11 +884,11 @@ export function DiaryForm({ addEntry, date, initial }: DiaryFormProps) {
         <button
           className="diary-demo__button diary-demo__button--primary"
           type="submit"
-          disabled={saving || (kind === 'meal' && !!photo && !photoReady)}
+          disabled={saving || !!creationLimitMessage || (kind === 'meal' && !!photo && !photoReady)}
         >
           {saving ? 'Сохраняем…' : initial ? 'Сохранить изменения' : 'Сохранить запись'}
         </button>
-        <p role="status">{status}</p>
+        <p role="status">{creationLimitMessage || status}</p>
       </div>
     </form>
   )

@@ -49,7 +49,11 @@ const entries = diaryUpdateSchema.array()
 
 export const diaryEntriesSchema = z.union([
   entries,
-  z.object({ entries, nextCursor: cursor.nullable() }),
+  z.object({
+    entries,
+    nextCursor: cursor.nullable(),
+    creationLimit: z.object({ message: z.string(), nextAllowedAt: z.iso.datetime() }).nullable(),
+  }),
 ])
 
 export const diaryListSchema = z
