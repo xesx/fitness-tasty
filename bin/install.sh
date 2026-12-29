@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Первый запуск на чистом VPS: bash install.sh /путь/к/ключу.pub
+# Первый запуск на чистом VPS: bash bin/install.sh /путь/к/ключу.pub
 set -euo pipefail
 
 fail() {
@@ -15,6 +15,11 @@ fi
 user=deploy
 home=/home/deploy
 project=/srv/fitness-tasty
+[[ $PWD == "$project" && -d .git && -f .env.example ]] ||
+  fail "Запусти bash bin/install.sh из корня клона в $project."
+if [[ -L .env || ( -e .env && ! -f .env ) ]]; then
+  fail 'Проверь файл .env в корне проекта.'
+fi
 ssh_connection=${SSH_CONNECTION:-}
 ssh_port=${SSH_PORT:-${ssh_connection##* }}
 if [[ ! $ssh_port =~ ^[1-9][0-9]{0,4}$ ]] || (( ssh_port > 65535 || ssh_port == 3000 || ssh_port == 8080 )); then
@@ -22,7 +27,7 @@ if [[ ! $ssh_port =~ ^[1-9][0-9]{0,4}$ ]] || (( ssh_port > 65535 || ssh_port == 
 fi
 
 if (( $# > 1 )); then
-  fail 'Использование: bash install.sh [публичный-ключ.pub]'
+  fail 'Использование: bash bin/install.sh [публичный-ключ.pub]'
 fi
 
 key_file=${1:-}
@@ -50,7 +55,7 @@ fi
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl git gnupg nano openssh-client ufw util-linux \
+apt-get install -y ca-certificates curl git gnupg nano python3 openssh-client ufw util-linux \
   uidmap dbus-user-session slirp4netns
 if [[ -n $key_file ]]; then
   ssh-keygen -l -f - <<< "$public_key" >/dev/null || fail 'Некорректный публичный ключ SSH.'
@@ -95,7 +100,13 @@ if ! id "$user" >/dev/null 2>&1; then
   useradd --create-home --user-group --shell /bin/bash "$user"
 fi
 
-install -d -m 750 -o "$user" -g "$user" "$project"
+# Передаём первый клон вместе с историей Git пользователю rootless Docker.
+if [[ $(stat -c %u "$project") == 0 ]]; then
+  chown -Rh "$user:$user" "$project"
+fi
+
+[[ $(stat -c %u "$project") == "$(id -u "$user")" ]] || fail "Проверь владельца $project."
+chmod 750 "$project"
 # На выделенном VPS нужен только пользовательский Docker.
 systemctl disable --now docker.socket docker.service
 loginctl enable-linger "$user"
@@ -136,7 +147,14 @@ systemctl enable --now caddy
 caddy version
 ufw status
 
-echo "Сервер готов. Пользователь: $user. Каталог проекта: $project."
-if [[ -z $key_file ]]; then
-  echo 'Для входа по SSH добавь публичный ключ через повторный запуск bash install.sh /путь/к/ключу.pub.'
-fi
+cd "$project"
+as_deploy bash -eu -c '
+  umask 077
+  if [[ ! -e .env ]]; then
+    touch .env
+  fi
+  chmod 600 .env
+  git status --short --branch
+'
+
+echo "Сервер готов. Каталог проекта: $project. Для работы с проектом выполни su deploy."

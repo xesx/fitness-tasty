@@ -1,31 +1,12 @@
 #!/usr/bin/env bash
-# Запуск на VPS: bash /srv/fitness-tasty/apps/backend-user-api/bin/deploy.sh
+# Запуск на VPS: bash apps/backend-user-api/bin/deploy.sh
 set -euo pipefail
 
-fail() {
-  echo "$1" >&2
-  exit 1
-}
-
-[[ $(id -un) == deploy ]] || fail 'Запусти скрипт от пользователя deploy.'
-cd /srv/fitness-tasty
-exec 9<.
-flock -n 9 || fail 'Подготовка проекта или деплой уже выполняется.'
-
-[[ -f .env && ! -L .env && -r .env ]] || fail 'Подготовь корневой .env через clone.sh.'
-[[ -f compose.yaml && -f apps/backend-user-api/Dockerfile ]] ||
-  fail 'Проверь наличие compose.yaml и Dockerfile API в репозитории на VPS.'
-
-docker --context rootless info --format '{{json .SecurityOptions}}' | grep -q rootless ||
-  fail 'Проверь Docker командой systemctl --user status docker.'
-
-compose() {
-  docker --context rootless compose --env-file .env -f compose.yaml --profile migration "$@"
-}
+source bin/deploy.sh
 
 # Проверяем значения после разбора Compose, не выводя секреты в журнал.
 unset DATABASE_URL
-compose config --format json | python3 -c '
+compose --profile migration config --format json | python3 -c '
 import json
 import sys
 from urllib.parse import urlsplit
