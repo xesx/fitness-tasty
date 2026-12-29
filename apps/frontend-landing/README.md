@@ -50,6 +50,5 @@ pnpm --filter @ft/frontend-landing build
 
 ## Обновление на сервере
 
-Из корня проекта запусти `bash scripts/deploy-landing.sh`. Docker Compose соберёт лендинг
-с публичными параметрами из `.env` и запустит Nginx на `127.0.0.1:8080`.
-Настройка Caddy и команды диагностики описаны в [DEPLOY.md](../../DEPLOY.md).
+Для ручного обновления следуй [инструкции для VPS](INSTALL.md#обновление).
+Для запуска из GitHub настрой [GitHub Actions](../../DEPLOY.md).

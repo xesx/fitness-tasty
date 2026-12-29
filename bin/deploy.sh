@@ -9,7 +9,10 @@ fail() {
 
 [[ $(id -un) == deploy ]] || fail 'Запусти скрипт от пользователя deploy.'
 cd /srv/fitness-tasty
-exec 9<.
+# При запуске из Actions сохраняем блокировку, взятую перед обновлением Git.
+if [[ ! /proc/self/fd/9 -ef . ]]; then
+  exec 9<.
+fi
 flock -n 9 || fail 'Подготовка проекта или деплой уже выполняется.'
 
 [[ -f .env && ! -L .env && -r .env ]] || fail 'Проверь корневой .env.'

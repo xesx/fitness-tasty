@@ -1,0 +1,24 @@
+name: Deploy API and landing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fitness-tasty-production
+  cancel-in-progress: false
+
+jobs:
+  api:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-service.yml
+    with:
+      target: api
+  landing:
+    needs: api
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-service.yml
+    with:
+      target: landing

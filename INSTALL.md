@@ -122,3 +122,5 @@ docker ps
 ```bash
 journalctl -u caddy -n 80 --no-pager
 ```
+
+После установки подключи [ручной деплой через GitHub Actions](DEPLOY.md).
