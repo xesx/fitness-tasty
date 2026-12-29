@@ -249,7 +249,7 @@ function AuthForm({ mode, onDismiss, onSwitch, onSuccess }: AuthFormProps) {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder={registering ? 'maria.ivanova' : 'maria.ivanova или maria@example.ru'}
+              placeholder={registering ? 'maria' : 'maria или maria@mail.ru'}
               required
               minLength={registering ? 3 : 1}
               maxLength={registering ? 32 : 254}
