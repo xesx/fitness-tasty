@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
-import lib from '@ft/lib/browser'
-
 import { localDate } from '../localDate'
+import { getMealTime, hours, minutes } from './mealTimeOptions'
 
 const shortcuts = [
   { label: 'Сейчас', minutes: 0 },
@@ -24,7 +23,9 @@ export function MealTime({ date, time, onDateChange, onTimeChange }: MealTimePro
   const errorId = useId()
   const toggle = useRef<HTMLButtonElement>(null)
   const calendar = useRef<HTMLInputElement>(null)
-  const timeInput = useRef<HTMLInputElement>(null)
+  const timeField = useRef<HTMLDivElement>(null)
+  const [hour, minute = ''] = time.split(':')
+  const complete = Boolean(hour && minute)
   const [expanded, setExpanded] = useState(false)
   const [today, setToday] = useState(localDate)
   const previousDay = new Date(`${today}T12:00`)
@@ -34,7 +35,7 @@ export function MealTime({ date, time, onDateChange, onTimeChange }: MealTimePro
   const isYesterday = date === yesterday
   const formattedDate = date.split('-').reverse().join('.')
   const dayLabel = isToday ? 'Сегодня' : isYesterday ? 'Вчера' : formattedDate
-  const summary = `${dayLabel || 'Выберите дату'}, ${time || '––:––'}`
+  const summary = `${dayLabel || 'Выберите дату'}, ${complete ? time : '––:––'}`
 
   useEffect(() => {
     let timer: number
@@ -57,20 +58,19 @@ export function MealTime({ date, time, onDateChange, onTimeChange }: MealTimePro
     }
   }, [])
 
-  function collapse() {
-    setExpanded(false)
-    toggle.current?.focus()
-  }
-
   function finish() {
     if (!date) {
       calendar.current?.focus()
       return
     }
 
-    if (timeInput.current?.checkValidity()) {
-      collapse()
+    if (!complete) {
+      timeField.current?.querySelector<HTMLSelectElement>('select:invalid')?.focus()
+      return
     }
+
+    setExpanded(false)
+    toggle.current?.focus()
   }
 
   function chooseShortcut(minutes: number) {
@@ -78,8 +78,7 @@ export function MealTime({ date, time, onDateChange, onTimeChange }: MealTimePro
     const instant = new Date(now.getTime() - minutes * 60_000)
     setToday(localDate(now))
     onDateChange(localDate(instant))
-    onTimeChange(lib.date.formatDate({ date: instant, format: 'HH:mm', utc: false }))
-    collapse()
+    onTimeChange(getMealTime(instant))
   }
 
   return (
@@ -111,99 +110,119 @@ export function MealTime({ date, time, onDateChange, onTimeChange }: MealTimePro
         </svg>
       </button>
       <div id={panelId} hidden={!expanded}>
-        {isToday && (
-          <fieldset className="diary-demo__choice-group">
-            <legend>Когда ели?</legend>
-            <div className="diary-demo__chips">
-              {shortcuts.map(({ label, minutes }) => (
-                <button key={minutes} type="button" onClick={() => chooseShortcut(minutes)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
-        <fieldset className="diary-demo__choice-group">
-          <legend>Дата</legend>
-          <div className="diary-demo__chips">
-            <button type="button" aria-pressed={isToday} onClick={() => onDateChange(today)}>
-              Сегодня
-            </button>
-            <button
-              type="button"
-              aria-pressed={isYesterday}
-              onClick={() => onDateChange(yesterday)}
+        <div className="diary-demo__meal-row">
+          <label className="diary-demo__select-field">
+            <select
+              aria-label="Относительное время"
+              value=""
+              onChange={(event) => chooseShortcut(Number(event.currentTarget.value))}
             >
-              Вчера
-            </button>
-            <label className="diary-demo__calendar">
-              <input
-                ref={calendar}
-                type="date"
-                name="entryDate"
-                aria-label="Другая дата"
-                data-selected={!isToday && !isYesterday}
-                value={date}
-                required
-                max={today}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    event.currentTarget.click()
-                  }
-                }}
-                onClick={(event) => {
-                  const input = event.currentTarget
-
-                  if (input.showPicker) {
-                    event.preventDefault()
-                    input.showPicker()
-                  }
-                }}
-                onChange={(event) => {
-                  const input = event.currentTarget
-
-                  if (input.value && input.validity.valid) {
-                    onDateChange(input.value)
-                  } else {
-                    input.value = date
-                  }
-                }}
-              />
-              <span>
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <rect x="3" y="5" width="18" height="16" rx="2" />
-                  <path d="M7 3v4m10-4v4M3 10h18" />
-                </svg>
-                {isToday || isYesterday || !date ? 'Другая дата' : formattedDate}
-              </span>
-            </label>
-          </div>
-        </fieldset>
-        <div className="diary-demo__chips">
-          <label className="diary-demo__field">
-            Время
-            <input
-              ref={timeInput}
-              type="time"
-              name="exactTime"
-              step={60}
+              <option value="" disabled>
+                Когда?
+              </option>
+              {shortcuts.map(({ label, minutes }) => (
+                <option key={minutes} value={minutes}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="diary-demo__clock" ref={timeField} role="group" aria-label="Точное время">
+            <select
+              aria-label="Часы"
               required
-              value={time}
-              aria-invalid={!time}
-              aria-describedby={time ? undefined : errorId}
-              onChange={(event) => onTimeChange(event.currentTarget.value)}
-              onInvalid={(event) => {
-                event.preventDefault()
-                event.currentTarget.focus()
+              value={hour}
+              aria-invalid={!hour}
+              aria-describedby={hour ? undefined : errorId}
+              onChange={(event) => onTimeChange(`${event.currentTarget.value}:${minute}`)}
+            >
+              <option value="" disabled hidden>
+                ––
+              </option>
+              {hours.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+            <span aria-hidden="true">:</span>
+            <select
+              aria-label="Минуты"
+              required
+              value={minute}
+              aria-invalid={!minute}
+              aria-describedby={minute ? undefined : errorId}
+              onChange={(event) => onTimeChange(`${hour}:${event.currentTarget.value}`)}
+            >
+              {!minutes.includes(minute) && (
+                <option value={minute} disabled hidden>
+                  {minute || '––'}
+                </option>
+              )}
+              {minutes.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
+          <label className="diary-demo__select-field">
+            <select
+              aria-label="День приёма пищи"
+              value={isToday ? today : isYesterday ? yesterday : ''}
+              onChange={(event) => onDateChange(event.currentTarget.value)}
+            >
+              <option value="" disabled>
+                Дата
+              </option>
+              <option value={today}>Сегодня</option>
+              <option value={yesterday}>Вчера</option>
+            </select>
+          </label>
+          <label className="diary-demo__calendar">
+            <input
+              ref={calendar}
+              type="date"
+              name="entryDate"
+              aria-label="Точная дата"
+              value={date}
+              required
+              max={today}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  event.currentTarget.click()
+                }
+              }}
+              onClick={(event) => {
+                const input = event.currentTarget
+
+                if (input.showPicker) {
+                  event.preventDefault()
+                  input.showPicker()
+                }
+              }}
+              onChange={(event) => {
+                const input = event.currentTarget
+
+                if (input.value && input.validity.valid) {
+                  onDateChange(input.value)
+                } else {
+                  input.value = date
+                }
               }}
             />
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M7 3v4m10-4v4M3 10h18" />
+            </svg>
+            <span className="diary-demo__full-date">{formattedDate || 'Дата'}</span>
+            <span className="diary-demo__short-date">
+              {formattedDate.replace(/\d{2}(\d{2})$/, '$1') || 'Дата'}
+            </span>
           </label>
-          <button type="button" onClick={finish}>
-            Готово
-          </button>
         </div>
-        {!time && (
+        {!complete && (
           <p id={errorId} role="alert">
             Укажите время в формате ЧЧ:ММ
           </p>

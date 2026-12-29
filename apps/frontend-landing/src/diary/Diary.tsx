@@ -6,6 +6,7 @@ import lib from '@ft/lib/browser'
 
 import { DiaryFoodField } from './DiaryFoodField'
 import { MealTime } from './MealTime'
+import { getMealTime } from './mealTimeOptions'
 import { type DiaryEntries, type DiaryEntry, mealNames } from './useDiaryEntries'
 
 const entryKinds = [
@@ -390,7 +391,9 @@ export function DiaryForm({ addEntry, date, initial }: DiaryFormProps) {
   const [mood, setMood] = useState(initialThought?.mood ?? '')
   const [day, setDay] = useState<'today' | 'yesterday'>('today')
   const [timePreset, setTimePreset] = useState<TimePreset>('now')
-  const [exactTime, setExactTime] = useState(() => initial?.time ?? formatTime())
+  const [exactTime, setExactTime] = useState(
+    () => initial?.time ?? (date ? getMealTime() : formatTime()),
+  )
   const [meal, setMeal] = useState(() =>
     initialMeal ? mealNames[initialMeal.mealType] : getDefaultMeal(),
   )
