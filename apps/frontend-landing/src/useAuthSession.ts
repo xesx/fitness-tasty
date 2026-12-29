@@ -1,43 +1,68 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { authError, clearSession, getProfile, getToken, logout, type User } from './userApi'
+import {
+  authError,
+  cacheProfile,
+  clearProfileCache,
+  clearSession,
+  getProfile,
+  getProfileVersion,
+  getToken,
+  invalidateProfile,
+  logout,
+  readProfile,
+  type User,
+} from './userApi'
 
 export function useAuthSession() {
   const [token, setToken] = useState(getToken)
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState(() => readProfile(token))
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
-    let controller: AbortController | undefined
+    const controller = new AbortController()
+    const { signal } = controller
+    let loading = false
+    let version = getProfileVersion()
 
     async function restoreSession() {
-      controller?.abort()
+      if (signal.aborted) {
+        return
+      }
+
       const savedToken = getToken()
 
       if (savedToken !== token) {
-        setUser(null)
+        clearProfileCache()
+        setUser(readProfile(savedToken))
         setToken(savedToken)
         setError('')
         return
       }
 
-      if (!savedToken) {
+      if (!savedToken || loading) {
         return
       }
 
-      const request = new AbortController()
-      controller = request
+      loading = true
+      version = getProfileVersion()
 
       try {
-        const profile = await getProfile({ token: savedToken, signal: request.signal })
+        const profile = await getProfile({ token: savedToken, signal })
 
-        if (!request.signal.aborted && savedToken === getToken()) {
+        if (!signal.aborted && savedToken === getToken()) {
+          if (version !== getProfileVersion()) {
+            queueMicrotask(restoreSession)
+            return
+          }
+
+          cacheProfile({ token: savedToken, user: profile })
           setError('')
           setUser(profile)
         }
       } catch (error) {
-        if (request.signal.aborted) {
+        if (signal.aborted || savedToken !== getToken()) {
           return
         }
 
@@ -49,30 +74,32 @@ export function useAuthSession() {
         }
 
         setError(authError(error))
+      } finally {
+        loading = false
       }
     }
 
-    if (!user) {
-      void restoreSession()
+    if (!user && !error) {
+      queueMicrotask(restoreSession)
     }
 
-    function handlePageShow(event: PageTransitionEvent) {
-      if (event.persisted) {
+    function syncSession() {
+      if (getToken() !== token || getProfileVersion() !== version || (!user && error)) {
         void restoreSession()
       }
     }
 
-    window.addEventListener('pageshow', handlePageShow)
-    window.addEventListener('focus', restoreSession)
-    window.addEventListener('storage', restoreSession)
+    window.addEventListener('pageshow', syncSession)
+    window.addEventListener('focus', syncSession)
+    window.addEventListener('storage', syncSession)
 
     return () => {
-      controller?.abort()
-      window.removeEventListener('pageshow', handlePageShow)
-      window.removeEventListener('focus', restoreSession)
-      window.removeEventListener('storage', restoreSession)
+      controller.abort()
+      window.removeEventListener('pageshow', syncSession)
+      window.removeEventListener('focus', syncSession)
+      window.removeEventListener('storage', syncSession)
     }
-  }, [token, user])
+  }, [token, user, error])
 
   const signOut = useCallback(() => {
     if (token) {
@@ -110,6 +137,8 @@ export function useAuthSession() {
   }
 
   function signIn({ user, token }: { user: User; token: string }) {
+    invalidateProfile()
+    cacheProfile({ token, user })
     setUser(user)
     setToken(token)
     setError('')

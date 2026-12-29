@@ -184,7 +184,11 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
       return
     }
 
-    void load()
+    queueMicrotask(() => {
+      if (!signal.aborted) {
+        void load()
+      }
+    })
     return () => controller.abort()
   }, [from, to, type, revision, token, signOut, invalidRange, cursor])
 

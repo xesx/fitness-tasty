@@ -9,7 +9,7 @@ import { AuthDialog } from './AuthDialog'
 import { EntryActions } from './EntryActions'
 import { localDate } from './localDate'
 import { useAuthSession } from './useAuthSession'
-import { authError, getToken, post } from './userApi'
+import { authError, getToken, invalidateProfile, post } from './userApi'
 
 const metrics = [
   { key: 'weight', label: 'Вес', unit: 'кг' },
@@ -167,6 +167,10 @@ function MeasurementFields({ day }: { day?: Day }) {
   )
 }
 
+function latestWeight(days: Day[]) {
+  return days.find((day) => day.weight !== undefined)?.weight
+}
+
 function Progress({ token, signOut }: ProgressProps) {
   const [days, setDays] = useState<Day[]>([])
   const [period, setPeriod] = useState<Period>('all')
@@ -208,7 +212,11 @@ function Progress({ token, signOut }: ProgressProps) {
       }
     }
 
-    void load()
+    queueMicrotask(() => {
+      if (!signal.aborted) {
+        void load()
+      }
+    })
     return () => controller.abort()
   }, [token, signOut])
 
@@ -297,6 +305,11 @@ function Progress({ token, signOut }: ProgressProps) {
 
       const dates = Array.from(history.keys()).sort().reverse()
       const updated = dates.map((date) => history.get(date)!)
+
+      if (latestWeight(updated) !== latestWeight(days)) {
+        invalidateProfile()
+      }
+
       setDays(updated)
 
       if (selected && saved[metric.key] === undefined) {

@@ -4,6 +4,9 @@ const baseUrl = (
 ).replace(/\/$/, '')
 const apiUrl = baseUrl.endsWith('/api') ? baseUrl : `${baseUrl}/api`
 const sessionKey = 'ft.user.token'
+const expiresKey = 'ft.user.expiresAt'
+const profileKey = 'ft.user.profile'
+const profileVersionKey = 'ft.user.profileVersion'
 
 export type User = {
   username: string
@@ -66,15 +69,77 @@ export function authError(error: unknown) {
 
 export function getToken() {
   try {
-    return localStorage.getItem(sessionKey)
+    const token = localStorage.getItem(sessionKey)
+    const expiresAt = localStorage.getItem(expiresKey)
+
+    if (token && expiresAt && Date.parse(expiresAt) <= Date.now()) {
+      clearSession(token)
+      return null
+    }
+
+    return token
   } catch {
     return null
   }
 }
 
 export function clearSession(token: string) {
-  if (getToken() === token) {
+  if (localStorage.getItem(sessionKey) === token) {
     localStorage.removeItem(sessionKey)
+    localStorage.removeItem(expiresKey)
+    localStorage.removeItem(profileVersionKey)
+    clearProfileCache()
+  }
+}
+
+export function clearProfileCache() {
+  try {
+    sessionStorage.removeItem(profileKey)
+  } catch {
+    // Хранилище вкладки может быть недоступно.
+  }
+}
+
+export function getProfileVersion() {
+  try {
+    return localStorage.getItem(profileVersionKey)
+  } catch {
+    return null
+  }
+}
+
+export function invalidateProfile() {
+  try {
+    localStorage.setItem(profileVersionKey, String(Date.now()))
+  } catch {
+    // Без доступа к localStorage синхронизация между вкладками недоступна.
+  }
+}
+
+export function readProfile(token: string | null): User | null {
+  if (!token) {
+    return null
+  }
+
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(profileKey) ?? 'null')
+
+    if (cached?.token === token && cached.version === getProfileVersion()) {
+      return cached.user
+    }
+  } catch {
+    return null
+  }
+
+  return null
+}
+
+export function cacheProfile({ token, user }: { token: string; user: User }) {
+  try {
+    const version = getProfileVersion()
+    sessionStorage.setItem(profileKey, JSON.stringify({ token, user, version }))
+  } catch {
+    // При недоступном хранилище профиль останется в памяти страницы.
   }
 }
 
@@ -109,6 +174,7 @@ export async function authenticate(data: FormData) {
     throw new Error('Invalid profile')
   }
 
+  localStorage.setItem(expiresKey, session.expiresAt)
   localStorage.setItem(sessionKey, session.token)
   return { ...session, user }
 }
@@ -145,6 +211,11 @@ export async function logout(token: string) {
 export async function confirmEmail(token: string) {
   const response = await post({ path: '/registration/confirm-email', body: { token } })
   const result: { confirmed: boolean } = await response.json()
+
+  if (result.confirmed) {
+    invalidateProfile()
+  }
+
   return result.confirmed
 }
 

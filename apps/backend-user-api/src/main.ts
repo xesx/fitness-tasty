@@ -63,7 +63,7 @@ async function bootstrap() {
 
   const allowedOrigins = parseCorsOrigins(process.env.USER_API_CORS_ORIGINS ?? '')
 
-  app.enableCors({ origin: allowedOrigins, methods: ['POST'] })
+  app.enableCors({ origin: allowedOrigins, methods: ['POST'], maxAge: 3600 })
 
   const swaggerEnabled = process.env.USER_API_SWAGGER_ENABLED === 'true'
   const swaggerPath = `/${apiPrefix}/swagger`
