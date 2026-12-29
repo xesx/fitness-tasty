@@ -8,6 +8,9 @@ import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import type { RequestHandler } from 'express'
+
+import lib from '@ft/lib'
 
 import { AppModule } from './app.module'
 import { parseCorsOrigins } from './cors'
@@ -20,6 +23,12 @@ async function bootstrap() {
   }
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule)
+
+  const alsMiddleware: RequestHandler = (_request, _response, next) => {
+    lib.als.run(next)
+  }
+
+  app.use(alsMiddleware)
 
   const apiPrefix = 'api'
   app.setGlobalPrefix(apiPrefix)

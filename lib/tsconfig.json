@@ -11,6 +11,7 @@
   "include": [
     "index.ts",
     "browser.ts",
+    "als/**/*.ts",
     "date/**/*.ts",
     "env/**/*.ts",
     "mailer/**/*.ts",
