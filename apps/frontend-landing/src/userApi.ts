@@ -97,7 +97,7 @@ export async function authenticate(data: FormData) {
     : { ...identifier, password, rememberMe: data.has('rememberMe') }
 
   const response = await post({ path: registering ? '/registration' : '/auth/login', body })
-  const session: Session | (Omit<Session, 'user'> & { id: number }) = await response.json()
+  const session: Session | Omit<Session, 'user'> = await response.json()
 
   if (!session.token || !(Date.parse(session.expiresAt) > Date.now())) {
     throw new Error('Invalid session')

@@ -104,11 +104,11 @@ API возвращает `400`.
 отсутствии флага или регистрации сессия действует 12 часов.
 В обоих случаях сайт сохраняет токен в `localStorage`, общем для всех вкладок сайта.
 
-Регистрация возвращает `{ id, token, expiresAt, confirmationSent }`.
+Регистрация возвращает `{ token, expiresAt, confirmationSent }`.
 При регистрации можно указать пол в поле `gender` (`male`, `female` или `null`).
-Если поле пропущено, сохраняется `null`. В ответе `POST /api/user/me` профиль содержит
+Если поле пропущено, сохраняется `null`. В ответах `POST /api/auth/login` (поле `user`),
+`POST /api/user/me` и `POST /api/user/update` профиль содержит
 `username`, `email`, `firstName`, `lastName`, `middleName`, `phone`, `birthDate`, `gender`, `height` и `weight`.
-При входе профиль дополнительно содержит `id`.
 
 В `POST /api/user/update` передайте хотя бы одно из полей `firstName`, `lastName`, `middleName`,
 `phone`, `birthDate`, `gender`. API определяет пользователя по сессии. Пропущенные поля

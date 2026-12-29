@@ -87,6 +87,6 @@ export class RegistrationService {
     }
 
     const confirmationSent = await this.confirmation.send(userId)
-    return { id: userId, token, expiresAt, confirmationSent }
+    return { token, expiresAt, confirmationSent }
   }
 }

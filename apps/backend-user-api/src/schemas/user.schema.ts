@@ -97,5 +97,6 @@ export const userDetailsSchema = z.object({
   gender: z.enum(UserGender).nullable(),
 })
 
-export const userProfileSchema = userDetailsSchema.extend({ weight: weightSchema.nullable() })
-export const meResponseSchema = userProfileSchema.omit({ id: true })
+export const userProfileSchema = userDetailsSchema
+  .omit({ id: true })
+  .extend({ weight: weightSchema.nullable() })

@@ -17,7 +17,6 @@ const sessionSchema = z.object({
 })
 
 export const registrationResponseSchema = z.object({
-  id: userProfileSchema.shape.id,
   token: sessionSchema.shape.token,
   expiresAt: sessionSchema.shape.expiresAt,
   confirmationSent: z.boolean().meta({ description: 'Результат отправки письма при регистрации' }),
