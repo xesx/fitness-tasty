@@ -76,7 +76,7 @@ export class UserService {
         const value = measurement[type]
 
         if (value !== undefined) {
-          await this.indicators.create({ userId, type, date, value, trx })
+          await this.indicators.upsert({ userId, type, date, value, trx })
         }
       }
     })
@@ -84,7 +84,7 @@ export class UserService {
     return measurement
   }
 
-  private async getDayRows({ userId, original, trx }: HistoryParams & { trx: RepoTrx }) {
+  private async checkDay({ userId, original, trx }: HistoryParams & { trx: RepoTrx }) {
     const date = new Date(original.date)
     const rows = await this.indicators.findAllByUserId({
       userId,
@@ -98,14 +98,12 @@ export class UserService {
     }
 
     for (const type of measurementTypes) {
-      const latest = rows.find((row) => row.type === type)
+      const row = rows.find((row) => row.type === type)
 
-      if (latest?.value !== original[type]) {
+      if (row?.value !== original[type]) {
         throw new ConflictException('Измерения изменились. Обновите страницу.')
       }
     }
-
-    return rows
   }
 
   async updateMeasurements({
@@ -117,7 +115,7 @@ export class UserService {
     const moving = original.date !== measurement.date
 
     await this.transaction.run(async (trx) => {
-      const rows = await this.getDayRows({ userId, original, trx })
+      await this.checkDay({ userId, original, trx })
 
       if (moving) {
         const existing = await this.indicators.findAllByUserId({
@@ -158,13 +156,7 @@ export class UserService {
           continue
         }
 
-        const latest = rows.find((row) => row.type === type)
-
-        if (latest) {
-          await this.indicators.update({ userId, id: latest.id, value, trx })
-        } else {
-          await this.indicators.create({ userId, type, date, value, trx })
-        }
+        await this.indicators.upsert({ userId, type, date, value, trx })
       }
     })
 
@@ -175,7 +167,7 @@ export class UserService {
     const date = new Date(original.date)
 
     await this.transaction.run(async (trx) => {
-      await this.getDayRows({ userId, original, trx })
+      await this.checkDay({ userId, original, trx })
       await this.indicators.deleteByDate({ userId, date, types: measurementTypes, trx })
     })
 

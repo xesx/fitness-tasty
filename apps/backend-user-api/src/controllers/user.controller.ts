@@ -6,11 +6,10 @@ import {
   HttpStatus,
   Post,
   Req,
-  UseGuards,
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiUnauthorizedResponse } from '@nestjs/swagger'
 
-import { type AuthenticatedRequest, SessionGuard } from '../guards'
+import { type AuthenticatedRequest, RequireSession } from '../guards'
 import { apiRequest, apiResponse } from '../openapi'
 import { ZodValidationPipe } from '../pipes'
 import {
@@ -31,7 +30,7 @@ const profilePipe = new ZodValidationPipe(updateProfileSchema)
 @Controller('user')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Требуется действующая сессия' })
-@UseGuards(SessionGuard)
+@RequireSession()
 export class UserController {
   constructor(private readonly users: UserService) {}
 

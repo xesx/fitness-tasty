@@ -1,7 +1,7 @@
-import { Controller, Header, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common'
+import { Controller, Header, HttpCode, HttpStatus, Post, Req } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiUnauthorizedResponse } from '@nestjs/swagger'
 
-import { type AuthenticatedRequest, SessionGuard } from '../guards'
+import { type AuthenticatedRequest, RequireSession } from '../guards'
 import { apiRequest, apiResponse } from '../openapi'
 import { ZodValidationPipe } from '../pipes'
 import {
@@ -22,7 +22,7 @@ const listPipe = new ZodValidationPipe(diaryListSchema)
 @Controller('diary')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Требуется действующая сессия' })
-@UseGuards(SessionGuard)
+@RequireSession()
 export class DiaryController {
   constructor(private readonly diary: DiaryService) {}
 

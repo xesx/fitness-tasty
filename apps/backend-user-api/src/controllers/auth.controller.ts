@@ -17,7 +17,7 @@ import {
 import { minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler'
 import { z } from 'zod'
 
-import { type AuthenticatedRequest, SessionGuard } from '../guards'
+import { type AuthenticatedRequest, RequireSession } from '../guards'
 import { apiCredentials, apiRequest, apiResponse } from '../openapi'
 import { ZodValidationPipe } from '../pipes'
 import {
@@ -78,7 +78,7 @@ export class AuthController {
   @ApiOkResponse({ description: 'Сессия отозвана' })
   @ApiUnauthorizedResponse({ description: 'Требуется действующая сессия' })
   @HttpCode(HttpStatus.OK)
-  @UseGuards(SessionGuard)
+  @RequireSession()
   async logout(@Req() request: AuthenticatedRequest) {
     return await this.auth.logout(request.auth.tokenHash)
   }
