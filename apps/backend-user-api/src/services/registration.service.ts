@@ -1,5 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common'
 
+import lib from '@ft/lib'
 import { AuthRepo, RepoTransaction, UserAttributeKey, UserAttributeRepo, UserRepo } from '@ft/repo'
 
 import type { RegistrationDto } from '../schemas'
@@ -86,6 +87,7 @@ export class RegistrationService {
       throw error
     }
 
+    lib.als.set({ key: 'userId', value: userId })
     const confirmationSent = await this.confirmation.send(userId)
     return { token, expiresAt, confirmationSent }
   }

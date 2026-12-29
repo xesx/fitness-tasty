@@ -4,6 +4,7 @@ import type { OnModuleInit } from '@nestjs/common'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { Algorithm, hash, verify } from '@node-rs/argon2'
 
+import lib from '@ft/lib'
 import type { UserProfile } from '@ft/repo'
 import { AuthRepo, RepoTransaction } from '@ft/repo'
 
@@ -79,6 +80,7 @@ export class AuthService implements OnModuleInit {
       await this.authRepo.createSession({ userId: user.id, tokenHash, expiresAt, trx })
     })
 
+    lib.als.set({ key: 'userId', value: user.id })
     return { user: await this.users.withWeight(user), token, expiresAt }
   }
 

@@ -4,7 +4,6 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common'
 
@@ -49,8 +48,6 @@ function labels(value: unknown): string[] {
 
 @Injectable()
 export class DiaryService {
-  private readonly logger = new Logger(DiaryService.name)
-
   constructor(
     private readonly diary: DiaryRepo,
     private readonly storage: PublicS3erService,
@@ -70,7 +67,7 @@ export class DiaryService {
         await this.storage.delete({ key })
       }
     } catch (error) {
-      this.logger.error('Не удалось удалить фото дневника', error)
+      lib.log.error('DiaryService_removePhoto_10', { error })
     }
   }
 

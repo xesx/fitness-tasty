@@ -1,5 +1,6 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common'
+import { BadRequestException, Injectable } from '@nestjs/common'
 
+import lib from '@ft/lib'
 import {
   AuthRepo,
   RepoTransaction,
@@ -52,10 +53,7 @@ export class PasswordResetService {
       })
     } catch (error) {
       const reason = error instanceof Error ? error.name : 'UnknownError'
-      Logger.error(
-        `Could not send password reset email for user ${userId} (${reason})`,
-        PasswordResetService.name,
-      )
+      lib.log.error('PasswordResetService_sendLink_40', { userId, reason })
     }
   }
 

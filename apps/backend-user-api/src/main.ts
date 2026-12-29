@@ -1,10 +1,11 @@
 import 'reflect-metadata'
 
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { loadEnvFile } from 'node:process'
 
-import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
@@ -24,11 +25,35 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule)
 
-  const alsMiddleware: RequestHandler = (_request, _response, next) => {
-    lib.als.run(next)
+  const requestMiddleware: RequestHandler = (request, response, next) => {
+    const startedAt = performance.now()
+    const { method, path, socket } = request
+    const initialBytes = socket.bytesWritten
+
+    lib.als.run(() => {
+      lib.als.set({ key: 'requestId', value: randomUUID() })
+
+      const logResponse = AsyncLocalStorage.bind(() => {
+        // При обрыве запроса обработчик ошибок может сформировать ответ уже после закрытия сокета.
+        const sent = response.headersSent && socket.bytesWritten > initialBytes
+        const status = sent ? response.statusCode : null
+        const durationMs = Math.round((performance.now() - startedAt) * 100) / 100
+
+        lib.log.info('main_requestMiddleware_10', {
+          method,
+          path,
+          status,
+          durationMs,
+          aborted: !response.writableFinished,
+        })
+      })
+
+      response.once('close', logResponse)
+      next()
+    })
   }
 
-  app.use(alsMiddleware)
+  app.use(requestMiddleware)
 
   const apiPrefix = 'api'
   app.setGlobalPrefix(apiPrefix)
@@ -60,10 +85,10 @@ async function bootstrap() {
   await app.listen(Number(process.env.USER_API_PORT ?? 3000))
   const serverUrl = await app.getUrl()
   const url = serverUrl.replace('://[::1]', '://localhost')
-  Logger.log(`Listening on ${url}/${apiPrefix}`, 'UserAPI')
+  lib.log.info('main_bootstrap_10', { url: `${url}/${apiPrefix}` })
 
   if (swaggerEnabled) {
-    Logger.log(`Swagger UI: ${url}${swaggerPath}`, 'UserAPI')
+    lib.log.info('main_bootstrap_20', { url: `${url}${swaggerPath}` })
   }
 }
 

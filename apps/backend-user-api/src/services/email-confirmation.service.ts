@@ -1,5 +1,6 @@
-import { BadRequestException, ConflictException, Injectable, Logger } from '@nestjs/common'
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common'
 
+import lib from '@ft/lib'
 import * as repo from '@ft/repo'
 
 import { createConfirmationLink, hashConfirmation } from './confirmation-link'
@@ -23,10 +24,7 @@ export class EmailConfirmationService {
       return await this.sendPending(userId)
     } catch (error) {
       const reason = error instanceof Error ? error.name : 'UnknownError'
-      Logger.error(
-        `Could not send confirmation email for user ${userId} (${reason})`,
-        EmailConfirmationService.name,
-      )
+      lib.log.error('EmailConfirmationService_send_10', { userId, reason })
       return false
     }
   }

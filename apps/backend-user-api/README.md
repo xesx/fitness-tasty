@@ -29,15 +29,37 @@ pnpm dev:user-api
 import lib from '@ft/lib'
 
 // В начале обработки запроса
-lib.als.set({ key: 'requestId', value: requestId })
+lib.als.set({ key: 'operation', value: 'update' })
 
 // В другом сервисе
-const id = lib.als.get<string>('requestId')
+const operation = lib.als.get<string>('operation')
 ```
 
 Ключом может быть строка или символ. Если ключа или контекста нет, `get` возвращает
 `undefined`. Вне контекста `set` выбрасывает ошибку. Чтобы создать отдельный контекст
 в тесте, выполните код внутри `lib.als.run(callback)`.
+
+## Логирование
+
+Middleware генерирует `requestId` для каждого запроса. После проверки сессии, успешного
+входа или регистрации API добавляет в контекст `userId`.
+
+```ts
+import lib from '@ft/lib'
+
+lib.log.info('DiaryService_create_10', { args })
+```
+
+`lib.log.debug` и `lib.log.info` пишут в stdout, а `lib.log.warn` и `lib.log.error` — в stderr.
+Каждый вызов выводит одну строку JSON с полями `timestamp`, `level` и `marker`.
+Для объектов `Error` в данных логгер сохраняет `name`, `message` и `stack`.
+Логгер добавляет `requestId` и `userId`, когда они есть в контексте. Второй аргумент
+попадает в поле `data` целиком, поэтому передавайте только безопасные для журнала данные.
+
+Для каждого запроса API пишет одну запись `main_requestMiddleware_10`. В `data` попадают
+метод (`method`), путь без параметров запроса (`path`), HTTP-статус (`status`) и время
+обработки в миллисекундах (`durationMs`). Если соединение оборвалось до завершения ответа,
+`aborted` равен `true`. Если заголовки ещё не отправлены, `status` равен `null`.
 
 ## Swagger UI
 
