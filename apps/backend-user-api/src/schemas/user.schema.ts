@@ -56,6 +56,9 @@ export const measurementListSchema = z.strictObject({
 export const measurementPageSchema = z.object({
   measurements: measurementSchema.array(),
   nextCursor: measurementDate.nullable(),
+  minMeasurementDate: measurementDate
+    .nullable()
+    .describe('Первая доступная дата для новых измерений'),
 })
 
 export type MeasurementList = z.infer<typeof measurementListSchema>

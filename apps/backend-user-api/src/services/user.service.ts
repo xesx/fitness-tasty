@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 
 import lib from '@ft/lib'
 import {
@@ -25,6 +30,44 @@ import {
 } from '../schemas'
 
 type HistoryParams = { userId: number; original: Measurement }
+type MeasurementDateParams = { measurement: Measurement; original?: Measurement }
+
+function minMeasurementDate() {
+  // TODO: проверять платную подписку пользователя, когда появятся тарифы.
+  const isPaid = false
+
+  if (isPaid) {
+    return null
+  }
+
+  const start = new Date()
+  start.setUTCDate(start.getUTCDate() - 7)
+  return lib.date.formatDate({ date: start, format: 'YYYY-MM-DD' })
+}
+
+function checkMeasurementDate({ measurement, original }: MeasurementDateParams) {
+  const minDate = minMeasurementDate()
+
+  if (!minDate || measurement.date >= minDate) {
+    return
+  }
+
+  // За старую дату можно исправить или удалить уже сохранённые значения.
+  if (
+    original?.date === measurement.date &&
+    measurementTypes.every(
+      (type) => measurement[type] === undefined || original[type] !== undefined,
+    )
+  ) {
+    return
+  }
+
+  throw new ForbiddenException({
+    code: 'MEASUREMENT_DATE_LIMIT',
+    message: 'Для добавления измерений старше семи дней нужна платная подписка.',
+    minMeasurementDate: minDate,
+  })
+}
 
 @Injectable()
 export class UserService {
@@ -70,6 +113,7 @@ export class UserService {
   }
 
   async recordMeasurements({ userId, measurement }: { userId: number; measurement: Measurement }) {
+    checkMeasurementDate({ measurement })
     const date = new Date(measurement.date)
 
     await this.transaction.run(async (trx) => {
@@ -107,6 +151,7 @@ export class UserService {
     original,
     measurement,
   }: HistoryParams & { measurement: Measurement }) {
+    checkMeasurementDate({ measurement, original })
     const date = new Date(measurement.date)
     const moving = original.date !== measurement.date
 
@@ -172,6 +217,7 @@ export class UserService {
 
   async findMeasurements({ userId, cursor }: MeasurementList & { userId: number }) {
     const pageSize = 31
+    const minDate = minMeasurementDate()
 
     // Уникальный ключ ограничивает число строк за день числом показателей.
     const rows = await this.indicators.list({
@@ -187,7 +233,11 @@ export class UserService {
       const date = lib.date.formatDate({ date: row.date, format: 'YYYY-MM-DD' })
 
       if (date !== lastDate && days.size === pageSize) {
-        return { measurements: Array.from(days.values()), nextCursor: lastDate }
+        return {
+          measurements: Array.from(days.values()),
+          nextCursor: lastDate,
+          minMeasurementDate: minDate,
+        }
       }
 
       const day: Measurement = days.get(date) ?? { date }
@@ -200,7 +250,11 @@ export class UserService {
       }
     }
 
-    return { measurements: Array.from(days.values()), nextCursor: null }
+    return {
+      measurements: Array.from(days.values()),
+      nextCursor: null,
+      minMeasurementDate: minDate,
+    }
   }
 
   async findAttributes(userId: number) {

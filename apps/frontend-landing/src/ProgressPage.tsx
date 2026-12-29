@@ -27,7 +27,11 @@ const periods = [
 type Period = (typeof periods)[number]['key']
 type Metric = (typeof metrics)[number]
 type Day = { date: string } & Partial<Record<Metric['key'], number>>
-type MeasurementPage = { measurements: Day[]; nextCursor: string | null }
+type MeasurementPage = {
+  measurements: Day[]
+  nextCursor: string | null
+  minMeasurementDate: string | null
+}
 type Point = { date: string; value: number }
 type Editor = { mode: 'create'; day?: never } | { mode: 'update' | 'delete'; day: Day }
 type ProgressProps = { token: string; signOut: () => void }
@@ -136,7 +140,10 @@ function Chart({ points, metric, period }: { points: Point[]; metric: Metric; pe
   )
 }
 
-function MeasurementFields({ day }: { day?: Day }) {
+function MeasurementFields({ day, minDate }: { day?: Day; minDate: string | null }) {
+  // При исправлении старых значений исходную дату можно оставить.
+  const earliest = minDate && day && day.date < minDate ? day.date : minDate
+
   return (
     <>
       <label>
@@ -145,7 +152,7 @@ function MeasurementFields({ day }: { day?: Day }) {
           type="date"
           name="date"
           required
-          min="0001-01-01"
+          min={earliest ?? '0001-01-01'}
           max={localDate()}
           defaultValue={day?.date ?? localDate()}
         />
@@ -189,6 +196,7 @@ function Progress({ token, signOut }: ProgressProps) {
   const [metric, setMetric] = useState<Metric>(metrics[0])
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState<{ cursor: string | null }>({ cursor: null })
+  const [minDate, setMinDate] = useState<string | null>(null)
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loadError, setLoadError] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -204,7 +212,8 @@ function Progress({ token, signOut }: ProgressProps) {
     async function load() {
       try {
         const response = await post({ path: '/user/progress/list', body: page, token, signal })
-        const { measurements, nextCursor }: MeasurementPage = await response.json()
+        const { measurements, nextCursor, minMeasurementDate }: MeasurementPage =
+          await response.json()
 
         if (signal.aborted) {
           return
@@ -220,6 +229,7 @@ function Progress({ token, signOut }: ProgressProps) {
           )
         }
 
+        setMinDate(minMeasurementDate)
         setNextCursor(nextCursor)
         setLoading(false)
       } catch (error) {
@@ -346,6 +356,16 @@ function Progress({ token, signOut }: ProgressProps) {
       if (error instanceof Response && (error.status === 409 || error.status === 404)) {
         setError('История изменилась. Обновите страницу и повторите попытку.')
         return
+      }
+
+      if (error instanceof Response && error.status === 403) {
+        const details = await error.json().catch(() => null)
+
+        if (details?.code === 'MEASUREMENT_DATE_LIMIT') {
+          setMinDate(details.minMeasurementDate)
+          setError(details.message)
+          return
+        }
       }
 
       setError(authError(error))
@@ -546,8 +566,14 @@ function Progress({ token, signOut }: ProgressProps) {
             ) : (
               <>
                 <fieldset disabled={saving}>
-                  <MeasurementFields day={editor.day} />
+                  <MeasurementFields day={editor.day} minDate={minDate} />
                 </fieldset>
+                {minDate && (
+                  <p className="progress-hint">
+                    Новые измерения можно добавлять с {formatDate(minDate)} включительно. Для более
+                    ранних дат нужна платная подписка.
+                  </p>
+                )}
                 <p className="progress-hint">
                   {editor.mode === 'create'
                     ? 'Можно заполнить одно поле или несколько. За одну дату показываем последнее значение каждого показателя.'
