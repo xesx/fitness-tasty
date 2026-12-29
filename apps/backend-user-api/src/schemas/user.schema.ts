@@ -49,6 +49,17 @@ export const measurementSchema = z
     'Укажите хотя бы один показатель',
   )
 
+export const measurementListSchema = z.strictObject({
+  cursor: measurementDate.nullable().optional().describe('Дата последнего дня предыдущей страницы'),
+})
+
+export const measurementPageSchema = z.object({
+  measurements: measurementSchema.array(),
+  nextCursor: measurementDate.nullable(),
+})
+
+export type MeasurementList = z.infer<typeof measurementListSchema>
+
 export const editMeasurementsSchema = z.strictObject({
   original: measurementSchema,
   measurement: measurementSchema,

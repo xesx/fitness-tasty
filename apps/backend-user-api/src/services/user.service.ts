@@ -14,6 +14,7 @@ import {
 
 import {
   type Measurement,
+  type MeasurementList,
   measurementTypes,
   type RecordWeightDto,
   type UpdateProfileDto,
@@ -86,12 +87,7 @@ export class UserService {
 
   private async checkDay({ userId, original, trx }: HistoryParams & { trx: RepoTrx }) {
     const date = new Date(original.date)
-    const rows = await this.indicators.findAllByUserId({
-      userId,
-      date,
-      types: measurementTypes,
-      trx,
-    })
+    const rows = await this.indicators.findByDate({ userId, date, types: measurementTypes, trx })
 
     if (!rows.length) {
       throw new NotFoundException('Измерения за эту дату не найдены')
@@ -118,7 +114,7 @@ export class UserService {
       await this.checkDay({ userId, original, trx })
 
       if (moving) {
-        const existing = await this.indicators.findAllByUserId({
+        const existing = await this.indicators.findByDate({
           userId,
           date,
           types: measurementTypes,
@@ -174,22 +170,37 @@ export class UserService {
     return original
   }
 
-  async findMeasurements(userId: number) {
-    const rows = await this.indicators.findAllByUserId({ userId, types: measurementTypes })
+  async findMeasurements({ userId, cursor }: MeasurementList & { userId: number }) {
+    const pageSize = 31
+
+    // Уникальный ключ ограничивает число строк за день числом показателей.
+    const rows = await this.indicators.list({
+      userId,
+      types: measurementTypes,
+      before: cursor ? new Date(cursor) : undefined,
+      take: pageSize * measurementTypes.length + 1,
+    })
     const days = new Map<string, Measurement>()
+    let lastDate: string | null = null
 
     for (const row of rows) {
       const date = lib.date.formatDate({ date: row.date, format: 'YYYY-MM-DD' })
+
+      if (date !== lastDate && days.size === pageSize) {
+        return { measurements: Array.from(days.values()), nextCursor: lastDate }
+      }
+
       const day: Measurement = days.get(date) ?? { date }
       const type = row.type as keyof Omit<Measurement, 'date'>
 
-      if (day[type] === undefined && typeof row.value === 'number' && row.value > 0) {
+      if (typeof row.value === 'number' && row.value > 0) {
         day[type] = row.value
         days.set(date, day)
+        lastDate = date
       }
     }
 
-    return Array.from(days.values())
+    return { measurements: Array.from(days.values()), nextCursor: null }
   }
 
   async findAttributes(userId: number) {

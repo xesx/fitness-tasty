@@ -8,6 +8,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.progress-more {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
 .progress-heading {
   display: flex;
   justify-content: space-between;

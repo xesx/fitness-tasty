@@ -27,6 +27,7 @@ const periods = [
 type Period = (typeof periods)[number]['key']
 type Metric = (typeof metrics)[number]
 type Day = { date: string } & Partial<Record<Metric['key'], number>>
+type MeasurementPage = { measurements: Day[]; nextCursor: string | null }
 type Point = { date: string; value: number }
 type Editor = { mode: 'create'; day?: never } | { mode: 'update' | 'delete'; day: Day }
 type ProgressProps = { token: string; signOut: () => void }
@@ -167,6 +168,17 @@ function MeasurementFields({ day }: { day?: Day }) {
   )
 }
 
+function mergeDays({ current, incoming }: { current: Day[]; incoming: Day[] }) {
+  const history = new Map(current.map((day) => [day.date, day]))
+
+  for (const day of incoming) {
+    history.set(day.date, { ...history.get(day.date), ...day })
+  }
+
+  const dates = Array.from(history.keys()).sort().reverse()
+  return dates.map((date) => history.get(date)!)
+}
+
 function latestWeight(days: Day[]) {
   return days.find((day) => day.weight !== undefined)?.weight
 }
@@ -176,6 +188,9 @@ function Progress({ token, signOut }: ProgressProps) {
   const [period, setPeriod] = useState<Period>('all')
   const [metric, setMetric] = useState<Metric>(metrics[0])
   const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState<{ cursor: string | null }>({ cursor: null })
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const [editor, setEditor] = useState<Editor | null>(null)
   const [saving, setSaving] = useState(false)
@@ -188,16 +203,25 @@ function Progress({ token, signOut }: ProgressProps) {
 
     async function load() {
       try {
-        const response = await post({ path: '/user/progress/list', token, signal })
-        const history: Day[] = await response.json()
+        const response = await post({ path: '/user/progress/list', body: page, token, signal })
+        const { measurements, nextCursor }: MeasurementPage = await response.json()
 
-        if (!signal.aborted) {
-          setDays(history)
-          setMetric(
-            metrics.find(({ key }) => history.some((day) => day[key] !== undefined)) ?? metrics[0],
-          )
-          setLoading(false)
+        if (signal.aborted) {
+          return
         }
+
+        if (page.cursor) {
+          setDays((current) => mergeDays({ current, incoming: measurements }))
+        } else {
+          setDays(measurements)
+          setMetric(
+            metrics.find(({ key }) => measurements.some((day) => day[key] !== undefined)) ??
+              metrics[0],
+          )
+        }
+
+        setNextCursor(nextCursor)
+        setLoading(false)
       } catch (error) {
         if (signal.aborted) {
           return
@@ -208,7 +232,8 @@ function Progress({ token, signOut }: ProgressProps) {
           return
         }
 
-        setError(authError(error))
+        setLoadError(authError(error))
+        setLoading(false)
       }
     }
 
@@ -218,7 +243,7 @@ function Progress({ token, signOut }: ProgressProps) {
       }
     })
     return () => controller.abort()
-  }, [token, signOut])
+  }, [token, signOut, page])
 
   useEffect(() => {
     if (editor) {
@@ -291,20 +316,10 @@ function Progress({ token, signOut }: ProgressProps) {
         return
       }
 
-      const history = new Map(days.map((day) => [day.date, day]))
-
-      if (editor.day) {
-        history.delete(editor.day.date)
-      }
-
       closeEditor()
 
-      if (!removing) {
-        history.set(saved.date, { ...history.get(saved.date), ...saved })
-      }
-
-      const dates = Array.from(history.keys()).sort().reverse()
-      const updated = dates.map((date) => history.get(date)!)
+      const current = days.filter((day) => day.date !== editor.day?.date)
+      const updated = removing ? current : mergeDays({ current, incoming: [saved] })
 
       if (latestWeight(updated) !== latestWeight(days)) {
         invalidateProfile()
@@ -339,11 +354,11 @@ function Progress({ token, signOut }: ProgressProps) {
     }
   }
 
-  if (loading) {
-    return error ? (
+  if (!page.cursor && (loading || loadError)) {
+    return loadError ? (
       <div role="alert">
         <h1>Прогресс</h1>
-        <p>{error}</p>
+        <p>{loadError}</p>
         <button className="button button--primary" onClick={() => location.reload()}>
           Повторить
         </button>
@@ -358,6 +373,7 @@ function Progress({ token, signOut }: ProgressProps) {
 
   const today = localDate()
   const start = periodStart({ period, today })
+  const partial = nextCursor !== null && start < nextCursor
   const points: Point[] = []
 
   for (const day of days) {
@@ -376,6 +392,7 @@ function Progress({ token, signOut }: ProgressProps) {
           type="button"
           className="button button--primary"
           aria-haspopup="dialog"
+          disabled={loading}
           onClick={() => openEditor({ mode: 'create' })}
         >
           <span aria-hidden="true">＋</span> Добавить
@@ -415,15 +432,33 @@ function Progress({ token, signOut }: ProgressProps) {
                 <strong>
                   {value === undefined ? '—' : numberFormat.format(value)} {item.unit}
                 </strong>
-                <span>{latest ? formatDate(latest.date) : 'Нет данных'}</span>
+                <span>
+                  {latest
+                    ? formatDate(latest.date)
+                    : nextCursor
+                      ? 'Нет в загруженных данных'
+                      : 'Нет данных'}
+                </span>
               </button>
             )
           })}
         </div>
-        <Chart points={points.reverse()} metric={metric} period={period} />
+        {partial && (
+          <p className="progress-hint">
+            Загружены измерения с {formatDate(nextCursor)}. Чтобы увидеть более ранние данные,
+            нажмите «Показать ещё» в истории.
+          </p>
+        )}
+        {partial && !points.length ? (
+          <p className="progress-empty">
+            Среди загруженных измерений за этот период нет выбранного показателя.
+          </p>
+        ) : (
+          <Chart points={points.reverse()} metric={metric} period={period} />
+        )}
       </section>
 
-      {days.length > 0 && (
+      {(days.length > 0 || nextCursor) && (
         <section className="progress-card">
           <h2>История измерений</h2>
           <div className="progress-history">
@@ -453,7 +488,7 @@ function Progress({ token, signOut }: ProgressProps) {
                     })}
                     <td className="progress-actions">
                       <EntryActions
-                        disabled={saving}
+                        disabled={saving || loading}
                         editLabel={`Изменить измерения за ${formatDate(day.date)}`}
                         deleteLabel={`Удалить измерения за ${formatDate(day.date)}`}
                         onEdit={() => openEditor({ mode: 'update', day })}
@@ -465,6 +500,23 @@ function Progress({ token, signOut }: ProgressProps) {
               </tbody>
             </table>
           </div>
+          {nextCursor && (
+            <div className="progress-more">
+              {loadError && <p role="alert">{loadError}</p>}
+              <button
+                type="button"
+                className="button button--secondary"
+                disabled={loading || saving}
+                onClick={() => {
+                  setLoadError('')
+                  setLoading(true)
+                  setPage({ cursor: nextCursor })
+                }}
+              >
+                {loading ? 'Загружаем…' : loadError ? 'Повторить' : 'Показать ещё'}
+              </button>
+            </div>
+          )}
         </section>
       )}
 

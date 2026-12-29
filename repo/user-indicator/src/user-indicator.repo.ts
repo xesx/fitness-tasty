@@ -6,9 +6,9 @@ import type { RepoTrx } from '@ft/repo'
 
 type Client = Pick<RepoTrx, 'userIndicator'>
 type FindParams = { userId: number; type: string; trx?: Client }
-type ListParams = { userId: number; types: string[]; date?: Date; trx?: Client }
-type DeleteParams = { userId: number; date: Date; types: string[]; trx?: Client }
-type MoveParams = DeleteParams & { newDate: Date }
+type ListParams = { userId: number; types: string[]; before?: Date; take: number; trx?: Client }
+type DayParams = { userId: number; date: Date; types: string[]; trx?: Client }
+type MoveParams = DayParams & { newDate: Date }
 type UpsertParams = FindParams & { date: Date; value: Prisma.InputJsonValue }
 
 @Injectable()
@@ -23,11 +23,19 @@ export class UserIndicatorRepo {
     })
   }
 
-  async findAllByUserId({ userId, types, date, trx = this.prisma }: ListParams) {
+  async findByDate({ userId, types, date, trx = this.prisma }: DayParams) {
     return await trx.userIndicator.findMany({
       where: { userId, date, type: { in: types } },
-      select: { id: true, date: true, type: true, value: true },
+      select: { type: true, value: true },
+    })
+  }
+
+  async list({ userId, types, before, take, trx = this.prisma }: ListParams) {
+    return await trx.userIndicator.findMany({
+      where: { userId, date: { lt: before }, type: { in: types } },
+      select: { date: true, type: true, value: true },
       orderBy: { date: 'desc' },
+      take,
     })
   }
 
@@ -38,7 +46,7 @@ export class UserIndicatorRepo {
     })
   }
 
-  async deleteByDate({ userId, date, types, trx = this.prisma }: DeleteParams) {
+  async deleteByDate({ userId, date, types, trx = this.prisma }: DayParams) {
     return await trx.userIndicator.deleteMany({ where: { userId, date, type: { in: types } } })
   }
 

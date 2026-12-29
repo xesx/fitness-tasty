@@ -93,6 +93,7 @@ model UserIndicator {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, type, date])
+  @@index([userId, date])
   @@map("user_indicators")
 }
 

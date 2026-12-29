@@ -14,6 +14,8 @@ import { apiRequest, apiResponse } from '../openapi'
 import { ZodValidationPipe } from '../pipes'
 import {
   editMeasurementsSchema,
+  measurementListSchema,
+  measurementPageSchema,
   measurementSchema,
   recordWeightSchema,
   updateProfileSchema,
@@ -23,6 +25,7 @@ import {
 import { UserService } from '../services'
 
 const editMeasurementsPipe = new ZodValidationPipe(editMeasurementsSchema)
+const listPipe = new ZodValidationPipe(measurementListSchema)
 const measurementPipe = new ZodValidationPipe(measurementSchema)
 const weightPipe = new ZodValidationPipe(recordWeightSchema)
 const profilePipe = new ZodValidationPipe(updateProfileSchema)
@@ -70,12 +73,14 @@ export class UserController {
   }
 
   @Post('progress/list')
-  @ApiOperation({ summary: 'Получить измерения по дням' })
-  @apiResponse(measurementSchema.array())
+  @ApiOperation({ summary: 'Получить измерения за 31 дату от новых к старым' })
+  @apiRequest(measurementListSchema)
+  @apiResponse(measurementPageSchema)
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   async progress(@Req() request: AuthenticatedRequest) {
-    return await this.users.findMeasurements(request.auth.user.id)
+    const body = listPipe.transform(request.body === undefined ? {} : request.body)
+    return await this.users.findMeasurements({ ...body, userId: request.auth.user.id })
   }
 
   @Post('progress/create')
