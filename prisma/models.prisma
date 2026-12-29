@@ -1,3 +1,10 @@
+model SystemSetting {
+  key   String @id
+  value Json
+
+  @@map("system_settings")
+}
+
 model Admin {
   id         Int      @id @default(autoincrement())
   firstName  String   @map("first_name")

@@ -10,23 +10,12 @@ import {
 } from '@nestjs/common'
 
 import lib from '@ft/lib'
-import { type DiaryRecord, DiaryRepo } from '@ft/repo'
+import { type DiaryRecord, DiaryRepo, SystemSettingRepo } from '@ft/repo'
 
 import { type DiaryCreate, type DiaryList, type DiaryUpdate, maxPhotoBytes } from '../schemas'
 import { PublicS3erService } from './public-s3er.service'
 
 type SaveParams = (DiaryCreate | DiaryUpdate) & { userId: number }
-
-function entryLimit() {
-  // TODO: проверять платную подписку пользователя, когда появятся тарифы.
-  const isPaid = false
-
-  if (isPaid) {
-    return 15
-  }
-
-  return 4
-}
 
 function decodePhoto(photo: string) {
   const [header, encoded] = photo.split(';base64,')
@@ -63,6 +52,7 @@ function labels(value: unknown): string[] {
 export class DiaryService {
   constructor(
     private readonly diary: DiaryRepo,
+    private readonly settings: SystemSettingRepo,
     private readonly storage: PublicS3erService,
   ) {}
 
@@ -84,8 +74,26 @@ export class DiaryService {
     }
   }
 
-  private async creationLimit(userId: number) {
-    const limit = entryLimit()
+  private async entryLimit() {
+    // TODO: проверять платную подписку пользователя, когда появятся тарифы.
+    const isPaid = false
+
+    if (isPaid) {
+      return 15
+    }
+
+    const key = 'diary.freeDailyEntryLimit'
+    const setting = await this.settings.findByKey({ key })
+    const limit = setting?.value
+
+    if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 2147483647) {
+      throw new Error(`Invalid system setting: ${key}`)
+    }
+
+    return limit
+  }
+
+  private async creationLimit({ userId, limit }: { userId: number; limit: number }) {
     const nextAllowedAt = await this.diary.findNextCreationAt({ userId, limit })
 
     if (!nextAllowedAt) {
@@ -124,12 +132,13 @@ export class DiaryService {
     let reservedAt: Date | null = null
 
     if (!current) {
-      reservedAt = await this.diary.reserveCreation({ userId, limit: entryLimit() })
+      const limit = await this.entryLimit()
+      reservedAt = await this.diary.reserveCreation({ userId, limit })
 
       if (!reservedAt) {
-        const limit = await this.creationLimit(userId)
+        const creationLimit = await this.creationLimit({ userId, limit })
         const message = 'Лимит записей изменился. Повторите попытку.'
-        const response = { code: 'DIARY_DAILY_LIMIT', message, ...limit }
+        const response = { code: 'DIARY_DAILY_LIMIT', message, ...creationLimit }
 
         throw new HttpException(response, HttpStatus.TOO_MANY_REQUESTS)
       }
@@ -253,7 +262,8 @@ export class DiaryService {
     const last = entries.at(-1)
     const nextCursor =
       rows.length > pageSize && last ? { id: last.id, datetime: last.datetime } : null
-    const creationLimit = await this.creationLimit(userId)
+    const limit = await this.entryLimit()
+    const creationLimit = await this.creationLimit({ userId, limit })
     return { entries, nextCursor, creationLimit }
   }
 }
