@@ -1,4 +1,4 @@
-name: Deploy API
+name: Deploy user API
 
 on:
   workflow_dispatch:
@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  api:
+  user-api:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy-service.yml
     with:
-      target: api
+      target: user-api

@@ -4,11 +4,11 @@
 вручную из вкладки **Actions**. На одном VPS используй один клон и общий `.env`.
 Для двух VPS настрой доступ на каждом сервере отдельно.
 
-| Workflow                                                   | Что обновляет                                  | Окружение GitHub     |
-| ---------------------------------------------------------- | ---------------------------------------------- | -------------------- |
-| [Deploy API](.github/workflows/deploy-api.yml)             | Пользовательский API с миграциями Prisma       | `api-production`     |
-| [Deploy landing](.github/workflows/deploy-landing.yml)     | Лендинг                                        | `landing-production` |
-| [Deploy API and landing](.github/workflows/deploy-all.yml) | Сначала API, после успешной проверки — лендинг | Оба по очереди       |
+| Workflow                                                        | Что обновляет                                  | Окружение GitHub      |
+| --------------------------------------------------------------- | ---------------------------------------------- | --------------------- |
+| [Deploy user API](.github/workflows/deploy-user-api.yml)        | Пользовательский API с миграциями Prisma       | `user-api-production` |
+| [Deploy landing](.github/workflows/deploy-landing.yml)          | Лендинг                                        | `landing-production`  |
+| [Deploy user API and landing](.github/workflows/deploy-all.yml) | Сначала API, после успешной проверки — лендинг | Оба по очереди        |
 
 ## 1. Проверь доступ с VPS к GitHub
 
@@ -84,7 +84,7 @@ ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/f
 
 ## 3. Настрой окружения GitHub
 
-В репозитории открой **Settings → Environments**. Создай `api-production`
+В репозитории открой **Settings → Environments**. Создай `user-api-production`
 и открой или создай `landing-production`. Для каждого в **Deployment branches and tags**
 выбери **Selected branches and tags** и разреши только ветку `main`.
 Защити изменения в `main` правилами репозитория.

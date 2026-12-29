@@ -3,9 +3,9 @@
 set -euo pipefail
 
 case ${1:-} in
-  api) app=backend-user-api ;;
+  user-api) app=backend-user-api ;;
   landing) app=frontend-landing ;;
-  *) echo 'Укажи api или landing.' >&2; exit 1 ;;
+  *) echo 'Укажи user-api или landing.' >&2; exit 1 ;;
 esac
 
 commit=${2:-}

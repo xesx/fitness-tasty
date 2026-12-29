@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' && (inputs.target == 'api' || inputs.target == 'landing')
+    if: github.ref == 'refs/heads/main' && (inputs.target == 'user-api' || inputs.target == 'landing')
     runs-on: ubuntu-24.04
     environment: ${{ inputs.target }}-production
     timeout-minutes: 30
