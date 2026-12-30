@@ -382,47 +382,53 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
         </p>
       )}
 
-      <div className="diary-filters" role="group" aria-label="Фильтры записей">
-        <label className="diary-demo__field">
-          Тип записи
-          <select
-            value={type}
-            onChange={(event) => changeFilters({ ...filters, type: event.currentTarget.value })}
+      <details className="diary-filters">
+        <summary>
+          Фильтры
+          {filtered && <span>Применены</span>}
+        </summary>
+        <div className="diary-filters__fields">
+          <label className="diary-demo__field">
+            Тип записи
+            <select
+              value={type}
+              onChange={(event) => changeFilters({ ...filters, type: event.currentTarget.value })}
+            >
+              <option value="">Все записи</option>
+              <option value="MEAL">Приём пищи</option>
+              <option value="HUNGER">Уровень голода</option>
+              <option value="THOUGHT">Мысли и эмоции</option>
+            </select>
+          </label>
+          <label className="diary-demo__field">
+            Дата от
+            <input
+              type="date"
+              max={to || today}
+              value={from}
+              onChange={(event) => changeFilters({ ...filters, from: event.currentTarget.value })}
+            />
+          </label>
+          <label className="diary-demo__field">
+            Дата до
+            <input
+              type="date"
+              min={from}
+              max={today}
+              value={to}
+              onChange={(event) => changeFilters({ ...filters, to: event.currentTarget.value })}
+            />
+          </label>
+          <button
+            className="diary-demo__text-button"
+            type="button"
+            disabled={!filtered}
+            onClick={() => changeFilters(emptyFilters)}
           >
-            <option value="">Все записи</option>
-            <option value="MEAL">Приём пищи</option>
-            <option value="HUNGER">Уровень голода</option>
-            <option value="THOUGHT">Мысли и эмоции</option>
-          </select>
-        </label>
-        <label className="diary-demo__field">
-          Дата от
-          <input
-            type="date"
-            max={to || today}
-            value={from}
-            onChange={(event) => changeFilters({ ...filters, from: event.currentTarget.value })}
-          />
-        </label>
-        <label className="diary-demo__field">
-          Дата до
-          <input
-            type="date"
-            min={from}
-            max={today}
-            value={to}
-            onChange={(event) => changeFilters({ ...filters, to: event.currentTarget.value })}
-          />
-        </label>
-        <button
-          className="diary-demo__text-button"
-          type="button"
-          disabled={!filtered}
-          onClick={() => changeFilters(emptyFilters)}
-        >
-          Сбросить
-        </button>
-      </div>
+            Сбросить
+          </button>
+        </div>
+      </details>
 
       <div className="diary-demo__feed-heading">
         <h2 className="diary-demo__card-title" id="diary-feed">
