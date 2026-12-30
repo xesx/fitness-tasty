@@ -363,16 +363,18 @@ function PersonalDiary({ token, signOut }: PersonalDiaryProps) {
     >
       <header className="diary-demo__heading">
         <h1 id="diary-title">Дневник питания</h1>
-        <button
-          type="button"
-          className="button button--primary"
-          aria-haspopup="dialog"
-          disabled={Boolean(creationLimit) || (loading && !cursor)}
-          aria-describedby={creationLimit ? 'diary-limit' : undefined}
-          onClick={() => openDialog({ mode: 'create' })}
-        >
-          <span aria-hidden="true">＋</span> Добавить запись
-        </button>
+        <div className="diary-add">
+          <button
+            type="button"
+            className="button button--primary"
+            aria-haspopup="dialog"
+            disabled={Boolean(creationLimit) || (loading && !cursor)}
+            aria-describedby={creationLimit ? 'diary-limit' : undefined}
+            onClick={() => openDialog({ mode: 'create' })}
+          >
+            <span aria-hidden="true">＋</span> Добавить запись
+          </button>
+        </div>
       </header>
       {creationLimit && (
         <p className="diary-limit" id="diary-limit" role="status">
