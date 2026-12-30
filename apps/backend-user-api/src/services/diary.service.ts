@@ -82,7 +82,7 @@ export class DiaryService {
       return 15
     }
 
-    const key = 'diary.freeDailyEntryLimit'
+    const key = 'diary_free_daily_entry_limit'
     const setting = await this.settings.findByKey({ key })
     const limit = setting?.value
 

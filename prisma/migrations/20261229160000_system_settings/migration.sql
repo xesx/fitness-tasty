@@ -6,4 +6,4 @@ CREATE TABLE "system_settings" (
 );
 
 INSERT INTO "system_settings" ("key", "value")
-VALUES ('diary.freeDailyEntryLimit', '4'::jsonb);
+VALUES ('diary_free_daily_entry_limit', '4'::jsonb);
