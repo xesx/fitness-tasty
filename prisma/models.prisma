@@ -1,6 +1,7 @@
 model SystemSetting {
-  key   String @id
-  value Json
+  key           String  @id
+  value         Json
+  isUserVisible Boolean @default(false) @map("is_user_visible")
 
   @@map("system_settings")
 }

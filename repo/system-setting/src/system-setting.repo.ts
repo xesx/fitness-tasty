@@ -5,6 +5,7 @@ import type { RepoTrx } from '@ft/repo'
 
 type Client = Pick<RepoTrx, 'systemSetting'>
 type KeyParams = { key: string; trx?: Client }
+type ListParams = { isUserVisible: boolean; trx?: Client }
 type WriteParams = { key: string; value: Prisma.InputJsonValue | null; trx?: Client }
 
 @Injectable()
@@ -13,6 +14,14 @@ export class SystemSettingRepo {
 
   async findByKey({ key, trx = this.prisma }: KeyParams): Promise<SystemSetting | null> {
     return await trx.systemSetting.findUnique({ where: { key } })
+  }
+
+  async findMany({ isUserVisible, trx = this.prisma }: ListParams) {
+    return await trx.systemSetting.findMany({
+      where: { isUserVisible },
+      select: { key: true, value: true },
+      orderBy: { key: 'asc' },
+    })
   }
 
   async upsert({ key, value, trx = this.prisma }: WriteParams): Promise<SystemSetting> {

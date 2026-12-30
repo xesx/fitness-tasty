@@ -17,6 +17,7 @@ import {
   AuthController,
   DiaryController,
   RegistrationController,
+  SystemSettingsController,
   UserController,
 } from './controllers'
 import { SessionGuard } from './guards'
@@ -49,6 +50,7 @@ import {
     AuthController,
     DiaryController,
     RegistrationController,
+    SystemSettingsController,
     UserController,
   ],
   providers: [
